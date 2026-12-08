@@ -2,9 +2,8 @@ import { OpportunityCard } from "./opportunity-card";
 import { StartupCard } from "./startup-card";
 import { Container, EmptyState, PageHeader } from "./ui";
 import type { Opportunity, Organization } from "@/lib/types";
-import { getOrg } from "@/lib/seed";
 
-export function BrowsePage({ eyebrow, title, lead, startups, opps }: { eyebrow: string; title: string; lead: string; startups: Organization[]; opps: Opportunity[] }) {
+export function BrowsePage({ eyebrow, title, lead, startups, opps, getOrg }: { eyebrow: string; title: string; lead: string; startups: Organization[]; opps: Opportunity[]; getOrg: (slug: string) => Organization | undefined }) {
   return (
     <>
       <PageHeader eyebrow={eyebrow} title={title} lead={lead} />

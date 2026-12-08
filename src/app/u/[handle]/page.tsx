@@ -3,15 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar, ButtonLink, Card, Container, Pill, ResponseRate, VerificationBadge } from "@/components/ui";
 import { fmtPct } from "@/lib/matching";
-import { getPerson, organizations, people } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 import { ARCHETYPE, COMMITMENT, COMP, COUNTRY, SECTOR, SKILL, label } from "@/lib/taxonomy";
 
-export function generateStaticParams() {
-  return people.map((p) => ({ handle: p.handle }));
+export async function generateStaticParams() {
+  const { people } = await catalog();
+  const list = people.map((p) => ({ handle: p.handle }));
+  return list.length ? list : [{ handle: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/u/[handle]">): Promise<Metadata> {
   const { handle } = await params;
+  const { getPerson } = await catalog(handle);
   const p = getPerson(handle);
   return p ? { title: `${p.name} — ${p.headline}`, description: p.bio } : {};
 }
@@ -21,6 +24,7 @@ const ROLE_LABEL = { founder: "Founder", builder: "Builder", advisor: "Advisor",
 // Public but contact-free: no email or phone is ever rendered (anti-scraping).
 export default async function PersonPage({ params }: PageProps<"/u/[handle]">) {
   const { handle } = await params;
+  const { getPerson, organizations } = await catalog(handle);
   const p = getPerson(handle);
   if (!p) notFound();
   const memberships = organizations.filter((o) => o.team.some((m) => m.handle === p.handle));

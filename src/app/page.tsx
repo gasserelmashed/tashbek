@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ButtonLink, Container, Pill } from "@/components/ui";
 import { OpportunityCard } from "@/components/opportunity-card";
-import { getOrg, opportunities, people, programs, startups } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 
 const STEPS = [
   { n: 1, title: "Discover", body: "Opportunities with terms in the listing — equity range, vesting, cash and hours — not a conversation to have later.", release: "Live" },
@@ -11,8 +11,9 @@ const STEPS = [
   { n: 5, title: "Log contributions", body: "Milestones confirmed by the counterparty, so equity is earned against evidence and the record follows you.", release: "Later" },
 ];
 
-export default function Home() {
-  const featured = ["raseed-cto", "masarat-cto", "raseed-design"].map((id) => opportunities.find((o) => o.id === id)!);
+export default async function Home() {
+  const { getOrg, opportunities, people, programs, startups } = await catalog();
+  const featured = opportunities.slice(0, 3);
 
   return (
     <>

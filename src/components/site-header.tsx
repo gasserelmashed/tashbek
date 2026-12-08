@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { signOut } from "@/app/actions";
+import { catalog, getViewer } from "@/lib/data";
 import { Container } from "./ui";
 import { NavLinks } from "./nav-links";
 
@@ -23,28 +26,49 @@ export function SiteHeader() {
         </Link>
         <NavLinks items={PRIMARY_NAV} />
         <div className="ms-auto flex items-center gap-2">
-          <WorkspaceSwitcher />
-          <Link href="/onboarding" className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-strong">
-            Join
-          </Link>
+          <Suspense fallback={<JoinLinks />}>
+            <UserMenu />
+          </Suspense>
         </div>
       </Container>
     </header>
   );
 }
 
-/** The one place role complexity is exposed: startups, programs and funds the user belongs to. */
-function WorkspaceSwitcher() {
+function JoinLinks() {
   return (
-    <details className="relative hidden sm:block">
-      <summary className="cursor-pointer list-none rounded-md border border-line px-3 py-1.5 text-sm text-muted hover:bg-surface">
-        Workspace: <span className="font-medium text-ink">Personal</span>
+    <>
+      <Link href="/login" className="hidden rounded-md px-3 py-1.5 text-sm text-muted hover:bg-surface sm:block">Sign in</Link>
+      <Link href="/login?mode=up" className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-strong">Join</Link>
+    </>
+  );
+}
+
+async function UserMenu() {
+  const viewer = await getViewer();
+  if (!viewer) return <JoinLinks />;
+  const { organizations } = await catalog();
+  const mine = viewer.handle ? organizations.filter((o) => o.team.some((m) => m.handle === viewer.handle)) : [];
+  return (
+    <details className="relative">
+      <summary className="cursor-pointer list-none rounded-md border border-line px-3 py-1.5 text-sm hover:bg-surface">
+        <span className="font-medium">{viewer.name?.split(" ")[0] ?? "Account"}</span>
       </summary>
-      <div className="absolute end-0 mt-1 w-56 rounded-md border border-line bg-white p-1 text-sm shadow-lg">
-        <p className="px-2 py-1 text-xs text-muted">Demo workspaces</p>
-        <Link href="/dashboard" className="block rounded px-2 py-1.5 hover:bg-surface">Personal</Link>
-        <Link href="/s/raseed" className="block rounded px-2 py-1.5 hover:bg-surface">Raseed (startup)</Link>
-        <Link href="/p/nile-launchpad" className="block rounded px-2 py-1.5 hover:bg-surface">Nile Launchpad (program)</Link>
+      <div className="absolute end-0 mt-1 w-60 rounded-md border border-line bg-white p-1 text-sm shadow-lg">
+        <p className="truncate px-2 py-1 text-xs text-muted">{viewer.email}</p>
+        {viewer.handle ? (
+          <Link href={`/u/${viewer.handle}`} className="block rounded px-2 py-1.5 hover:bg-surface">Your profile</Link>
+        ) : (
+          <Link href="/onboarding" className="block rounded px-2 py-1.5 font-medium text-accent hover:bg-surface">Finish your profile</Link>
+        )}
+        <Link href="/onboarding" className="block rounded px-2 py-1.5 hover:bg-surface">Edit roles and terms</Link>
+        {mine.length > 0 && <p className="mt-1 border-t border-line px-2 pb-1 pt-2 text-xs text-muted">Workspaces</p>}
+        {mine.map((o) => (
+          <Link key={o.slug} href={o.type === "startup" ? `/s/${o.slug}` : `/p/${o.slug}`} className="block rounded px-2 py-1.5 hover:bg-surface">{o.name}</Link>
+        ))}
+        <form action={signOut} className="mt-1 border-t border-line pt-1">
+          <button className="w-full rounded px-2 py-1.5 text-start hover:bg-surface">Sign out</button>
+        </form>
       </div>
     </details>
   );

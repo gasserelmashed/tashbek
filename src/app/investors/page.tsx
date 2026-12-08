@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Avatar, Container, PageHeader, Pill, VerificationBadge } from "@/components/ui";
-import { investors } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 import { COUNTRY, SECTOR, STAGE, label } from "@/lib/taxonomy";
 
 export const metadata: Metadata = {
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 };
 
 // V1 posture: investor profiles are directory entries. No round details, no offers, no commitments.
-export default function InvestorsPage() {
+export default async function InvestorsPage() {
+  const { investors } = await catalog();
   return (
     <>
       <PageHeader eyebrow="Directory" title="Investors" lead="Funds and angel groups active in the region. Profiles are pre-built from public sources and claimable by their owners." />

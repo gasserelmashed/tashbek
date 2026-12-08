@@ -1,8 +1,9 @@
 "use client";
-import Link from "next/link";
-import { useState } from "react";
-import { COMMITMENTS, COUNTRIES, SECTORS, SKILLS } from "@/lib/taxonomy";
-import type { RoleFacet } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { saveOnboarding } from "@/app/actions";
+import { ARCHETYPES, COMMITMENTS, COMPENSATION, COUNTRIES, SECTORS, SKILLS } from "@/lib/taxonomy";
+import type { CompensationShape, Commitment, PersonTerms, RoleFacet } from "@/lib/types";
 
 const FACETS: { id: RoleFacet; label: string; body: string }[] = [
   { id: "founder", label: "I'm building a startup", body: "Post roles, find a co-founder, apply to programs" },
@@ -12,8 +13,10 @@ const FACETS: { id: RoleFacet; label: string; body: string }[] = [
   { id: "program_staff", label: "I run a program", body: "Accelerator or incubator intake and cohorts" },
 ];
 
-interface State {
+export interface OnboardingState {
   name: string;
+  archetype: string;
+  compensation: CompensationShape[];
   headline: string;
   country: string;
   skills: string[];
@@ -28,7 +31,7 @@ interface State {
 }
 
 // What each field buys in matching accuracy — why people fill forms in.
-const WEIGHTS: [keyof State, number, string][] = [
+const WEIGHTS: [keyof OnboardingState, number, string][] = [
   ["name", 5, "Name"],
   ["headline", 5, "Headline"],
   ["country", 10, "Location filters out roles you can't do"],
@@ -45,15 +48,18 @@ const WEIGHTS: [keyof State, number, string][] = [
 const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : !!v);
 const THRESHOLD = 70;
 
-export function OnboardingFlow() {
+export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   const [step, setStep] = useState(0);
-  const [s, setS] = useState<State>({ name: "", headline: "", country: "", skills: [], sectors: [], facets: [], hours: "", equityMin: "", equityMax: "", needsCash: "", commitment: "", start: "" });
+  const [s, setS] = useState<OnboardingState>(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
   const seeking = s.facets.includes("builder") || s.facets.includes("advisor");
   const fields = WEIGHTS.filter(([k]) => seeking || !["hours", "equityMin", "needsCash", "commitment", "start"].includes(k));
   const total = fields.reduce((a, [, w]) => a + w, 0);
   const score = Math.round((fields.reduce((a, [k, w]) => a + (filled(s[k]) ? w : 0), 0) / total) * 100);
   const missing = fields.filter(([k]) => !filled(s[k])).slice(0, 2);
-  const toggle = <K extends "skills" | "sectors" | "facets">(k: K, v: State[K][number]) =>
+  const toggle = <K extends "skills" | "sectors" | "facets" | "compensation">(k: K, v: OnboardingState[K][number]) =>
     setS({ ...s, [k]: (s[k] as string[]).includes(v) ? (s[k] as string[]).filter((x) => x !== v) : [...(s[k] as string[]), v] });
 
   return (
@@ -113,13 +119,26 @@ export function OnboardingFlow() {
                 <F label="Equity expectation from (%)"><input type="number" step={0.25} className="input" value={s.equityMin} onChange={(e) => setS({ ...s, equityMin: e.target.value })} /></F>
                 <F label="to (%)"><input type="number" step={0.25} className="input" value={s.equityMax} onChange={(e) => setS({ ...s, equityMax: e.target.value })} /></F>
                 <F label="Do you need some cash?">
-                  <select className="input" value={s.needsCash} onChange={(e) => setS({ ...s, needsCash: e.target.value as State["needsCash"] })}>
+                  <select className="input" value={s.needsCash} onChange={(e) => setS({ ...s, needsCash: e.target.value as OnboardingState["needsCash"] })}>
                     <option value="">Choose…</option>
                     <option value="no">No, equity only is fine</option>
                     <option value="yes">Yes, some cash</option>
                   </select>
                 </F>
                 <F label="Earliest start"><input type="date" className="input" value={s.start} onChange={(e) => setS({ ...s, start: e.target.value })} /></F>
+                <F label="Role you want">
+                  <select className="input" value={s.archetype} onChange={(e) => setS({ ...s, archetype: e.target.value })}>
+                    <option value="">Choose…</option>
+                    {ARCHETYPES.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+                  </select>
+                </F>
+                <div className="col-span-2">
+                  <F label="Open to">
+                    <div className="flex flex-wrap gap-1.5">
+                      {COMPENSATION.map((c) => <Tag key={c.id} on={s.compensation.includes(c.id)} onClick={() => toggle("compensation", c.id)}>{c.label}</Tag>)}
+                    </div>
+                  </F>
+                </div>
               </div>
             ) : (
               <p className="text-sm text-muted">
@@ -128,18 +147,26 @@ export function OnboardingFlow() {
             )}
           </div>
         )}
+        {error && <p role="alert" className="mt-6 text-sm text-warn">{error}</p>}
         <div className="mt-8 flex justify-between">
           <button onClick={() => setStep(step - 1)} disabled={step === 0} className="rounded-md border border-line px-4 py-2 text-sm disabled:opacity-40">Back</button>
           {step < 2 ? (
             <button onClick={() => setStep(step + 1)} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white">Continue</button>
           ) : (
-            <Link
-              href={score >= THRESHOLD ? (s.facets.includes("founder") ? "/opportunities/new" : "/matches") : "#"}
-              aria-disabled={score < THRESHOLD}
-              className={`rounded-md px-4 py-2 text-sm font-medium text-white ${score >= THRESHOLD ? "bg-accent" : "pointer-events-none bg-accent/40"}`}
+            <button
+              disabled={score < THRESHOLD || pending}
+              onClick={() =>
+                start(async () => {
+                  setError(null);
+                  const res = await saveOnboarding({ name: s.name, headline: s.headline, country: s.country, skills: s.skills, sectors: s.sectors, facets: s.facets, archetype: s.archetype, terms: seeking ? toTerms(s) : null });
+                  if (res.error) setError(res.error);
+                  else router.push(s.facets.includes("founder") ? "/opportunities/new" : seeking ? "/matches" : "/dashboard");
+                })
+              }
+              className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:bg-accent/40"
             >
-              {s.facets.includes("founder") ? "Post your first opportunity" : "See your matches"}
-            </Link>
+              {pending ? "Saving…" : s.facets.includes("founder") ? "Save and post your first opportunity" : "Save and see your matches"}
+            </button>
           )}
         </div>
       </div>
@@ -172,4 +199,18 @@ function Tag({ on, onClick, children }: { on: boolean; onClick: () => void; chil
       {children}
     </button>
   );
+}
+
+function toTerms(s: OnboardingState): PersonTerms | null {
+  if (!s.hours || !s.equityMin || !s.needsCash || !s.commitment) return null;
+  const min = Number(s.equityMin);
+  return {
+    hoursPerWeek: Number(s.hours),
+    equityMin: min,
+    equityMax: s.equityMax ? Math.max(min, Number(s.equityMax)) : min,
+    needsCash: s.needsCash === "yes",
+    earliestStart: s.start || new Date().toISOString().slice(0, 10),
+    commitment: s.commitment as Commitment,
+    compensation: s.compensation.length ? s.compensation : ["equity-only"],
+  };
 }

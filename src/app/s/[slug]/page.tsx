@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar, Container, PageHeader, Pill } from "@/components/ui";
 import { candidatesForOpportunity } from "@/lib/matching";
-import { getOrg, opportunitiesFor, organizations, people, startups } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Startup workspace", robots: { index: false } };
 
-export function generateStaticParams() {
-  return startups.map((s) => ({ slug: s.slug }));
+export async function generateStaticParams() {
+  const { startups } = await catalog();
+  const list = startups.map((s) => ({ slug: s.slug }));
+  return list.length ? list : [{ slug: "__none__" }];
 }
 
 const COLUMNS = ["New", "Reviewing", "In conversation", "Trial", "Agreed", "Declined"] as const;
@@ -16,6 +18,7 @@ const COLUMNS = ["New", "Reviewing", "In conversation", "Trial", "Agreed", "Decl
 // Workspace scoped to the startup, not to a person: co-founders manage it jointly.
 export default async function StartupWorkspace({ params }: PageProps<"/s/[slug]">) {
   const { slug } = await params;
+  const { getOrg, opportunitiesFor, organizations, people } = await catalog(slug);
   const org = getOrg(slug);
   if (!org || org.type !== "startup") notFound();
   const opps = opportunitiesFor(slug);

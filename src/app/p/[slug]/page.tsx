@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Card, Container, PageHeader, Pill } from "@/components/ui";
-import { getOrg, programs, startups } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 import { SECTOR, STAGE, label } from "@/lib/taxonomy";
 
 export const metadata: Metadata = { title: "Program console", robots: { index: false } };
 
-export function generateStaticParams() {
-  return programs.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const { programs } = await catalog();
+  const list = programs.map((p) => ({ slug: p.slug }));
+  return list.length ? list : [{ slug: "__none__" }];
 }
 
 const RUBRIC = ["Team", "Market", "Traction", "Fit with program"];
@@ -15,6 +17,7 @@ const RUBRIC = ["Team", "Market", "Traction", "Fit with program"];
 // Tenancy boundary: every program-scoped row carries the organization id.
 export default async function ProgramConsole({ params }: PageProps<"/p/[slug]">) {
   const { slug } = await params;
+  const { getOrg, startups } = await catalog(slug);
   const program = getOrg(slug);
   if (!program?.program) notFound();
   const applicants = startups.map((s, i) => ({

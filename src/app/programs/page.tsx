@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar, Container, PageHeader, Pill, VerificationBadge } from "@/components/ui";
-import { programs } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 import { COUNTRY, SECTOR, label } from "@/lib/taxonomy";
 
 export const metadata: Metadata = {
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   description: "Open programs in Egypt and the Gulf, with equity taken, cohort size and deadlines up front.",
 };
 
-export default function ProgramsPage() {
+export default async function ProgramsPage() {
+  const { programs } = await catalog();
   const sorted = [...programs].sort((a, b) => (a.program!.deadline < b.program!.deadline ? -1 : 1));
   return (
     <>

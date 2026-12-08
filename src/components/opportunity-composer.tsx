@@ -1,8 +1,9 @@
 "use client";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ARCHETYPES, COMMITMENTS, COMPENSATION, OPPORTUNITY_TYPES, SKILLS } from "@/lib/taxonomy";
-import type { Opportunity, OpportunityTerms, OpportunityType } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
+import { publishOpportunity } from "@/app/actions";
+import { ARCHETYPES, COMMITMENTS, COMPENSATION, COUNTRIES, OPPORTUNITY_TYPES, SECTORS, SKILLS, STAGES } from "@/lib/taxonomy";
+import type { Opportunity, OpportunityTerms, OpportunityType, Stage } from "@/lib/types";
 import { fmtPct } from "@/lib/matching";
 
 const DRAFT_KEY = "tashbek:opportunity-draft";
@@ -17,6 +18,9 @@ interface Draft {
   terms: Partial<OpportunityTerms> & { hasCash?: boolean };
   gatedDetail: string;
   remoteOk: boolean;
+  questions: string[];
+  orgSlug: string;
+  startup: { name: string; tagline: string; country: string; city: string; sector: string; stage: Stage | "" };
 }
 
 const EMPTY: Draft = {
@@ -28,6 +32,9 @@ const EMPTY: Draft = {
   terms: { vestingMonths: 48, cliffMonths: 12 },
   gatedDetail: "",
   remoteOk: false,
+  questions: ["", ""],
+  orgSlug: "",
+  startup: { name: "", tagline: "", country: "", city: "", sector: "", stage: "" },
 };
 
 /** Mirrors the database CHECK: an opportunity cannot publish without a complete terms payload. */
@@ -47,11 +54,16 @@ export function termsComplete(t: Draft["terms"]): t is OpportunityTerms & { hasC
   );
 }
 
-export function OpportunityComposer({ comparables }: { comparables: Opportunity[] }) {
+export function OpportunityComposer({ comparables, myStartups }: { comparables: Opportunity[]; myStartups: { slug: string; name: string }[] }) {
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>(EMPTY);
   const [savedAt, setSavedAt] = useState<string | null>(null);
-  const [published, setPublished] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const orgSlug = d.orgSlug || myStartups[0]?.slug || "";
+  const st = d.startup;
+  const startupReady = myStartups.length > 0 ? !!orgSlug : st.name.trim().length > 1 && !!st.country && !!st.sector && !!st.stage;
 
   // Restore draft once on mount.
   useEffect(() => {
@@ -73,20 +85,10 @@ export function OpportunityComposer({ comparables }: { comparables: Opportunity[
     d.title.trim().length > 8 && !!d.archetype && d.summary.trim().length > 40,
     termsComplete(d.terms),
     true,
-    termsComplete(d.terms),
+    termsComplete(d.terms) && startupReady,
   ][step];
 
   const comps = comparables.filter((o) => o.archetype === d.archetype && o.type !== "program");
-
-  if (published) {
-    return (
-      <div className="rounded-lg border border-line p-8 text-center">
-        <p className="text-lg font-semibold">Published</p>
-        <p className="mt-1 text-muted">Matching runs within minutes. Your listing will appear in this week&apos;s digest for builders who fit its terms.</p>
-        <Link href="/s/raseed" className="mt-4 inline-block text-sm font-medium text-accent underline">Open the applicant pipeline</Link>
-      </div>
-    );
-  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[200px_1fr]">
@@ -238,6 +240,11 @@ export function OpportunityComposer({ comparables }: { comparables: Opportunity[
             <Field label="Gated detail (optional)">
               <textarea rows={5} value={d.gatedDetail} onChange={(e) => setD({ ...d, gatedDetail: e.target.value })} className="input" placeholder="Metrics, customer names, term sheets, the data room link…" />
             </Field>
+            {d.questions.map((q, i) => (
+              <Field key={i} label={`Screening question ${i + 1} (optional)`}>
+                <input value={q} onChange={(e) => setD({ ...d, questions: d.questions.map((x, j) => (j === i ? e.target.value : x)) })} className="input" placeholder={i === 0 ? "What is the largest system you have shipped alone?" : ""} />
+              </Field>
+            ))}
           </div>
         )}
 
@@ -253,10 +260,48 @@ export function OpportunityComposer({ comparables }: { comparables: Opportunity[
               <Row k="Hours" v={`${d.terms.hoursPerWeek} per week`} />
               <Row k="Private detail" v={d.gatedDetail ? "Yes, gated" : "None"} />
             </dl>
+            {myStartups.length > 1 && (
+              <Field label="Posting for">
+                <select value={orgSlug} onChange={(e) => setD({ ...d, orgSlug: e.target.value })} className="input">
+                  {myStartups.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
+                </select>
+              </Field>
+            )}
+            {myStartups.length === 1 && <p className="text-sm">Posting for <span className="font-medium">{myStartups[0].name}</span></p>}
+            {myStartups.length === 0 && (
+              <fieldset className="space-y-3 rounded-lg border border-line p-4">
+                <legend className="px-1 text-sm font-semibold">Your startup</legend>
+                <p className="text-xs text-muted">Opportunities belong to a startup, not a person. This creates its public profile with you as founder.</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Name"><input value={st.name} onChange={(e) => setD({ ...d, startup: { ...st, name: e.target.value } })} className="input" /></Field>
+                  <Field label="One-line pitch"><input value={st.tagline} onChange={(e) => setD({ ...d, startup: { ...st, tagline: e.target.value } })} className="input" /></Field>
+                  <Field label="Country">
+                    <select value={st.country} onChange={(e) => setD({ ...d, startup: { ...st, country: e.target.value } })} className="input">
+                      <option value="">Choose…</option>
+                      {COUNTRIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="City"><input value={st.city} onChange={(e) => setD({ ...d, startup: { ...st, city: e.target.value } })} className="input" /></Field>
+                  <Field label="Sector">
+                    <select value={st.sector} onChange={(e) => setD({ ...d, startup: { ...st, sector: e.target.value } })} className="input">
+                      <option value="">Choose…</option>
+                      {SECTORS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Stage">
+                    <select value={st.stage} onChange={(e) => setD({ ...d, startup: { ...st, stage: e.target.value as Stage } })} className="input">
+                      <option value="">Choose…</option>
+                      {STAGES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    </select>
+                  </Field>
+                </div>
+              </fieldset>
+            )}
             <p className="text-xs text-muted">Listings close automatically after 30 days, or after 14 days without activity. Declining an applicant requires a reason, which they receive.</p>
           </div>
         )}
 
+        {error && <p role="alert" className="mt-6 text-sm text-warn">{error}</p>}
         <div className="mt-8 flex items-center justify-between">
           <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} className="rounded-md border border-line px-4 py-2 text-sm disabled:opacity-40">
             Back
@@ -267,14 +312,31 @@ export function OpportunityComposer({ comparables }: { comparables: Opportunity[
             </button>
           ) : (
             <button
-              onClick={() => {
-                localStorage.removeItem(DRAFT_KEY);
-                setPublished(true);
-              }}
-              disabled={!canNext}
+              onClick={() =>
+                start(async () => {
+                  setError(null);
+                  const res = await publishOpportunity({
+                    orgSlug: myStartups.length ? orgSlug : null,
+                    newStartup: myStartups.length ? null : { ...st, stage: st.stage as Stage },
+                    type: d.type as OpportunityType,
+                    title: d.title,
+                    archetype: d.archetype,
+                    summary: d.summary,
+                    skills: d.skills,
+                    remoteOk: d.remoteOk,
+                    terms: d.terms as OpportunityTerms,
+                    gatedDetail: d.gatedDetail,
+                    questions: d.questions,
+                  });
+                  if (res.error) return setError(res.error);
+                  localStorage.removeItem(DRAFT_KEY);
+                  router.push(`/opportunities/${res.id}`);
+                })
+              }
+              disabled={!canNext || pending}
               className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
             >
-              Publish
+              {pending ? "Publishing…" : "Publish"}
             </button>
           )}
         </div>

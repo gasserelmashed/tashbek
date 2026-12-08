@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
-import { opportunities, people, programs, startups } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 import { COUNTRIES, SECTORS } from "@/lib/taxonomy";
 import { templates } from "@/lib/templates";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tashbek.example";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { opportunities, people, programs, startups } = await catalog();
   const paths = [
     "/", "/startups", "/opportunities", "/programs", "/investors", "/templates", "/for-programs", "/trust",
     ...startups.map((s) => `/startup/${s.slug}`),

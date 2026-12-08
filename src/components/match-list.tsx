@@ -9,7 +9,7 @@ import { Avatar, EmptyState, Pill, VerificationBadge } from "./ui";
 
 const NOT_INTERESTED = ["Terms don't fit", "Wrong sector", "Too early", "Not enough time", "Other"];
 
-export function MatchList({ builders, matches, founders }: { builders: Person[]; matches: Record<string, MatchResult[]>; founders: Record<string, Person | undefined> }) {
+export function MatchList({ builders, matches, founders, demo }: { builders: Person[]; matches: Record<string, MatchResult[]>; founders: Record<string, Person | undefined>; demo: boolean }) {
   const [viewer, setViewer] = useState(builders[0].handle);
   const [hidden, setHidden] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState<Set<string>>(new Set());
@@ -20,12 +20,19 @@ export function MatchList({ builders, matches, founders }: { builders: Person[];
   return (
     <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
       <aside className="space-y-3 text-sm">
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted">Demo: view as</span>
-          <select value={viewer} onChange={(e) => setViewer(e.target.value)} className="input">
-            {builders.map((b) => <option key={b.handle} value={b.handle}>{b.name}</option>)}
-          </select>
-        </label>
+        {demo && (
+          <>
+            <p className="rounded-md bg-accent-soft p-2 text-xs text-accent-strong">
+              <Link href="/onboarding" className="font-medium underline">Set your terms</Link> to see your own matches. Until then, explore as an example builder.
+            </p>
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-muted">View as</span>
+              <select value={viewer} onChange={(e) => setViewer(e.target.value)} className="input">
+                {builders.map((b) => <option key={b.handle} value={b.handle}>{b.name}</option>)}
+              </select>
+            </label>
+          </>
+        )}
         <div className="rounded-lg border border-line p-3">
           <p className="font-medium">{me.name}</p>
           <p className="text-xs text-muted">{me.headline}</p>

@@ -1,25 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ApplyPanel, GatedDetail } from "@/components/apply-panel";
+import { Suspense } from "react";
+import { ApplyPanel, DisclosureLogger } from "@/components/apply-panel";
 import { TermsTable } from "@/components/terms-block";
 import { Avatar, Container, Pill, VerificationBadge } from "@/components/ui";
 import { candidatesForOpportunity } from "@/lib/matching";
-import { getOpportunity, getOrg, getPerson, opportunities, organizations, people } from "@/lib/seed";
+import { catalog, getOpportunityAccess } from "@/lib/data";
+import type { Opportunity } from "@/lib/types";
 import { ARCHETYPE, OPP_TYPE, SKILL, STAGE, label } from "@/lib/taxonomy";
 
-export function generateStaticParams() {
-  return opportunities.map((o) => ({ id: o.id }));
+export async function generateStaticParams() {
+  const { opportunities } = await catalog();
+  const list = opportunities.map((o) => ({ id: o.id }));
+  return list.length ? list : [{ id: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/opportunities/[id]">): Promise<Metadata> {
   const { id } = await params;
+  const { getOpportunity } = await catalog(id);
   const opp = getOpportunity(id);
   return opp ? { title: opp.title, description: opp.summary } : {};
 }
 
 export default async function OpportunityPage({ params }: PageProps<"/opportunities/[id]">) {
   const { id } = await params;
+  const { getOpportunity, getOrg, getPerson, organizations, people } = await catalog(id);
   const opp = getOpportunity(id);
   if (!opp) notFound();
   const org = getOrg(opp.orgSlug)!;
@@ -73,7 +79,9 @@ export default async function OpportunityPage({ params }: PageProps<"/opportunit
           )}
         </section>
 
-        <GatedDetail oppId={opp.id} detail={opp.gatedDetail} />
+        <Suspense fallback={<GatedDetailView detail={null} />}>
+          <GatedDetail oppId={opp.id} />
+        </Suspense>
 
         {topCandidates.length > 0 && (
           <section>
@@ -99,11 +107,53 @@ export default async function OpportunityPage({ params }: PageProps<"/opportunit
           <h2 className="mb-1 font-semibold">Terms</h2>
           <TermsTable terms={opp.terms} />
         </div>
-        <ApplyPanel opp={opp} orgName={org.name} responseRate={lead?.responseRate ?? 0.8} medianHours={lead?.medianReplyHours ?? 24} />
+        <Suspense fallback={<div className="h-40 animate-pulse rounded-lg border border-line bg-surface" />}>
+          <Apply opp={opp} orgName={org.name} responseRate={lead?.responseRate ?? 0.8} medianHours={lead?.medianReplyHours ?? 24} />
+        </Suspense>
         <p className="text-xs text-muted">
           Terms are set by the founder. Tashbek supplies structure, not advice — have a lawyer review any agreement before you sign.
         </p>
       </aside>
     </Container>
+  );
+}
+
+async function Apply(props: { opp: Opportunity; orgName: string; responseRate: number; medianHours: number }) {
+  const a = await getOpportunityAccess(props.opp.id);
+  return (
+    <ApplyPanel
+      {...props}
+      access={{ signedIn: !!a.viewer, hasProfile: !!a.viewer?.profileId, isMember: a.isMember, request: a.request, creditsLeft: a.creditsLeft }}
+    />
+  );
+}
+
+/** Staged disclosure: row-level security releases the detail only to members and accepted requesters. */
+async function GatedDetail({ oppId }: { oppId: string }) {
+  const a = await getOpportunityAccess(oppId);
+  if (a.isMember && !a.gatedDetail) return null;
+  return (
+    <>
+      <GatedDetailView detail={a.gatedDetail} member={a.isMember} />
+      {a.gatedDetail && !a.isMember && <DisclosureLogger oppId={oppId} />}
+    </>
+  );
+}
+
+function GatedDetailView({ detail, member }: { detail: string | null; member?: boolean }) {
+  return (
+    <section className="rounded-lg border border-line p-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">Founder&apos;s private detail</h2>
+        <span className="text-xs text-muted">{member ? "Visible to your team" : detail ? "Unlocked — access is logged" : "Released on an accepted request"}</span>
+      </div>
+      {detail ? (
+        <p className="mt-2 whitespace-pre-line text-sm">{detail}</p>
+      ) : (
+        <div className="mt-2 select-none text-sm text-muted blur-[3px]" aria-hidden>
+          xxxxxxx xxxx xxxxxxxx xx xxxxx xxxx xxxxxxx, xxxxxxxx xxxxx xxx xxxx xxxxxxxxx xxxx. xxxx xxxxx xxxxxxx xx xxx xxxx.
+        </div>
+      )}
+    </section>
   );
 }

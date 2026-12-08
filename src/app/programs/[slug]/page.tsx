@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Avatar, ButtonLink, Card, Container, Pill, VerificationBadge } from "@/components/ui";
-import { getOrg, programs } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 import { COUNTRY, SECTOR, label } from "@/lib/taxonomy";
 
-export function generateStaticParams() {
-  return programs.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const { programs } = await catalog();
+  const list = programs.map((p) => ({ slug: p.slug }));
+  return list.length ? list : [{ slug: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/programs/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const { getOrg } = await catalog(slug);
   const p = getOrg(slug);
   return p ? { title: p.name, description: p.tagline } : {};
 }
 
 export default async function ProgramPage({ params }: PageProps<"/programs/[slug]">) {
   const { slug } = await params;
+  const { getOrg } = await catalog(slug);
   const p = getOrg(slug);
   if (!p?.program) notFound();
   const pr = p.program;

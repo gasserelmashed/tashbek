@@ -3,15 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OpportunityCard } from "@/components/opportunity-card";
 import { Avatar, ButtonLink, Card, Container, EmptyState, Pill, VerificationBadge } from "@/components/ui";
-import { getOrg, getPerson, opportunitiesFor, startups } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 import { ARCHETYPE, COUNTRY, SECTOR, STAGE, label } from "@/lib/taxonomy";
 
-export function generateStaticParams() {
-  return startups.map((s) => ({ slug: s.slug }));
+export async function generateStaticParams() {
+  const { startups } = await catalog();
+  const list = startups.map((s) => ({ slug: s.slug }));
+  return list.length ? list : [{ slug: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/startup/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const { getOrg } = await catalog(slug);
   const org = getOrg(slug);
   if (!org) return {};
   return { title: `${org.name} — ${org.tagline}`, description: `${org.name}: ${org.tagline}. ${org.traction ?? ""}`, alternates: { canonical: `/startup/${slug}` } };
@@ -19,6 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/startup/[slug]">)
 
 export default async function StartupPage({ params }: PageProps<"/startup/[slug]">) {
   const { slug } = await params;
+  const { getOrg, getPerson, opportunitiesFor } = await catalog(slug);
   const org = getOrg(slug);
   if (!org || org.type !== "startup") notFound();
   const opps = opportunitiesFor(org.slug);

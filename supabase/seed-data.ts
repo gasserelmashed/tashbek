@@ -1,6 +1,7 @@
-// Fictional seed data for the launch region (Egypt first, Gulf second).
-// Every person and organization here is invented. Replace with Supabase queries.
-import type { Opportunity, Organization, Person } from "./types";
+// Fictional seed data for the launch region (Egypt first, Gulf second). Every person and
+// organization here is invented. Loaded into Supabase by scripts/generate-seed.ts.
+
+import type { Opportunity, Organization, Person } from "../src/lib/types";
 
 export const people: Person[] = [
   {
@@ -232,6 +233,49 @@ export const people: Person[] = [
       compensation: ["equity-only", "deferred-cash"],
     },
   },
+  {
+    handle: "mariam-fathy",
+    name: "Mariam Fathy",
+    headline: "Founder, Souq Loop — ex-retail category manager",
+    location: "egypt",
+    timezone: "Africa/Cairo",
+    languages: ["Arabic", "English"],
+    roles: ["founder"],
+    skills: ["ops", "growth-mkt", "partnerships"],
+    archetype: "commercial-cofounder",
+    sectorsOfInterest: ["commerce"],
+    stagePreference: ["early-revenue"],
+    bio: "Ran categories for a large Cairo retailer. Building the resale marketplace parents actually trust.",
+    portfolio: [],
+    verification: 2,
+    completedCollaborations: 1,
+    responseRate: 0.91,
+    medianReplyHours: 12,
+    lastActiveDaysAgo: 0,
+    inboundLoad: 2,
+  },
+  {
+    handle: "rami-haddad",
+    name: "Rami Haddad",
+    headline: "Founder, Deskless — ten years in hospitality operations",
+    location: "uae",
+    timezone: "Asia/Dubai",
+    languages: ["Arabic", "English"],
+    roles: ["founder"],
+    skills: ["ops", "b2b-sales"],
+    archetype: "commercial-cofounder",
+    sectorsOfInterest: ["hr-tech"],
+    stagePreference: ["pre-revenue"],
+    bio: "Scheduled 900 frontline staff across three hotels on spreadsheets. Building the tool he wanted.",
+    portfolio: [],
+    verification: 2,
+    completedCollaborations: 0,
+    responseRate: 0.84,
+    medianReplyHours: 16,
+    lastActiveDaysAgo: 1,
+    inboundLoad: 1,
+    compatibility: { hoursPerWeek: 55, runwayMonths: 12, riskTolerance: 4, decisionStyle: "ceo-decides", exitHorizonYears: 6 },
+  },
 ];
 
 export const organizations: Organization[] = [
@@ -326,7 +370,7 @@ export const organizations: Organization[] = [
     fundingStatus: "Pre-seed raised",
     traction: "2,400 monthly transactions",
     founded: 2025,
-    team: [],
+    team: [{ handle: "mariam-fathy", role: "Founder & CEO", equity: 70 }],
     needs: ["growth", "operations"],
     verified: true,
     claimed: true,
@@ -344,7 +388,7 @@ export const organizations: Organization[] = [
     fundingStatus: "Bootstrapped",
     traction: "3 design partners",
     founded: 2026,
-    team: [],
+    team: [{ handle: "rami-haddad", role: "Founder", equity: 100 }],
     needs: ["technical-cofounder"],
     verified: true,
     claimed: true,

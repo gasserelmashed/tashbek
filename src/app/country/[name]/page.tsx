@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrowsePage } from "@/components/browse-page";
-import { opportunities, startups } from "@/lib/seed";
+import { catalog } from "@/lib/data";
 import { COUNTRIES, COUNTRY } from "@/lib/taxonomy";
 
 export function generateStaticParams() {
@@ -18,6 +18,7 @@ export default async function CountryPage({ params }: PageProps<"/country/[name]
   const { name } = await params;
   const country = COUNTRY[name];
   if (!country) notFound();
+  const { opportunities, startups, getOrg } = await catalog();
   const list = startups.filter((s) => s.country === name);
   const slugs = new Set(list.map((s) => s.slug));
   return (
@@ -27,6 +28,7 @@ export default async function CountryPage({ params }: PageProps<"/country/[name]
       lead={`Verified early-stage startups in ${country.label} and the co-founders, contributors and advisors they need.`}
       startups={list}
       opps={opportunities.filter((o) => slugs.has(o.orgSlug))}
+      getOrg={getOrg}
     />
   );
 }
