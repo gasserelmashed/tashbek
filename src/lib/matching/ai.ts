@@ -1,0 +1,234 @@
+// Stage 3: the AI pass. It only ranks and explains what survived the rules; it never decides
+// eligibility. One call per candidate pair, structured JSON output, one retry on invalid output
+// or a refusal, then a quality gate: only a 4 or 5 ever reaches a founder.
+
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { z } from "zod";
+import type { Company, Opportunity } from "../types";
+
+/** A small fast model is enough for this task; override with AI_MODEL. */
+export const AI_MODEL = process.env.AI_MODEL || "claude-haiku-5-5";
+export const AI_CONCURRENCY = 10;
+/** Hard ceiling on model calls per run, so null criteria everywhere cannot trigger a full cross-product. */
+export const AI_MAX_CALLS_PER_RUN = Number(process.env.AI_MAX_CALLS_PER_RUN || 60);
+export const GATE_MIN_SCORE = 4;
+
+export function aiConfigured() {
+  return Boolean(process.env.ANTHROPIC_API_KEY);
+}
+
+let client: Anthropic | null = null;
+function anthropic() {
+  if (!client) client = new Anthropic({ maxRetries: 2, timeout: 60_000 });
+  return client;
+}
+
+// ---------------------------------------------------------------------------
+// Output schemas
+// ---------------------------------------------------------------------------
+
+export const OpportunityFitSchema = z.object({
+  score: z.number().int().min(1).max(5),
+  reason_ar: z.string(),
+  reason_en: z.string(),
+  concern: z.string().nullable(),
+});
+export type OpportunityFit = z.infer<typeof OpportunityFitSchema>;
+
+export const CompanyFitSchema = z.object({
+  is_competitor: z.boolean(),
+  score: z.number().int().min(1).max(5).nullable(),
+  suggestion_ar: z.string().nullable(),
+  first_step_ar: z.string().nullable(),
+  reason_en: z.string().nullable(),
+});
+export type CompanyFit = z.infer<typeof CompanyFitSchema>;
+
+// ---------------------------------------------------------------------------
+// Prompts (from the build spec)
+// ---------------------------------------------------------------------------
+
+type SectorNames = Record<string, string>;
+const list = (values: readonly string[] | null | undefined, names?: SectorNames) =>
+  values && values.length ? values.map((v) => names?.[v] ?? v.replace(/_/g, " ")).join(", ") : "—";
+const text = (v: string | null | undefined) => (v && v.trim() ? v.trim() : "—");
+
+export function opportunityPrompt(c: Company, o: Opportunity, sectors: SectorNames) {
+  return `You assess whether a funding or support opportunity genuinely fits a startup.
+Be strict. A generic answer is worse than no answer.
+
+COMPANY
+Name: ${c.company_name}
+What they do: ${c.one_liner}
+Customer: ${c.customer_description}
+Sector: ${list(c.sectors, sectors)} | Stage: ${c.stage.replace(/_/g, " ")} | Country: ${c.country}
+Markets: ${list(c.target_markets)} | Team: ${c.team_size.replace(/_/g, "-")} | Raised: ${c.funding_raised.replace(/_/g, " ")}
+What they need: ${list(c.needs)}
+Detail: ${text(c.needs_detail)}
+
+OPPORTUNITY
+Title: ${o.title_en || o.title_ar}
+Type: ${o.type} | Organizer: ${o.organizer_name}
+Benefit: ${list(o.benefit_types)} ${o.benefit_amount_band ? `(${o.benefit_amount_band.replace(/_/g, " ")} USD)` : ""}
+Takes equity: ${o.takes_equity ? "yes" : "no"} ${o.equity_percentage ?? ""}
+Description: ${(o.description_en || o.description_ar).slice(0, 2500)}
+Eligibility notes: ${text(o.eligibility_notes)}
+Deadline: ${o.deadline}
+
+Return JSON only:
+{
+  "score": 1-5,
+  "reason_ar": "one sentence in Arabic naming the specific thing about THIS company that fits THIS opportunity",
+  "reason_en": "the same sentence in English",
+  "concern": "one short sentence if something may disqualify them, else null"
+}
+
+SCORING
+5 = the opportunity targets companies like this one, and it meets a stated need
+4 = a clear fit on sector and stage, with real benefit
+3 = plausible but unremarkable; the company would see no reason to act
+2 = weak, only loosely related
+1 = not a fit
+
+RULES
+- Never mention sector or stage alone as the reason. Name something concrete from what the company does or needs.
+- If you cannot name something specific, the score is 3 or lower.
+- Do not invent facts about either side. Use only what is written above.
+- reason_ar must be under 200 characters and must read as natural Arabic, not a translation.`;
+}
+
+function companyBlock(c: Company, sectors: SectorNames) {
+  return `${c.one_liner} | Customer: ${c.customer_description}
+Sector: ${list(c.sectors, sectors)} | Stage: ${c.stage.replace(/_/g, " ")} | Country: ${c.country}
+Needs: ${list(c.needs)} | Detail: ${text(c.needs_detail)}
+Offers: ${text(c.what_we_offer)}`;
+}
+
+export function companyPrompt(a: Company, b: Company, sectors: SectorNames) {
+  return `You assess whether two startups could usefully work together.
+Most pairs cannot. Say so rather than inventing a reason.
+
+COMPANY A
+${companyBlock(a, sectors)}
+
+COMPANY B
+${companyBlock(b, sectors)}
+
+STEP 1 — competitor check
+If A and B sell a substantially similar product or service to the same type of
+customer in the same market, return {"is_competitor": true} and stop
+(set every other field to null).
+
+STEP 2 — otherwise return JSON only:
+{
+  "is_competitor": false,
+  "score": 1-5,
+  "suggestion_ar": "one or two sentences in Arabic: what each company has that the other needs, and the specific way they could work together",
+  "first_step_ar": "one concrete action one of them could take this week",
+  "reason_en": "the suggestion in English, one sentence"
+}
+
+SCORING
+5 = one company's stated offer directly meets the other's stated need
+4 = a concrete joint action exists that benefits both
+3 = adjacent but no specific action; score no higher without one
+2 = only loosely related
+1 = no useful connection
+
+RULES
+- first_step_ar must be something doable this week, not "explore a partnership".
+- Never suggest a merger, an investment, or an equity arrangement.
+- If the only link is "both are startups in the same country", score 1.`;
+}
+
+// ---------------------------------------------------------------------------
+// Model call with structured output, one retry, and the gate
+// ---------------------------------------------------------------------------
+
+/**
+ * fatal: the failure would hit every call in the run (bad key, rate limit, outage), so the run stops
+ * and is retried later rather than writing rows. Non-fatal: invalid output or a refusal for this pair,
+ * written with score = null and an error note.
+ */
+export type AiResult<T> = { ok: true; value: T; model: string } | { ok: false; error: string; model: string; fatal: boolean };
+
+async function callStructured<S extends z.ZodType>(prompt: string, schema: S): Promise<AiResult<z.infer<S>>> {
+  let lastError = "unknown";
+  if (!aiConfigured()) return { ok: false, error: "ANTHROPIC_API_KEY is not set", model: AI_MODEL, fatal: true };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await anthropic().messages.parse({
+        model: AI_MODEL,
+        max_tokens: 4000,
+        // Sampling parameters (temperature) are fixed on current models; effort is the lever.
+        output_config: { format: zodOutputFormat(schema), effort: "medium" },
+        messages: [{ role: "user", content: prompt }],
+      });
+      if (response.stop_reason === "refusal") {
+        lastError = `refusal${response.stop_details?.category ? `: ${response.stop_details.category}` : ""}`;
+        continue;
+      }
+      if (response.stop_reason === "max_tokens" || !response.parsed_output) {
+        lastError = `invalid output (${response.stop_reason})`;
+        continue;
+      }
+      return { ok: true, value: response.parsed_output as z.infer<S>, model: response.model };
+    } catch (error) {
+      // The SDK already retried transient failures; anything that reaches here affects the whole run.
+      let message: string;
+      if (error instanceof Anthropic.AuthenticationError) message = "authentication failed";
+      else if (error instanceof Anthropic.PermissionDeniedError) message = "permission denied";
+      else if (error instanceof Anthropic.BadRequestError) message = `bad request: ${error.message}`;
+      else if (error instanceof Anthropic.RateLimitError) message = "rate limited";
+      else if (error instanceof Anthropic.APIConnectionError) message = "connection failed";
+      else if (error instanceof Anthropic.APIError) message = `api error ${error.status}`;
+      else message = error instanceof Error ? error.message : String(error);
+      return { ok: false, error: message, model: AI_MODEL, fatal: true };
+    }
+  }
+  return { ok: false, error: lastError, model: AI_MODEL, fatal: false };
+}
+
+/** Keep the Arabic sentence inside the 200-character rule without cutting a word in half. */
+export function clampSentence(value: string | null | undefined, max = 200) {
+  const v = (value ?? "").trim();
+  if (v.length <= max) return v;
+  const cut = v.slice(0, max - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 20))}…`;
+}
+
+export async function assessOpportunityFit(c: Company, o: Opportunity, sectors: SectorNames) {
+  const result = await callStructured(opportunityPrompt(c, o, sectors), OpportunityFitSchema);
+  if (!result.ok) return result;
+  const v = result.value;
+  return { ...result, value: { ...v, reason_ar: clampSentence(v.reason_ar), reason_en: clampSentence(v.reason_en, 280) } };
+}
+
+export async function assessCompanyFit(a: Company, b: Company, sectors: SectorNames) {
+  return callStructured(companyPrompt(a, b, sectors), CompanyFitSchema);
+}
+
+export type Gate =
+  | { state: "suppressed"; passed: false }
+  | { state: "generated"; passed: boolean };
+
+/** The quality gate: persist every result, send only a 4 or 5; competitors are suppressed. */
+export function gate(score: number | null, isCompetitor = false): Gate {
+  if (isCompetitor) return { state: "suppressed", passed: false };
+  return { state: "generated", passed: score !== null && score >= GATE_MIN_SCORE };
+}
+
+/** Run tasks with a concurrency limit. */
+export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}

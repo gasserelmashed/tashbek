@@ -1,107 +1,51 @@
-// Stage 0 controlled vocabularies (PRD: Matching and recommendations).
-// Versioned product decisions, not engineering details.
-import type { Commitment, CompensationShape, OpportunityType, Stage } from "./types";
+// Enumerations shared by the company form, the opportunity form and the matching engine.
+// They mirror the Postgres enums exactly: any divergence silently breaks matching.
 
-export const TAXONOMY_VERSION = "2026.12-v0";
+export const STAGES = ["idea", "prototype", "pre_revenue", "early_revenue", "growth"] as const;
+export const LEGAL_STATUSES = ["not_registered", "in_progress", "registered"] as const;
+export const TEAM_SIZES = ["1", "2_5", "6_10", "11_25", "26_50", "over_50"] as const;
+export const REVENUE_BANDS = ["none", "under_10k", "10k_100k", "100k_1m", "over_1m"] as const;
+export const FUNDING_BANDS = ["none", "under_50k", "50k_250k", "250k_1m", "1m_5m", "over_5m"] as const;
+export const BUSINESS_MODELS = ["b2b", "b2c", "b2b2c", "marketplace", "saas", "hardware", "services", "deeptech"] as const;
+export const NEEDS = [
+  "funding", "co_founder", "technical_talent", "commercial_talent", "mentorship", "customers",
+  "distribution_partner", "technical_partner", "workspace", "legal_support", "market_entry", "visibility",
+] as const;
+export const LANGUAGES = ["ar", "en", "fr"] as const;
+export const OPPORTUNITY_TYPES = [
+  "competition", "accelerator", "incubator", "grant", "expo", "conference", "bootcamp", "fellowship", "other",
+] as const;
+export const LOCATION_TYPES = ["online", "in_person", "hybrid"] as const;
+export const COST_TO_APPLY = ["free", "paid"] as const;
+export const BENEFIT_TYPES = [
+  "cash_grant", "equity_investment", "in_kind", "workspace", "mentorship", "training", "market_access", "visibility", "credits",
+] as const;
+export const BENEFIT_BANDS = ["none", "under_10k", "10k_50k", "50k_250k", "over_250k"] as const;
+export const OPPORTUNITY_STATUSES = ["draft", "published", "closed"] as const;
 
-export const STAGES: { id: Stage; label: string }[] = [
-  { id: "idea", label: "Idea" },
-  { id: "prototype", label: "Prototype" },
-  { id: "pre-revenue", label: "Pre-revenue" },
-  { id: "early-revenue", label: "Early revenue" },
-  { id: "growth", label: "Growth" },
-];
+export type Stage = (typeof STAGES)[number];
+export type LegalStatus = (typeof LEGAL_STATUSES)[number];
+export type TeamSize = (typeof TEAM_SIZES)[number];
+export type RevenueBand = (typeof REVENUE_BANDS)[number];
+export type FundingBand = (typeof FUNDING_BANDS)[number];
+export type BusinessModel = (typeof BUSINESS_MODELS)[number];
+export type Need = (typeof NEEDS)[number];
+export type Language = (typeof LANGUAGES)[number];
+export type OpportunityType = (typeof OPPORTUNITY_TYPES)[number];
+export type LocationType = (typeof LOCATION_TYPES)[number];
+export type BenefitType = (typeof BENEFIT_TYPES)[number];
+export type BenefitBand = (typeof BENEFIT_BANDS)[number];
+export type OpportunityStatus = (typeof OPPORTUNITY_STATUSES)[number];
 
-export const SECTORS: { id: string; label: string }[] = [
-  { id: "fintech", label: "Fintech" },
-  { id: "healthtech", label: "Healthtech" },
-  { id: "edtech", label: "Edtech" },
-  { id: "logistics", label: "Logistics" },
-  { id: "agritech", label: "Agritech" },
-  { id: "climate", label: "Climate" },
-  { id: "proptech", label: "Proptech" },
-  { id: "commerce", label: "Commerce" },
-  { id: "devtools", label: "Developer tools" },
-  { id: "mobility", label: "Mobility" },
-  { id: "media", label: "Media" },
-  { id: "hr-tech", label: "HR tech" },
-];
+// Countries offered in pickers (ISO 3166-1 alpha-2). Names come from Intl.DisplayNames in
+// the active locale, so there is no hard-coded country copy. MENA first, then common markets.
+export const COUNTRIES = [
+  "EG", "SA", "AE", "JO", "MA", "TN", "DZ", "LB", "KW", "QA", "BH", "OM", "IQ", "PS", "LY", "SD", "YE", "SY", "MR",
+  "TR", "NG", "KE", "ZA", "GH", "RW", "ET", "SN", "PK", "IN", "ID", "MY", "SG",
+  "GB", "FR", "DE", "NL", "ES", "IT", "SE", "IE", "BE", "CH", "PT",
+  "US", "CA", "BR", "MX", "AU", "JP", "KR", "CN",
+] as const;
 
-export const COUNTRIES: { id: string; label: string }[] = [
-  { id: "egypt", label: "Egypt" },
-  { id: "uae", label: "UAE" },
-  { id: "saudi-arabia", label: "Saudi Arabia" },
-];
-
-export const BUSINESS_MODELS = ["SaaS", "Marketplace", "Commerce", "Hardware", "Services", "Deep tech"];
-
-export const ARCHETYPES: { id: string; label: string; side: "technical" | "commercial" | "specialist" }[] = [
-  { id: "technical-cofounder", label: "Technical co-founder", side: "technical" },
-  { id: "commercial-cofounder", label: "Commercial co-founder", side: "commercial" },
-  { id: "product", label: "Product", side: "specialist" },
-  { id: "design", label: "Design", side: "specialist" },
-  { id: "growth", label: "Growth", side: "commercial" },
-  { id: "operations", label: "Operations", side: "commercial" },
-  { id: "domain-expert", label: "Domain expert", side: "specialist" },
-];
-
-export const COMMITMENTS: { id: Commitment; label: string }[] = [
-  { id: "full-time", label: "Full-time" },
-  { id: "part-time", label: "Part-time" },
-  { id: "weekends", label: "Weekends" },
-  { id: "advisory", label: "Advisory" },
-];
-
-export const COMPENSATION: { id: CompensationShape; label: string }[] = [
-  { id: "equity-only", label: "Equity only" },
-  { id: "equity-plus-stipend", label: "Equity + stipend" },
-  { id: "revenue-share", label: "Revenue share" },
-  { id: "deferred-cash", label: "Deferred cash" },
-  { id: "cash-plus-equity", label: "Cash + equity" },
-];
-
-export const OPPORTUNITY_TYPES: { id: OpportunityType; label: string; blurb: string }[] = [
-  { id: "co-founder", label: "Co-founder", blurb: "A partner who owns the company with you" },
-  { id: "equity-contributor", label: "Equity contributor", blurb: "Builds a defined piece for a vesting stake" },
-  { id: "revenue-share", label: "Revenue share", blurb: "Paid from revenue they help create" },
-  { id: "advisor", label: "Advisor", blurb: "A few hours a month for a small vesting stake" },
-  { id: "program", label: "Program", blurb: "Accelerator or incubator intake" },
-  { id: "partnership", label: "Partnership", blurb: "Company-to-company collaboration" },
-];
-
-// Hierarchical skills (excerpt). Production target: 400–600 leaves with synonyms.
-export const SKILLS: { id: string; label: string; group: string; side: "technical" | "commercial" | "specialist"; synonyms?: string[] }[] = [
-  { id: "backend", label: "Backend engineering", group: "Engineering", side: "technical", synonyms: ["node", "django", "go"] },
-  { id: "frontend", label: "Frontend engineering", group: "Engineering", side: "technical", synonyms: ["react", "next.js"] },
-  { id: "mobile", label: "Mobile engineering", group: "Engineering", side: "technical", synonyms: ["flutter", "ios", "android"] },
-  { id: "ml", label: "Machine learning", group: "Engineering", side: "technical", synonyms: ["ai", "data science"] },
-  { id: "ship-solo", label: "Can build and ship a product alone", group: "Engineering", side: "technical" },
-  { id: "devops", label: "Infrastructure & DevOps", group: "Engineering", side: "technical" },
-  { id: "product-mgmt", label: "Product management", group: "Product", side: "specialist" },
-  { id: "ux", label: "UX & product design", group: "Design", side: "specialist", synonyms: ["figma"] },
-  { id: "brand", label: "Brand design", group: "Design", side: "specialist" },
-  { id: "b2b-sales", label: "B2B sales", group: "Commercial", side: "commercial" },
-  { id: "fundraising", label: "Fundraising", group: "Commercial", side: "commercial" },
-  { id: "growth-mkt", label: "Growth marketing", group: "Commercial", side: "commercial", synonyms: ["performance marketing", "seo"] },
-  { id: "partnerships", label: "Partnerships & BD", group: "Commercial", side: "commercial" },
-  { id: "ops", label: "Operations", group: "Operations", side: "commercial" },
-  { id: "finance", label: "Finance & modelling", group: "Operations", side: "specialist" },
-  { id: "legal", label: "Corporate & startup law", group: "Specialist", side: "specialist" },
-  { id: "healthcare", label: "Healthcare domain", group: "Specialist", side: "specialist" },
-  { id: "supply-chain", label: "Supply chain domain", group: "Specialist", side: "specialist" },
-  { id: "banking", label: "Banking & payments domain", group: "Specialist", side: "specialist" },
-];
-
-const index = <T extends { id: string; label: string }>(arr: T[]) =>
-  Object.fromEntries(arr.map((x) => [x.id, x])) as Record<string, T>;
-
-export const SKILL = index(SKILLS);
-export const SECTOR = index(SECTORS);
-export const STAGE = index(STAGES);
-export const COUNTRY = index(COUNTRIES);
-export const ARCHETYPE = index(ARCHETYPES);
-export const OPP_TYPE = index(OPPORTUNITY_TYPES);
-export const COMMITMENT = index(COMMITMENTS);
-export const COMP = index(COMPENSATION);
-
-export const label = (map: Record<string, { label: string }>, id?: string) => (id ? map[id]?.label ?? id : "");
+export function isOneOf<T extends string>(list: readonly T[], value: unknown): value is T {
+  return typeof value === "string" && (list as readonly string[]).includes(value);
+}

@@ -1,11 +1,9 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/supabase/env";
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tashbek.example";
-
-// Public tree is indexable; authenticated workspaces never are.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/dashboard", "/messages", "/matches", "/onboarding", "/s/", "/p/", "/i/"] },
-    sitemap: `${BASE}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/auth/", "/ar/admin", "/en/admin", "/ar/settings", "/en/settings", "/ar/dashboard", "/en/dashboard"] },
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

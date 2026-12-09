@@ -6,7 +6,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 /** Per-request client carrying the signed-in user's session. Never use inside "use cache". */
 export async function serverClient() {
   const store = await cookies();
-  await io(); // the auth client reads the clock (session expiry); keep that out of prerenders
+  await io(); // the auth client reads the clock; keep that out of prerenders
   return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
       getAll: () => store.getAll(),

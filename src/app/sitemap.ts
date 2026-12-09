@@ -1,21 +1,17 @@
 import type { MetadataRoute } from "next";
-import { catalog } from "@/lib/data";
-import { COUNTRIES, SECTORS } from "@/lib/taxonomy";
-import { templates } from "@/lib/templates";
+import { getOpenOpportunities, getPublicCompanies } from "@/lib/data";
+import { SITE_URL } from "@/lib/supabase/env";
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tashbek.example";
+const entry = (path: string): MetadataRoute.Sitemap[number] => ({
+  url: `${SITE_URL}/ar${path}`,
+  alternates: { languages: { ar: `${SITE_URL}/ar${path}`, en: `${SITE_URL}/en${path}` } },
+});
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { opportunities, people, programs, startups } = await catalog();
-  const paths = [
-    "/", "/startups", "/opportunities", "/programs", "/investors", "/templates", "/for-programs", "/trust",
-    ...startups.map((s) => `/startup/${s.slug}`),
-    ...opportunities.map((o) => `/opportunities/${o.id}`),
-    ...people.map((p) => `/u/${p.handle}`),
-    ...programs.map((p) => `/programs/${p.slug}`),
-    ...templates.map((t) => `/templates/${t.slug}`),
-    ...SECTORS.map((s) => `/sector/${s.id}`),
-    ...COUNTRIES.map((c) => `/country/${c.id}`),
+  const [opps, companies] = await Promise.all([getOpenOpportunities(), getPublicCompanies()]);
+  return [
+    entry(""), entry("/opportunities"), entry("/companies"), entry("/privacy"), entry("/terms"),
+    ...opps.map((o) => entry(`/opportunities/${o.slug}`)),
+    ...companies.map((c) => entry(`/companies/${c.slug}`)),
   ];
-  return paths.map((p) => ({ url: `${BASE}${p}` }));
 }

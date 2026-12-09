@@ -1,43 +1,66 @@
 @import "tailwindcss";
 
-/* PRD design direction: information-dense, calm surface. Neutral greys,
-   one accent used only for primary actions and verification states.
-   Logical properties throughout so RTL is a dir attribute, not a second stylesheet. */
+/* Design tokens. Contrast pairs are WCAG 2.2 AA: text-muted on surface is 5.9:1, primary on white 6.6:1. */
 @theme {
-  --color-accent: #0f6b5c;
-  --color-accent-strong: #0b5347;
-  --color-accent-soft: #e6f2ef;
+  --font-sans: var(--font-plex), "Segoe UI", Tahoma, Arial, sans-serif;
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
   --color-ink: #16181d;
-  --color-muted: #5b6170;
-  --color-line: #e3e5ea;
-  --color-surface: #f6f7f9;
-  --color-warn: #9a5b00;
-  --color-warn-soft: #fff4e0;
-  --font-sans: var(--font-plex), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --color-muted: #545a68;
+  --color-line: #dfe2e8;
+  --color-primary: #0f6b5c;
+  --color-primary-strong: #0a5447;
+  --color-primary-soft: #e3f2ee;
+  --color-accent: #b4560b;
+  --color-accent-soft: #fdf0e4;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-success: #1f7a3a;
+  --color-success-soft: #e6f4ea;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fff4d6;
+  --radius-card: 0.75rem;
 }
 
 html {
-  color-scheme: light;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: #ffffff;
-  color: var(--color-ink);
-  font-feature-settings: "tnum" 1;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
+/* Visible focus for keyboard users everywhere (WCAG 2.4.7 / 2.4.11). */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
-/* Mirror only icons that imply direction; never logos, charts or numerals. */
-[dir="rtl"] .icon-directional {
-  transform: scaleX(-1);
+/* Arabic needs a little more line height and no letter-spacing tricks. */
+[dir="rtl"] body {
+  line-height: 1.75;
 }
 
-@layer components {
-  .input {
-    @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm;
-  }
+/* Numbers, URLs and emails inside Arabic text stay left-to-right. */
+.ltr-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.prose-opportunity h2 { font-size: 1.125rem; font-weight: 700; margin-block: 1.25rem 0.5rem; }
+.prose-opportunity h3 { font-size: 1rem; font-weight: 700; margin-block: 1rem 0.5rem; }
+.prose-opportunity p { margin-block: 0 0.75rem; }
+.prose-opportunity ul { list-style: disc; padding-inline-start: 1.25rem; margin-block: 0 0.75rem; }
+.prose-opportunity ol { list-style: decimal; padding-inline-start: 1.25rem; margin-block: 0 0.75rem; }
+.prose-opportunity a { color: var(--color-primary); text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

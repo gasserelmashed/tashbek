@@ -1,79 +1,81 @@
-# Tashbek
+# Tashbek — Opportunity Matching Platform (V0)
 
-Where startup partnerships are found, structured and tracked — from first contact to a signed agreement with vesting.
+Startups in Egypt and the Arab region create one structured company profile. The platform matches it against
+opportunities (grants, accelerators, competitions, programs, events) and against other companies, explains every
+match, and delivers the results in the app and by email. Arabic first (RTL), English second.
 
-This is the V1 web app described in the *Startup Ecosystem Platform — Product Strategy & PRD*: two sides (founders and builders), one region (Egypt first), seeded through accelerator partnerships. Investors and programs appear as directory data, not as serviced customers.
-
-## Run it
-
-```bash
-npm install
-cp .env.example .env.local   # fill in your Supabase URL and publishable key
-npm run dev
-```
-
-Open http://localhost:3000. Data lives in Supabase; the starting rows are fictional (`supabase/seed-data.ts`).
-
-### Set up a Supabase project
-
-1. Apply `supabase/migrations/*.sql` in order (SQL editor, or `supabase db push`).
-2. Load the seed: `npx tsx scripts/generate-seed.ts > supabase/seed.sql`, then run that file.
-3. Authentication → URL Configuration: set **Site URL** to your deployed URL and add `https://<your-domain>/auth/callback` to **Redirect URLs**, so confirmation emails come back to the app.
-
-### Deploy on Vercel
-
-Import the GitHub repo and set three environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`. Both Supabase values are public by design; access is controlled by row-level security.
-
-## What's built
-
-| Area | Routes | PRD reference |
-| --- | --- | --- |
-| Landing | `/` | Positioning, the five-step "structure the deal" sequence |
-| Startup directory | `/startups`, `/startup/[slug]` | Faceted search, filter rail + preview pane, public indexable profiles |
-| Opportunity marketplace | `/opportunities`, `/opportunities/[id]` | Terms on every card, staged disclosure, intro requests with credits |
-| Opportunity composer | `/opportunities/new` | Terms required before publish, comparable ranges, autosave |
-| Matching | `/matches` | Reciprocal rules engine, harmonic mean, explainable reasons, compatibility report |
-| Onboarding | `/onboarding` | Three steps, no role choice up front, role facets, completeness meter |
-| Person profiles | `/u/[handle]` | Public but contact-free, terms block, response rate |
-| Dashboard, messages | `/dashboard`, `/messages` | Needs-action / suggestions / activity; messaging gated behind accepted intros |
-| Startup workspace | `/s/[slug]` | Applicant pipeline board |
-| Program console | `/p/[slug]` | Rubric scoring, reviewer conflict flags |
-| Programs, investors | `/programs`, `/programs/[slug]`, `/investors` | Directory only; pre-seeded and claimable |
-| Free templates | `/templates`, `/templates/[slug]` | Contributor, advisor and co-founder agreement outlines |
-| Programmatic SEO | `/sector/[name]`, `/country/[name]`, `sitemap.xml`, `robots.txt` | Browse pages with canonical tags |
-
-## Code map
-
-- `src/lib/types.ts` — domain model (one user, many role facets)
-- `src/lib/taxonomy.ts` — controlled vocabularies: skills, sectors, stages, archetypes
-- `src/lib/matching.ts` — Stage 1 matching: hard filters, soft scoring, harmonic mean, reasons
-- `src/lib/data.ts` — reads: the public catalog (cached with `"use cache"`, tag `catalog`), the signed-in viewer, intro access and inbox
-- `src/app/actions.ts` — every write (sign in/up, onboarding, publish, intro requests, replies, messages)
-- `src/lib/supabase/` — server, browser and session-less clients; `src/proxy.ts` refreshes the session cookie
-- `supabase/migrations/` — schema, row-level security, and the SECURITY DEFINER write paths
-- `supabase/seed-data.ts`, `scripts/generate-seed.ts` — fictional launch-region data and its SQL generator
-
-## Database rules enforced in SQL
-
-Each rule was checked against a local Postgres 16, and the full flow (sign in → onboarding → publish → intro request → accept → gated detail → messages) was run end to end against the live project:
-
-- An opportunity cannot be `published` without a complete terms payload.
-- Declining an application requires a reason.
-- Intro requests need a message of at least 80 characters and always have an expiry.
-- Verifications and the audit log are append-only; confirmed contributions are immutable.
-- Gated opportunity detail lives in its own table and is readable only by the startup's members and by requesters whose intro was accepted; opening it is logged for the founder.
-- Intro requests go through `request_intro()`, which meters 5 credits a month; declined and expired requests refund. An hourly `pg_cron` job expires unanswered requests after 7 days.
-- Opportunities publish only through `publish_opportunity()`, which checks membership and sets dates and counters server-side.
-- Users cannot change their own trust stats (verification tier, response rate) or an organization's verified flag.
+Built from *Build Spec — Opportunity Matching Platform V0*.
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · IBM Plex Sans + IBM Plex Sans Arabic. Layout uses logical CSS properties throughout, so RTL is a `dir` attribute rather than a second stylesheet. Supabase (Postgres, Auth, row-level security, pg_cron), deployed on Vercel.
+- **Next.js 16** (App Router, Cache Components, `proxy.ts`), React 19, Tailwind 4, next-intl (`/ar`, `/en`)
+- **Supabase**: Postgres with row-level security, Auth, Storage (company logos), `pg_cron` + `pg_net` for scheduling
+- **Claude API** for the AI matching pass (`@anthropic-ai/sdk`)
+- **Resend** + React Email for transactional email; optional **PostHog** analytics
+- **Vercel** hosting; deploys from GitHub
 
-## Next steps
+## Run locally
 
-1. Applicant pipeline on `/s/[slug]` from real intro requests (it still shows suggested candidates).
-2. Program console on `/p/[slug]` backed by real applications.
-3. Arabic translation and the `/ar` locale prefix.
-4. Nightly match precomputation and the weekly digest email.
-5. Verification queue and the admin console.
+```bash
+npm install
+cp .env.example .env.local   # fill in the values (see the comments in the file)
+npm run dev
+```
+
+Open http://localhost:3000 (it redirects to `/ar`).
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build, then scans the client bundle for leaked secrets |
+| `npm test` | Vitest: matching rules, validation, message catalogue parity |
+| `npm run typecheck` | `next typegen` + `tsc` |
+| `npm run lint` | ESLint (also bans physical `ml-/pr-/left-` classes so RTL stays correct) |
+
+## Set up Supabase
+
+1. Apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). `0001` removes the previous prototype's tables.
+2. Optional demo data: run `supabase/seed.sql` (20 fictional companies, 8 opportunities, an operator `operator@seed.invalid`). Seed users cannot sign in.
+3. Background jobs: run once in the SQL editor, with the same value as `CRON_SECRET`:
+   ```sql
+   insert into private.app_settings (key, value) values
+     ('site_url', 'https://your-domain'),
+     ('worker_secret_sha256', encode(sha256(convert_to('<CRON_SECRET>', 'UTF8')), 'hex'))
+   on conflict (key) do update set value = excluded.value;
+   select vault.create_secret('<CRON_SECRET>', 'cron_secret');
+   ```
+   `pg_cron` then ticks every minute and calls `/api/cron/worker` when jobs are waiting.
+4. **Authentication → URL Configuration**: Site URL = your domain; Redirect URLs = `https://your-domain/auth/callback` and `https://your-domain/auth/confirm`.
+5. **Authentication → SMTP**: use a real SMTP sender (e.g. Resend: host `smtp.resend.com`, port 465, user `resend`, password = API key). The built-in sender allows only a few emails per hour, which makes sign-up fail under any real traffic.
+6. Make yourself an operator: `update public.profiles set role = 'operator' where id = (select id from auth.users where email = 'you@example.com');`
+7. Check RLS: run `supabase/tests/rls.sql` (it rolls back; any failure raises an exception naming the policy).
+
+## Deploy on Vercel
+
+Import the repo and set the variables from `.env.example`: at least the three `NEXT_PUBLIC_*` Supabase/site values,
+`CRON_SECRET` and `UNSUBSCRIBE_TOKEN_SECRET`; then `ANTHROPIC_API_KEY`, `RESEND_API_KEY` and `EMAIL_FROM`. In Resend, add a
+webhook to `https://your-domain/api/email/webhook` and put its signing secret in `RESEND_WEBHOOK_SECRET`.
+
+## How matching works
+
+1. **Rules gate** (`src/lib/matching/filters.ts`): hard eligibility — country, stage, sector, legal registration,
+   founder requirements, deadline. Each failed check is kept so the UI can say exactly why something doesn't fit.
+2. **AI pass** (`src/lib/matching/ai.ts`): companies that pass the gate are scored 1–5 by Claude with a one-sentence
+   reason in Arabic and English. Capped per run by `AI_MAX_CALLS_PER_RUN`.
+3. **Delivery**: matches at or above the threshold appear under *Matches*, trigger an in-app notification, and go
+   into the weekly digest (Sunday 09:00 Cairo). Deadline reminders go out 7 and 2 days before closing.
+   Company-to-company matches are held and released in a batch by the nightly job.
+
+Jobs live in `public.job_queue`; the worker (`src/lib/jobs/runner.ts`) claims them in small batches.
+
+## Map
+
+| Area | Routes |
+| --- | --- |
+| Public | `/`, `/opportunities`, `/opportunities/[slug]`, `/companies`, `/companies/[slug]`, `/privacy`, `/terms` |
+| Auth | `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/auth/confirm` |
+| Founder | `/onboarding`, `/dashboard`, `/matches`, `/saved`, `/notifications`, `/settings/*` |
+| Operator | `/admin`, `/admin/opportunities`, `/admin/companies`, `/admin/matches` |
+| API | `/api/cron/worker`, `/api/unsubscribe`, `/api/email/*`, `/api/me/export`, `/api/admin/companies.csv` |
+
+All pages live under `src/app/[locale]/`. Copy is in `messages/ar.json` and `messages/en.json`.

@@ -1,24 +1,72 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
 
-// Refreshes the Supabase session cookie on navigation. Authorization itself is
-// enforced by row-level security and in server actions, never here.
+// 1. Locale: every page lives under /ar or /en; anything else redirects (Arabic by default,
+//    or the language the visitor last chose).
+// 2. Session: refresh the Supabase auth cookies on every page request.
+// 3. Gating: founder pages need a login, then a company; /admin needs the operator role.
+//    Pages repeat these checks server-side; this only saves a round trip.
+
+const LOCALES = ["ar", "en"];
+const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin"];
+const NEEDS_COMPANY = ["/dashboard", "/matches", "/saved", "/notifications", "/settings/company"];
+const AUTH_PAGES = ["/login", "/signup"];
+
+const startsWith = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(`${p}/`));
+
 export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const first = pathname.split("/")[1];
+
+  if (!LOCALES.includes(first)) {
+    const pref = request.cookies.get("NEXT_LOCALE")?.value;
+    const locale = pref && LOCALES.includes(pref) ? pref : "ar";
+    return NextResponse.redirect(new URL(`/${locale}${pathname === "/" ? "" : pathname}${search}`, request.url));
+  }
+  const locale = first;
+  const rest = pathname.slice(locale.length + 1) || "/";
+
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+  if (request.cookies.get("NEXT_LOCALE")?.value !== locale) {
+    response.cookies.set("NEXT_LOCALE", locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  }
+  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
+        const localeCookie = response.cookies.get("NEXT_LOCALE");
         response = NextResponse.next({ request });
+        if (localeCookie) response.cookies.set(localeCookie);
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
   });
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims?.sub as string | undefined;
+
+  const redirect = (to: string) => {
+    const r = NextResponse.redirect(new URL(to, request.url));
+    response.cookies.getAll().forEach((c) => r.cookies.set(c));
+    return r;
+  };
+
+  if (!uid && startsWith(rest, NEEDS_LOGIN)) {
+    return redirect(`/${locale}/login?next=${encodeURIComponent(pathname + search)}`);
+  }
+  if (uid && (startsWith(rest, NEEDS_COMPANY) || startsWith(rest, AUTH_PAGES) || rest === "/onboarding" || startsWith(rest, ["/admin"]))) {
+    const { data: me } = await supabase.from("profiles").select("role, companies(id)").eq("id", uid).maybeSingle();
+    const companies = me?.companies as unknown as { id: string }[] | { id: string } | null;
+    const hasCompany = Array.isArray(companies) ? companies.length > 0 : Boolean(companies);
+    const isOperator = me?.role === "operator";
+    if (startsWith(rest, ["/admin"]) && !isOperator) return redirect(`/${locale}/dashboard`);
+    if (startsWith(rest, AUTH_PAGES)) return redirect(`/${locale}/${isOperator && !hasCompany ? "admin" : hasCompany ? "dashboard" : "onboarding"}`);
+    if (rest === "/onboarding" && hasCompany) return redirect(`/${locale}/dashboard`);
+    if (startsWith(rest, NEEDS_COMPANY) && !hasCompany) return redirect(`/${locale}/${isOperator ? "admin" : "onboarding"}`);
+  }
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!api|auth|_next|.*\\..*).*)"],
 };
