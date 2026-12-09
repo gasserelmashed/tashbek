@@ -1,6 +1,8 @@
-// Stage 3: the AI pass. It only ranks and explains what survived the rules; it never decides
-// eligibility. One call per candidate pair, structured JSON output, one retry on invalid output
-// or a refusal, then a quality gate: only a 4 or 5 ever reaches a founder.
+// Stage 3: the AI pass. Objective rules (country, stage, deadline, registration, ceilings) have
+// already run. Whether the company is in the field the opportunity targets is decided HERE, by
+// reading what the company actually does against the whole opportunity, not by the sector label
+// the founder picked. One call per candidate pair, structured JSON output, one retry on invalid
+// output or a refusal, then a quality gate: only a 4 or 5 ever reaches a founder.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -55,28 +57,44 @@ const list = (values: readonly string[] | null | undefined, names?: SectorNames)
 const text = (v: string | null | undefined) => (v && v.trim() ? v.trim() : "—");
 
 export function opportunityPrompt(c: Company, o: Opportunity, sectors: SectorNames) {
-  return `You assess whether a funding or support opportunity genuinely fits a startup.
+  const targetsSectors = Boolean(o.eligible_sectors?.length);
+  const targetsModels = Boolean(o.eligible_business_models?.length);
+  return `You decide whether a funding or support opportunity genuinely fits a startup.
+Read BOTH sides in full: what the company actually does, sells and to whom, and what the
+opportunity is really looking for (its title, description and eligibility notes, not only its tags).
 Be strict. A generic answer is worse than no answer.
 
 COMPANY
 Name: ${c.company_name}
 What they do: ${c.one_liner}
 Customer: ${c.customer_description}
-Sector: ${list(c.sectors, sectors)} | Stage: ${c.stage.replace(/_/g, " ")} | Country: ${c.country}
+What they offer others: ${text(c.what_we_offer)}
+Sector labels the founder picked: ${list(c.sectors, sectors)} | Business model labels: ${list(c.business_model)}
+Stage: ${c.stage.replace(/_/g, " ")} | Country: ${c.country}
 Markets: ${list(c.target_markets)} | Team: ${c.team_size.replace(/_/g, "-")} | Raised: ${c.funding_raised.replace(/_/g, " ")}
 What they need: ${list(c.needs)}
 Detail: ${text(c.needs_detail)}
 
 OPPORTUNITY
-Title: ${o.title_en || o.title_ar}
+Title: ${o.title_en || o.title_ar}${o.title_en && o.title_ar ? ` / ${o.title_ar}` : ""}
 Type: ${o.type} | Organizer: ${o.organizer_name}
+Targets sectors: ${targetsSectors ? list(o.eligible_sectors, sectors) : "any"} | Targets business models: ${targetsModels ? list(o.eligible_business_models) : "any"}
 Benefit: ${list(o.benefit_types)} ${o.benefit_amount_band ? `(${o.benefit_amount_band.replace(/_/g, " ")} USD)` : ""}
 Takes equity: ${o.takes_equity ? "yes" : "no"} ${o.equity_percentage ?? ""}
 Description: ${(o.description_en || o.description_ar).slice(0, 2500)}
 Eligibility notes: ${text(o.eligibility_notes)}
 Deadline: ${o.deadline}
 
-Return JSON only:
+STEP 1 — does the company belong to who this opportunity is for?
+- Founders often pick their sector labels loosely or wrongly. Ignore the labels and judge from
+  what the company actually does and for whom. A company labelled "healthtech" that builds tools
+  for blind users belongs in a disability or social-impact challenge; a company labelled
+  "social impact" whose product has nothing to do with the opportunity's theme does not.
+- If the opportunity has a theme or target group (in its title, description, notes or tags) and the
+  company's actual work does not serve it, the score is 1 or 2, whatever the labels say.
+- If it is open to any sector, judge only on whether it meets a stated need.
+
+STEP 2 — return JSON only:
 {
   "score": 1-5,
   "reason_ar": "one sentence in Arabic naming the specific thing about THIS company that fits THIS opportunity",
@@ -85,14 +103,14 @@ Return JSON only:
 }
 
 SCORING
-5 = the opportunity targets companies like this one, and it meets a stated need
-4 = a clear fit on sector and stage, with real benefit
+5 = the opportunity is aimed at exactly what this company does, and it meets a stated need
+4 = the company's actual work clearly fits what the opportunity targets, with real benefit
 3 = plausible but unremarkable; the company would see no reason to act
 2 = weak, only loosely related
-1 = not a fit
+1 = not a fit, or outside the opportunity's theme or target group
 
 RULES
-- Never mention sector or stage alone as the reason. Name something concrete from what the company does or needs.
+- Never cite a sector or stage label as the reason. Name something concrete from what the company does or needs.
 - If you cannot name something specific, the score is 3 or lower.
 - Do not invent facts about either side. Use only what is written above.
 - reason_ar must be under 200 characters and must read as natural Arabic, not a translation.`;

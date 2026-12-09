@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/guards";
 import { serverClient } from "@/lib/supabase/server";
 import { getSectors } from "@/lib/data";
+import { countryOptions } from "@/lib/i18n";
 import { pageI18n } from "@/lib/page";
 import { Container, PageHeader } from "@/components/ui/card";
 import { CompanyForm } from "@/components/company/company-form";
@@ -24,6 +25,7 @@ export default async function OnboardingPage() {
     <Container className="max-w-3xl">
       <PageHeader title={t("onboarding.title")} description={t("onboarding.description")} />
       <CompanyForm
+        countries={countryOptions(locale)}
         mode="create"
         userId={viewer.id}
         sectors={sectors}

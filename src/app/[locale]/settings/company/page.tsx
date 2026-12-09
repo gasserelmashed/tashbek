@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireCompany } from "@/lib/auth/guards";
 import { getSectors } from "@/lib/data";
 import { companyToValues } from "@/lib/company-values";
+import { countryOptions } from "@/lib/i18n";
 import { pageI18n } from "@/lib/page";
 import { Container, PageHeader } from "@/components/ui/card";
 import { CompanyForm } from "@/components/company/company-form";
@@ -23,7 +24,7 @@ export default async function CompanySettingsPage() {
         description={t("settings.company.description")}
         actions={viewer.company.is_public ? <Link href={`/${locale}/companies/${viewer.company.slug}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>{t("settings.company.view_public")}</Link> : null}
       />
-      <CompanyForm mode="update" userId={viewer.id} sectors={sectors} initial={companyToValues(viewer.company)} />
+      <CompanyForm mode="update" userId={viewer.id} sectors={sectors} countries={countryOptions(locale)} initial={companyToValues(viewer.company)} />
     </Container>
   );
 }

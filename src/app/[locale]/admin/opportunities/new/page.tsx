@@ -1,5 +1,6 @@
 import { requireOperator } from "@/lib/auth/guards";
 import { getSectors } from "@/lib/data";
+import { countryOptions } from "@/lib/i18n";
 import { pageI18n } from "@/lib/page";
 import { Container, PageHeader } from "@/components/ui/card";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -13,7 +14,7 @@ export default async function NewOpportunityPage() {
     <Container className="max-w-4xl">
       <PageHeader title={t("admin.new_opportunity")} description={t("admin.new_description")} />
       <AdminNav locale={locale} current="opportunities" />
-      <OpportunityForm sectors={sectors} />
+      <OpportunityForm sectors={sectors} countries={countryOptions(locale)} />
     </Container>
   );
 }

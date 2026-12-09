@@ -17,6 +17,13 @@ describe("rule score", () => {
     expect(ruleScore(narrow, company(), today)).toBeGreaterThan(ruleScore(open, company(), today));
   });
 
+  it("ranks a sector-label mismatch lower without dropping it", () => {
+    const opp = opportunity({ eligible_sectors: ["fintech"] });
+    expect(ruleScoreParts(opp, company({ sectors: ["fintech"] }), today).sector).toBe(1);
+    expect(ruleScoreParts(opp, company({ sectors: ["edtech"] }), today).sector).toBe(0);
+    expect(ruleScoreParts(opportunity(), company({ sectors: ["edtech"] }), today).sector).toBe(0.3);
+  });
+
   it("weights need-benefit overlap most", () => {
     const meets = ruleScore(opportunity({ benefit_types: ["cash_grant"] }), company({ needs: ["funding"] }), today);
     const misses = ruleScore(opportunity({ benefit_types: ["credits"] }), company({ needs: ["funding"] }), today);

@@ -7,7 +7,7 @@ import { getViewer } from "@/lib/auth/session";
 import { myOpportunityMatches, mySavedIds } from "@/lib/viewer-matches";
 import { serverClient } from "@/lib/supabase/server";
 import { countryName, formatDate } from "@/lib/i18n";
-import { failedChecks } from "@/lib/matching/filters";
+import { failedChecks, softMismatches } from "@/lib/matching/filters";
 import { pageI18n } from "@/lib/page";
 import { Alert, Badge, Card, Container, Stars } from "@/components/ui/card";
 import { ApplyButton, SaveButton } from "@/components/opportunities/actions";
@@ -39,6 +39,8 @@ export default async function OpportunityPage({ params }: Props) {
     });
   }
   const unmet = company && !match ? failedChecks(o, company, { today, skip: ["already_matched", "consent", "company_active", "deadline"] }) : [];
+  // Sector / business-model labels never disqualify (the AI judges from the descriptions); say so.
+  const labelGaps = company && !match && !unmet.length ? softMismatches(o, company) : [];
   const closed = o.status === "closed" || o.deadline < today;
   const reason = match ? (locale === "en" ? match.ai_reason_en : match.ai_reason_ar) : null;
 
@@ -92,6 +94,17 @@ export default async function OpportunityPage({ params }: Props) {
           <Card className="border-warning/30 bg-warning-soft">
             <p className="font-semibold">{t("opportunities.not_eligible_title")}</p>
             <ul className="mt-2 list-disc ps-5 text-sm">{unmet.map((c) => <li key={c}>{t(`checks.${c}`)}</li>)}</ul>
+          </Card>
+        ) : labelGaps.length ? (
+          <Card>
+            <p className="text-sm text-muted">
+              {t("opportunities.label_mismatch", {
+                targets: [
+                  ...(labelGaps.includes("sector") ? (o.eligible_sectors ?? []).map((s) => sectorName(sectors, s, locale)) : []),
+                  ...(labelGaps.includes("business_model") ? (o.eligible_business_models ?? []).map((m) => t(`enums.business_model.${m}`)) : []),
+                ].join(locale === "ar" ? "، " : ", "),
+              })}
+            </p>
           </Card>
         ) : (
           <Card><p className="text-sm text-muted">{t("opportunities.eligible_no_match")}</p></Card>

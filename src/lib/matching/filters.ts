@@ -1,5 +1,10 @@
 // Stage 1: hard filters. A company must pass every applicable check; a null criterion on the
-// opportunity means that check is skipped. The model never decides eligibility.
+// opportunity means that check is skipped.
+//
+// Sector and business model are NOT hard filters. They are labels the founder picks for
+// themselves and often picks loosely or wrongly, so excluding on them drops good fits. They
+// only rank candidates (score.ts) and are handed to the AI pass, which reads what the company
+// actually does against what the opportunity actually targets and makes the call.
 // Pure functions, no React and no request context, so jobs and unit tests can run them.
 
 import type { Company, Opportunity } from "../types";
@@ -15,6 +20,10 @@ export const bandOrdinal = {
   team: (v: string) => TEAM_SIZES.indexOf(v as (typeof TEAM_SIZES)[number]),
   stage: (v: string) => STAGES.indexOf(v as (typeof STAGES)[number]),
 };
+
+/** Self-declared labels: reported to the AI and the UI as signals, never used to exclude. */
+export const SOFT_CHECKS = ["sector", "business_model"] as const;
+export type SoftCheck = (typeof SOFT_CHECKS)[number];
 
 export type FilterCheck =
   | "company_active" | "deadline" | "already_matched" | "sector" | "stage" | "country" | "business_model"
@@ -52,7 +61,7 @@ export function cairoToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-/** Returns every failed check (empty when eligible), so the inspector can explain a rejection. */
+/** Returns every failed hard check (empty when eligible), so the inspector can explain a rejection. */
 export function failedChecks(opp: EligibilityOpportunity, c: EligibilityCompany, opts: FilterOptions): FilterCheck[] {
   const skip = new Set(opts.skip ?? []);
   const failed: FilterCheck[] = [];
@@ -64,10 +73,8 @@ export function failedChecks(opp: EligibilityOpportunity, c: EligibilityCompany,
   check("company_active", c.status === "active" && c.completeness >= MATCHING_THRESHOLD);
   check("deadline", daysBetween(opts.today, opp.deadline) >= MIN_DAYS_BEFORE_DEADLINE);
   check("already_matched", !opts.alreadyMatched);
-  check("sector", opp.eligible_sectors === null || overlaps(opp.eligible_sectors, c.sectors));
   check("stage", opp.eligible_stages === null || opp.eligible_stages.includes(c.stage));
   check("country", opp.eligible_countries === null || opp.eligible_countries.includes(c.country));
-  check("business_model", opp.eligible_business_models === null || overlaps(opp.eligible_business_models, c.business_model));
   check("company_age", opp.max_company_age_years === null || c.founded_year === null || year - c.founded_year <= opp.max_company_age_years);
   check("legal_registration", !opp.requires_legal_registration || c.legal_status === "registered");
   check("funding_ceiling", opp.max_funding_raised === null || bandOrdinal.funding(c.funding_raised) <= bandOrdinal.funding(opp.max_funding_raised));
@@ -80,6 +87,17 @@ export function failedChecks(opp: EligibilityOpportunity, c: EligibilityCompany,
   check("language", opp.required_languages === null || overlaps(opp.required_languages, c.languages));
   check("consent", c.consent_opportunity_emails === true);
   return failed;
+}
+
+/** Where the company's own labels differ from what the opportunity lists. Not disqualifying. */
+export function softMismatches(
+  opp: Pick<Opportunity, "eligible_sectors" | "eligible_business_models">,
+  c: Pick<Company, "sectors" | "business_model">,
+): SoftCheck[] {
+  const out: SoftCheck[] = [];
+  if (opp.eligible_sectors !== null && !overlaps(opp.eligible_sectors, c.sectors)) out.push("sector");
+  if (opp.eligible_business_models !== null && !overlaps(opp.eligible_business_models, c.business_model)) out.push("business_model");
+  return out;
 }
 
 export function isEligible(opp: EligibilityOpportunity, c: EligibilityCompany, opts: FilterOptions) {

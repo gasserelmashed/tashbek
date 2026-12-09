@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { failedChecks, isEligible, daysBetween } from "./filters";
+import { failedChecks, isEligible, daysBetween, softMismatches } from "./filters";
 import { company, opportunity } from "./fixtures";
 
 const today = "2026-12-09";
@@ -15,22 +15,25 @@ describe("hard filters", () => {
     expect(companies.filter((c) => isEligible(open, c, { today }))).toHaveLength(3);
   });
 
-  it("returns exactly the companies matching a narrow set of criteria", () => {
+  it("returns exactly the companies matching a narrow set of hard criteria", () => {
     const narrow = opportunity({ eligible_sectors: ["fintech"], eligible_stages: ["early_revenue", "growth"], eligible_countries: ["EG"] });
     const match = company();
-    const wrongSector = company({ id: "x1", sectors: ["edtech"] });
     const wrongStage = company({ id: "x2", stage: "idea" });
     const wrongCountry = company({ id: "x3", country: "SA" });
-    const eligible = [match, wrongSector, wrongStage, wrongCountry].filter((c) => isEligible(narrow, c, { today }));
+    const eligible = [match, wrongStage, wrongCountry].filter((c) => isEligible(narrow, c, { today }));
     expect(eligible.map((c) => c.id)).toEqual(["c1"]);
-    expect(failedChecks(narrow, wrongSector, { today })).toEqual(["sector"]);
     expect(failedChecks(narrow, wrongStage, { today })).toEqual(["stage"]);
     expect(failedChecks(narrow, wrongCountry, { today })).toEqual(["country"]);
   });
 
-  it("passes a sector check on any overlap", () => {
-    const opp = opportunity({ eligible_sectors: ["logistics", "fintech"] });
-    expect(isEligible(opp, company({ sectors: ["ecommerce", "fintech"] }), { today })).toBe(true);
+  it("never excludes on the company's own sector or business-model labels; the AI decides", () => {
+    const opp = opportunity({ eligible_sectors: ["social_impact"], eligible_business_models: ["hardware"] });
+    const labelledElsewhere = company({ sectors: ["healthtech"], business_model: ["b2c"] });
+    expect(isEligible(opp, labelledElsewhere, { today })).toBe(true);
+    expect(failedChecks(opp, labelledElsewhere, { today })).toEqual([]);
+    expect(softMismatches(opp, labelledElsewhere)).toEqual(["sector", "business_model"]);
+    expect(softMismatches(opp, company({ sectors: ["social_impact"], business_model: ["hardware"] }))).toEqual([]);
+    expect(softMismatches(opportunity(), labelledElsewhere)).toEqual([]);
   });
 
   it("rejects companies below 60% completeness or inactive", () => {
@@ -72,7 +75,6 @@ describe("hard filters", () => {
 
   it("requires language overlap, business model overlap and consent", () => {
     expect(failedChecks(opportunity({ required_languages: ["fr"] }), company(), { today })).toEqual(["language"]);
-    expect(failedChecks(opportunity({ eligible_business_models: ["hardware"] }), company(), { today })).toEqual(["business_model"]);
     expect(failedChecks(opportunity(), company({ consent_opportunity_emails: false }), { today })).toEqual(["consent"]);
   });
 

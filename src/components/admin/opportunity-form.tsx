@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useLang } from "@/lib/use-lang";
@@ -12,6 +12,7 @@ import { opportunitySchema } from "@/lib/validation/opportunity";
 import { flattenErrors, type FieldErrors } from "@/lib/validation/company";
 import { previewOpportunity, saveOpportunity, type Preview } from "@/lib/actions/operator";
 import type { Sector } from "@/lib/types";
+import type { CountryOption } from "@/lib/i18n";
 import { Button } from "../ui/button";
 import { Checkbox, ChoiceGroup, Field, Input, Select, Textarea } from "../ui/form";
 import { Alert, Card } from "../ui/card";
@@ -27,7 +28,11 @@ const DEFAULTS: Values = {
   required_languages: [], eligibility_notes: "",
 };
 
-export function OpportunityForm({ id, initial, sectors, status }: { id?: string; initial?: Values; sectors: Sector[]; status?: string }) {
+export function OpportunityForm({ id, initial, sectors, countries, status }: {
+  id?: string; initial?: Values; sectors: Sector[]; status?: string;
+  /** Built on the server (countryOptions) so names match between server render and hydration. */
+  countries: CountryOption[];
+}) {
   const t = useTranslations();
   const locale = useLang();
   const router = useRouter();
@@ -36,10 +41,6 @@ export function OpportunityForm({ id, initial, sectors, status }: { id?: string;
   const [message, setMessage] = useState<string | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pending, start] = useTransition();
-  const countries = useMemo(() => {
-    const dn = new Intl.DisplayNames([locale], { type: "region" });
-    return COUNTRIES.map((c) => ({ value: c, label: dn.of(c) ?? c })).sort((a, b) => a.label.localeCompare(b.label, locale));
-  }, [locale]);
 
   const set = (name: string) => (v: unknown) => { setValues((x) => ({ ...x, [name]: v })); setPreview(null); };
   const str = (n: string) => (values[n] == null ? "" : String(values[n]));

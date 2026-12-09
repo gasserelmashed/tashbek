@@ -2,7 +2,8 @@
 // it only ranks who is worth an AI call.
 //
 //   30 * need_benefit_overlap   company needs vs opportunity benefits (most important term)
-// + 20 * sector_precision       a narrow sector match scores higher than open-to-all
+// + 20 * sector_fit             company's own sector label is listed (narrow list scores higher);
+//                               a label mismatch scores 0 here but is not excluded: the AI decides
 // + 15 * stage_precision
 // + 15 * country_precision      company country explicitly listed, not just unrestricted
 // + 10 * market_overlap         target_markets vs location_country
@@ -27,7 +28,7 @@ export type ScoreOpportunity = Pick<
   Opportunity,
   "type" | "benefit_types" | "eligible_sectors" | "eligible_stages" | "eligible_countries" | "location_country" | "deadline"
 >;
-export type ScoreCompany = Pick<Company, "needs" | "target_markets" | "country">;
+export type ScoreCompany = Pick<Company, "needs" | "target_markets" | "country" | "sectors">;
 
 export function metNeeds(opp: Pick<Opportunity, "type" | "benefit_types">, needs: readonly Need[]): Need[] {
   return needs.filter((need) => {
@@ -48,7 +49,8 @@ function precision(list: readonly string[] | null, narrow: number, wide: number)
 export function ruleScoreParts(opp: ScoreOpportunity, c: ScoreCompany, today: string) {
   const met = metNeeds(opp, c.needs).length;
   const needBenefit = met >= 2 ? 1 : met === 1 ? 0.6 : 0;
-  const sector = precision(opp.eligible_sectors, 2, 5);
+  const sector =
+    opp.eligible_sectors === null ? 0.3 : opp.eligible_sectors.some((x) => c.sectors.includes(x)) ? precision(opp.eligible_sectors, 2, 5) : 0;
   const stage = precision(opp.eligible_stages, 2, 3);
   const country = opp.eligible_countries === null ? 0.3 : opp.eligible_countries.length <= 3 ? 1 : 0.8;
   const market =

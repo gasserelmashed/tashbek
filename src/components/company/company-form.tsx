@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useLang } from "@/lib/use-lang";
 import { X } from "lucide-react";
 import {
-  BUSINESS_MODELS, COUNTRIES, FUNDING_BANDS, LANGUAGES, LEGAL_STATUSES, NEEDS, REVENUE_BANDS, STAGES, TEAM_SIZES,
+  BUSINESS_MODELS, FUNDING_BANDS, LANGUAGES, LEGAL_STATUSES, NEEDS, REVENUE_BANDS, STAGES, TEAM_SIZES,
 } from "@/lib/taxonomy";
 import { STEP_FIELDS, STEP_SCHEMAS, fieldStep, flattenErrors, type FieldErrors } from "@/lib/validation/company";
 import { fluffIssue, wordCount, MIN_WORDS } from "@/lib/validation/fluff";
@@ -14,6 +14,7 @@ import { saveCompany, saveDraft } from "@/lib/actions/founder";
 import { browserClient } from "@/lib/supabase/browser";
 import { track } from "@/lib/analytics";
 import type { Sector } from "@/lib/types";
+import type { CountryOption } from "@/lib/i18n";
 import { Button } from "../ui/button";
 import { Checkbox, ChoiceGroup, Field, Input, Select, Textarea } from "../ui/form";
 import { Alert, Card } from "../ui/card";
@@ -32,17 +33,14 @@ const DEFAULTS: Values = {
 
 const STORAGE_KEY = "company-draft-v1";
 
-function countryNames(locale: string) {
-  const dn = new Intl.DisplayNames([locale], { type: "region" });
-  return COUNTRIES.map((c) => ({ value: c, label: dn.of(c) ?? c })).sort((a, b) => a.label.localeCompare(b.label, locale));
-}
-
 export function CompanyForm({
-  mode, userId, sectors, initial, draftStep, defaultEmail,
+  mode, userId, sectors, countries, initial, draftStep, defaultEmail,
 }: {
   mode: "create" | "update";
   userId: string;
   sectors: Sector[];
+  /** Built on the server (countryOptions) so names match between server render and hydration. */
+  countries: CountryOption[];
   initial?: Values | null;
   draftStep?: number;
   defaultEmail?: string | null;
@@ -56,7 +54,6 @@ export function CompanyForm({
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
-  const countries = useMemo(() => countryNames(locale), [locale]);
 
   // Restore an unsent local draft (covers a refresh before the first server autosave).
   useEffect(() => {

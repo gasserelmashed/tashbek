@@ -4,6 +4,7 @@ import { requireOperator } from "@/lib/auth/guards";
 import { serverClient } from "@/lib/supabase/server";
 import { getSectors } from "@/lib/data";
 import { rerunMatching, setOpportunityStatus } from "@/lib/actions/operator";
+import { countryOptions } from "@/lib/i18n";
 import { one, pageI18n, type SearchParams } from "@/lib/page";
 import type { Opportunity } from "@/lib/types";
 import { Alert, Badge, Card, Container, PageHeader } from "@/components/ui/card";
@@ -66,7 +67,7 @@ export default async function EditOpportunityPage({ params, searchParams }: { pa
           {runs[0]?.error ? <p className="mt-2 text-sm text-danger" dir="ltr">{runs[0].error}</p> : null}
         </Card>
       ) : null}
-      <OpportunityForm id={o.id} initial={initial} sectors={sectors} status={o.status} />
+      <OpportunityForm id={o.id} initial={initial} sectors={sectors} countries={countryOptions(locale)} status={o.status} />
     </Container>
   );
 }
