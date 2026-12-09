@@ -3,6 +3,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { publicClient } from "./supabase/public";
+import { isSegment } from "./segments";
 import { serverClient } from "./supabase/server";
 import type { CompatibilityAnswers, Opportunity, Organization, Person, PersonTerms, RoleFacet, Stage } from "./types";
 
@@ -152,6 +153,8 @@ export interface Viewer {
   profileId: string | null;
   handle: string | null;
   name: string | null;
+  /** The segment chosen at sign-up, if any. */
+  segment: RoleFacet | null;
 }
 
 /** The signed-in user, or null. Reads cookies, so call it inside <Suspense>. */
@@ -167,6 +170,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     profileId: profile?.id ?? null,
     handle: profile?.handle ?? null,
     name: profile?.full_name ?? null,
+    segment: isSegment((claims.user_metadata as { segment?: unknown } | undefined)?.segment) ? ((claims.user_metadata as { segment: RoleFacet }).segment) : null,
   };
 });
 

@@ -11,7 +11,7 @@ export function BrowsePage({ eyebrow, title, lead, startups, opps, getOrg }: { e
         <section>
           <h2 className="mb-3 font-semibold">Startups ({startups.length})</h2>
           <div className="space-y-3">
-            {startups.length ? startups.map((s) => <StartupCard key={s.slug} org={s} />) : <EmptyState title="No startups listed yet" body="Be the first to add one." action={{ href: "/onboarding", label: "Add your startup" }} />}
+            {startups.length ? startups.map((s) => <StartupCard key={s.slug} org={s} />) : <EmptyState title="No startups listed yet" body="Be the first to add one." action={{ href: "/join?as=founder", label: "Add your startup" }} />}
           </div>
         </section>
         <section>

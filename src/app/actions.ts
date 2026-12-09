@@ -5,6 +5,7 @@ import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/data";
+import { isSegment } from "@/lib/segments";
 import { serverClient } from "@/lib/supabase/server";
 import type { CompensationShape, OpportunityTerms, OpportunityType, PersonTerms, RoleFacet, Stage } from "@/lib/types";
 
@@ -29,14 +30,19 @@ export async function signIn(_: ActionResult | null, form: FormData): Promise<Ac
 
 export async function signUp(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const db = await serverClient();
+  const segment = form.get("segment");
+  const next = isSegment(segment) ? `/onboarding?as=${segment}` : "/onboarding";
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? (await headers()).get("origin") ?? "";
   const { data, error } = await db.auth.signUp({
     email: String(form.get("email")),
     password: String(form.get("password")),
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/onboarding` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      data: isSegment(segment) ? { segment } : {},
+    },
   });
   if (error) return { error: error.message };
-  if (data.session) redirect("/onboarding");
+  if (data.session) redirect(next);
   return { ok: true }; // email confirmation required
 }
 

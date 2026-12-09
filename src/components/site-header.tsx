@@ -39,7 +39,7 @@ function JoinLinks() {
   return (
     <>
       <Link href="/login" className="hidden rounded-md px-3 py-1.5 text-sm text-muted hover:bg-surface sm:block">Sign in</Link>
-      <Link href="/login?mode=up" className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-strong">Join</Link>
+      <Link href="/join" className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-strong">Join</Link>
     </>
   );
 }

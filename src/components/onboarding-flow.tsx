@@ -2,16 +2,10 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveOnboarding } from "@/app/actions";
+import { SEGMENT, SEGMENTS } from "@/lib/segments";
 import { ARCHETYPES, COMMITMENTS, COMPENSATION, COUNTRIES, SECTORS, SKILLS } from "@/lib/taxonomy";
 import type { CompensationShape, Commitment, PersonTerms, RoleFacet } from "@/lib/types";
 
-const FACETS: { id: RoleFacet; label: string; body: string }[] = [
-  { id: "founder", label: "I'm building a startup", body: "Post roles, find a co-founder, apply to programs" },
-  { id: "builder", label: "I want to join one", body: "For equity, revenue share or a co-founder seat" },
-  { id: "advisor", label: "I advise or mentor", body: "A few hours a month for a small vesting stake" },
-  { id: "investor", label: "I invest", body: "Follow startups and get alerts — no deal mechanics" },
-  { id: "program_staff", label: "I run a program", body: "Accelerator or incubator intake and cohorts" },
-];
 
 export interface OnboardingState {
   name: string;
@@ -48,14 +42,19 @@ const WEIGHTS: [keyof OnboardingState, number, string][] = [
 const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : !!v);
 const THRESHOLD = 70;
 
-export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
+export function OnboardingFlow({ initial, primary }: { initial: OnboardingState; primary: RoleFacet | null }) {
   const [step, setStep] = useState(0);
   const [s, setS] = useState<OnboardingState>(initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const seeking = s.facets.includes("builder") || s.facets.includes("advisor");
-  const fields = WEIGHTS.filter(([k]) => seeking || !["hours", "equityMin", "needsCash", "commitment", "start"].includes(k));
+  const seeking = s.facets.some((f) => SEGMENT[f].needsTerms);
+  const lead = primary && s.facets.includes(primary) ? primary : s.facets[0];
+  const dest = lead ? SEGMENT[lead].next : "/dashboard";
+  const finishLabel = { founder: "Save and post your first role", builder: "Save and see your matches", advisor: "Save and see your matches", investor: "Save and browse startups", program_staff: "Save and set up your program" }[lead ?? "builder"];
+  // Skills only matter for people who build or post roles; investors and programs skip them.
+  const buildsOrPosts = seeking || s.facets.includes("founder");
+  const fields = WEIGHTS.filter(([k]) => (seeking || !["hours", "equityMin", "needsCash", "commitment", "start"].includes(k)) && (buildsOrPosts || k !== "skills"));
   const total = fields.reduce((a, [, w]) => a + w, 0);
   const score = Math.round((fields.reduce((a, [k, w]) => a + (filled(s[k]) ? w : 0), 0) / total) * 100);
   const missing = fields.filter(([k]) => !filled(s[k])).slice(0, 2);
@@ -77,11 +76,13 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                 {COUNTRIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
             </F>
-            <F label="Skills">
-              <div className="flex flex-wrap gap-1.5">
-                {SKILLS.map((k) => <Tag key={k.id} on={s.skills.includes(k.id)} onClick={() => toggle("skills", k.id)}>{k.label}</Tag>)}
-              </div>
-            </F>
+            {(buildsOrPosts || s.facets.length === 0) && (
+              <F label="Skills">
+                <div className="flex flex-wrap gap-1.5">
+                  {SKILLS.map((k) => <Tag key={k.id} on={s.skills.includes(k.id)} onClick={() => toggle("skills", k.id)}>{k.label}</Tag>)}
+                </div>
+              </F>
+            )}
             <F label="Sectors you care about">
               <div className="flex flex-wrap gap-1.5">
                 {SECTORS.map((k) => <Tag key={k.id} on={s.sectors.includes(k.id)} onClick={() => toggle("sectors", k.id)}>{k.label}</Tag>)}
@@ -94,11 +95,11 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
             <legend className="text-xl font-semibold">What are you here for?</legend>
             <p className="mt-1 text-sm text-muted">Pick as many as apply. One account holds them all — you can add more later.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {FACETS.map((f) => (
+              {SEGMENTS.map((f) => (
                 <label key={f.id} className={`cursor-pointer rounded-lg border p-4 ${s.facets.includes(f.id) ? "border-accent bg-accent-soft/40" : "border-line"}`}>
                   <input type="checkbox" className="sr-only" checked={s.facets.includes(f.id)} onChange={() => toggle("facets", f.id)} />
-                  <span className="block font-medium">{f.label}</span>
-                  <span className="block text-sm text-muted">{f.body}</span>
+                  <span className="block font-medium">{f.prompt}</span>
+                  <span className="block text-sm text-muted">{f.blurb}</span>
                 </label>
               ))}
             </div>
@@ -106,7 +107,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
         )}
         {step === 2 && (
           <div className="mt-2 space-y-4">
-            <h2 className="text-xl font-semibold">So we only show you things that fit</h2>
+            <h2 className="text-xl font-semibold">{seeking ? "So we only show you things that fit" : "Almost done"}</h2>
             {seeking ? (
               <div className="grid grid-cols-2 gap-3">
                 <F label="Hours per week you can give"><input type="number" className="input" value={s.hours} onChange={(e) => setS({ ...s, hours: e.target.value })} /></F>
@@ -141,8 +142,14 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-muted">
-                You&apos;re not looking to join a startup, so there are no personal terms to set. Founders set terms on each opportunity they post.
+              <p className="max-w-xl text-sm text-muted">
+                {lead === "founder"
+                  ? "No personal terms to set. You'll set equity, vesting, cash and hours on each role you post — that's next."
+                  : lead === "investor"
+                    ? "No terms to set. Investor tools are a directory for now: follow startups and see their milestones, with no deal mechanics on the platform."
+                    : lead === "program_staff"
+                      ? "No terms to set. Program consoles open with design partners first; we'll be in touch to set yours up."
+                      : "You're not looking to join a startup, so there are no personal terms to set."}
               </p>
             )}
           </div>
@@ -160,12 +167,12 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                   setError(null);
                   const res = await saveOnboarding({ name: s.name, headline: s.headline, country: s.country, skills: s.skills, sectors: s.sectors, facets: s.facets, archetype: s.archetype, terms: seeking ? toTerms(s) : null });
                   if (res.error) setError(res.error);
-                  else router.push(s.facets.includes("founder") ? "/opportunities/new" : seeking ? "/matches" : "/dashboard");
+                  else router.push(dest);
                 })
               }
               className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:bg-accent/40"
             >
-              {pending ? "Saving…" : s.facets.includes("founder") ? "Save and post your first opportunity" : "Save and see your matches"}
+              {pending ? "Saving…" : finishLabel}
             </button>
           )}
         </div>

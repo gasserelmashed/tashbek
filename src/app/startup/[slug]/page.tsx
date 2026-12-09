@@ -48,7 +48,7 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
           </dl>
           <div className="mt-5 flex flex-col gap-2">
             <ButtonLink href={opps[0] ? `/opportunities/${opps[0].id}` : "/opportunities"}>See open roles</ButtonLink>
-            <ButtonLink href="/onboarding" variant="secondary">Follow updates</ButtonLink>
+            <ButtonLink href="/join?as=investor" variant="secondary">Follow updates</ButtonLink>
           </div>
         </Card>
       </aside>

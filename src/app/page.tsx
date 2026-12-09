@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ButtonLink, Container, Pill } from "@/components/ui";
 import { OpportunityCard } from "@/components/opportunity-card";
 import { catalog } from "@/lib/data";
+import { SEGMENTS, type Segment } from "@/lib/segments";
 
 const STEPS = [
   { n: 1, title: "Discover", body: "Opportunities with terms in the listing — equity range, vesting, cash and hours — not a conversation to have later.", release: "Live" },
@@ -29,7 +30,7 @@ export default async function Home() {
               with vesting. Job boards stop at the introduction. We carry it through.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href="/onboarding">Create your profile</ButtonLink>
+              <ButtonLink href="/join">Join Tashbek</ButtonLink>
               <ButtonLink href="/opportunities" variant="secondary">
                 Browse opportunities
               </ButtonLink>
@@ -70,26 +71,20 @@ export default async function Home() {
         </Container>
       </section>
 
-      <section className="border-b border-line">
-        <Container className="grid gap-6 py-14 md:grid-cols-3">
-          <Audience
-            title="For founders"
-            body="Post co-founder, contributor, revenue-share and advisor roles. Keep the detail private until you accept a request. Free until you are funded."
-            href="/opportunities/new"
-            cta="Post an opportunity"
-          />
-          <Audience
-            title="For builders"
-            body="Declare your hours, equity expectation and cash need once. We only show you roles that fit, with the reasons. Never pay to apply."
-            href="/onboarding"
-            cta="Set your terms"
-          />
-          <Audience
-            title="For accelerators"
-            body="Run intake on verified, structured profiles instead of free text: custom forms, rubrics, reviewer conflict flags and cohort reporting."
-            href="/for-programs"
-            cta={`See the program console`}
-          />
+      <section id="who-its-for" className="border-b border-line">
+        <Container className="py-14">
+          <h2 className="text-2xl font-semibold tracking-tight">Built for both sides of a startup partnership</h2>
+          <p className="mt-2 max-w-2xl text-muted">Pick what you&apos;re here for. One account holds every role you play.</p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {SEGMENTS.filter((x) => x.id === "founder" || x.id === "builder").map((x) => (
+              <SegmentCard key={x.id} s={x} large />
+            ))}
+          </div>
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            {SEGMENTS.filter((x) => x.id !== "founder" && x.id !== "builder").map((x) => (
+              <SegmentCard key={x.id} s={x} />
+            ))}
+          </div>
         </Container>
       </section>
 
@@ -137,15 +132,23 @@ function Stat({ k, v }: { k: string; v: number }) {
   );
 }
 
-function Audience({ title, body, href, cta }: { title: string; body: string; href: string; cta: string }) {
+function SegmentCard({ s, large }: { s: Segment; large?: boolean }) {
   return (
-    <div className="flex flex-col rounded-lg border border-line p-5">
-      <h3 className="font-semibold">{title}</h3>
-      <p className="mt-2 flex-1 text-sm text-muted">{body}</p>
-      <Link href={href} className="mt-4 text-sm font-medium text-accent hover:text-accent-strong">
-        {cta} <span className="icon-directional inline-block">→</span>
-      </Link>
-    </div>
+    <Link href={`/join?as=${s.id}`} className={`flex h-full flex-col rounded-lg border border-line p-5 transition hover:border-accent ${large ? "bg-surface" : ""}`}>
+      <span className="text-xs font-semibold uppercase tracking-wider text-accent">{s.name}s</span>
+      <span className={`mt-1 font-semibold ${large ? "text-xl" : ""}`}>{s.prompt}</span>
+      <span className="mt-1 text-sm text-muted">{s.blurb}</span>
+      {large && (
+        <ul className="mt-3 space-y-1 text-sm">
+          {s.gets.slice(0, 3).map((g) => (
+            <li key={g} className="flex gap-2"><span aria-hidden className="text-accent">✓</span>{g}</li>
+          ))}
+        </ul>
+      )}
+      <span className="mt-auto pt-4 text-sm font-medium text-accent">
+        Join as {s.asName} <span className="icon-directional inline-block">→</span>
+      </span>
+    </Link>
   );
 }
 
