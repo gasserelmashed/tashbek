@@ -18,8 +18,13 @@ import type { Company, Opportunity } from "../types";
 const GATEWAY_URL = "https://ai-gateway.vercel.sh";
 const viaGateway = () => !process.env.ANTHROPIC_API_KEY;
 
-/** A small fast model is enough for this task; override with AI_MODEL. */
-export const AI_MODEL = process.env.AI_MODEL || (viaGateway() ? "anthropic/claude-haiku-5.5" : "claude-haiku-5-5");
+/**
+ * A small fast model is enough for this task; override with AI_MODEL. On the gateway the default is
+ * Gemini 2.5 Flash, which the AI Gateway free tier allows (Claude models need paid gateway credits).
+ */
+export const AI_MODEL = process.env.AI_MODEL || (viaGateway() ? "google/gemini-2.5-flash" : "claude-haiku-5-5");
+/** Non-Anthropic models on the gateway go through its OpenAI-compatible Chat Completions endpoint. */
+const viaChatCompletions = () => viaGateway() && !AI_MODEL.startsWith("anthropic/");
 export const AI_CONCURRENCY = 10;
 /** Hard ceiling on model calls per run, so null criteria everywhere cannot trigger a full cross-product. */
 export const AI_MAX_CALLS_PER_RUN = Number(process.env.AI_MAX_CALLS_PER_RUN || 60);
@@ -193,6 +198,7 @@ export type AiResult<T> = { ok: true; value: T; model: string } | { ok: false; e
 async function callStructured<S extends z.ZodType>(prompt: string, schema: S): Promise<AiResult<z.infer<S>>> {
   let lastError = "unknown";
   if (!aiConfigured()) return { ok: false, error: "no AI route: set ANTHROPIC_API_KEY or AI_GATEWAY_API_KEY, or deploy on Vercel", model: AI_MODEL, fatal: true };
+  if (viaChatCompletions()) return callChatCompletions(prompt, schema);
   let client: Anthropic;
   try {
     client = await anthropic();
@@ -231,6 +237,58 @@ async function callStructured<S extends z.ZodType>(prompt: string, schema: S): P
     }
   }
   return { ok: false, error: lastError, model: AI_MODEL, fatal: false };
+}
+
+/** Gateway Chat Completions with a JSON-schema response format; the reply is validated with zod. */
+async function callChatCompletions<S extends z.ZodType>(prompt: string, schema: S): Promise<AiResult<z.infer<S>>> {
+  let apiKey: string;
+  try {
+    apiKey = process.env.AI_GATEWAY_API_KEY || (await getVercelOidcToken());
+  } catch (error) {
+    return { ok: false, error: `AI Gateway auth: ${error instanceof Error ? error.message : String(error)}`, model: AI_MODEL, fatal: true };
+  }
+  const jsonSchema = z.toJSONSchema(schema, { target: "draft-7" });
+  let lastError = "unknown";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let res: Response;
+    try {
+      res = await fetch(`${GATEWAY_URL}/v1/chat/completions`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({
+          model: AI_MODEL,
+          max_tokens: 4000,
+          temperature: 0.2,
+          response_format: { type: "json_schema", json_schema: { name: "result", schema: jsonSchema, strict: true } },
+          messages: [
+            { role: "system", content: `Reply with one JSON object only, matching this JSON schema:\n${JSON.stringify(jsonSchema)}` },
+            { role: "user", content: prompt },
+          ],
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+    } catch (error) {
+      lastError = `connection failed: ${error instanceof Error ? error.message : String(error)}`;
+      continue;
+    }
+    if (res.status === 429 || res.status >= 500) {
+      lastError = `api error ${res.status}: ${(await res.text()).slice(0, 300)}`;
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+      continue;
+    }
+    if (!res.ok) return { ok: false, error: `api error ${res.status}: ${(await res.text()).slice(0, 300)}`, model: AI_MODEL, fatal: true };
+    const body = (await res.json()) as { model?: string; choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
+    const choice = body.choices?.[0];
+    const text = (choice?.message?.content ?? "").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+    try {
+      const parsed = schema.safeParse(JSON.parse(text));
+      if (parsed.success) return { ok: true, value: parsed.data as z.infer<S>, model: body.model || AI_MODEL };
+      lastError = `invalid output: ${parsed.error.message.slice(0, 200)}`;
+    } catch {
+      lastError = `invalid output (${choice?.finish_reason ?? "no choice"})`;
+    }
+  }
+  return { ok: false, error: lastError, model: AI_MODEL, fatal: lastError.startsWith("api error") || lastError.startsWith("connection") };
 }
 
 /** Keep the Arabic sentence inside the 200-character rule without cutting a word in half. */
