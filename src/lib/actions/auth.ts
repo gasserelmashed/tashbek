@@ -7,6 +7,7 @@ import { SITE_URL } from "../supabase/env";
 import { allow } from "../rate-limit";
 import { safeNext } from "../auth/redirects";
 import { asLocale } from "../i18n";
+import { passwordProblem } from "../auth/password";
 
 // Auth actions return a message key (auth.errors.* / auth.notices.*) rather than raw Supabase text,
 // so every failure has a clear, translated explanation and a next step.
@@ -39,7 +40,9 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const email = emailSchema.safeParse(form.get("email"));
   const password = String(form.get("password") ?? "");
   if (!email.success) return { error: "auth.errors.invalid_email" };
-  if (password.length < 8) return { error: "auth.errors.weak_password", email: email.data };
+  const weak = passwordProblem(password);
+  if (weak) return { error: weak, email: email.data };
+  if (form.get("terms") !== "on") return { error: "auth.errors.terms_required", email: email.data };
   if (!(await allow("signup"))) return { error: "auth.errors.too_many_attempts", email: email.data };
 
   const supabase = await serverClient();
@@ -110,7 +113,9 @@ export async function requestPasswordReset(_: AuthState, form: FormData): Promis
 export async function updatePassword(_: AuthState, form: FormData): Promise<AuthState> {
   const locale = asLocale(form.get("locale"));
   const password = String(form.get("password") ?? "");
-  if (password.length < 8) return { error: "auth.errors.weak_password" };
+  const weak = passwordProblem(password);
+  if (weak) return { error: weak };
+  if (password !== String(form.get("confirm") ?? "")) return { error: "auth.errors.passwords_mismatch" };
   const supabase = await serverClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) return { error: "auth.errors.reset_session_missing" };

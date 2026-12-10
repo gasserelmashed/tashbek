@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AuthShell } from "@/components/auth/auth-shell";
+import { AuthShell, PanelPoints } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/auth-forms";
 import { Alert } from "@/components/ui/card";
 import { one, pageI18n, type SearchParams } from "@/lib/page";
@@ -19,18 +19,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const known = NOTICES.find((n) => n === notice);
   return (
     <AuthShell
+      brandName={t("brand.name")}
+      secureNote={t("auth2.secure_note")}
       title={t("auth.login_title")}
       description={t("auth.login_description")}
-      aside={
-        <div className="space-y-4">
-          <h2 className="text-xl font-bold">{t("auth.login_aside_title")}</h2>
-          <p className="text-muted">{t("auth.login_aside_body")}</p>
-          <p className="text-sm">{t("auth.no_account")} <Link className="font-semibold text-primary underline" href={`/${locale}/signup`}>{t("auth.create_account")}</Link></p>
-        </div>
-      }
+      panel={<PanelPoints title={t("auth.login_aside_title")} points={[t("auth.login_aside_body"), t("auth.signup_point_2")]} />}
+      footer={<>{t("auth.no_account")} <Link className="font-semibold text-primary underline-offset-4 hover:underline" href={`/${locale}/signup`}>{t("auth.create_account")}</Link></>}
     >
       {known ? (
-        <Alert tone={known === "confirmed_sign_in" ? "success" : "warning"} className="mb-4">{t(`auth.notices.${known}`)}</Alert>
+        <Alert tone={known === "confirmed_sign_in" ? "success" : "warning"} className="mb-5">{t(`auth.notices.${known}`)}</Alert>
       ) : null}
       <SignInForm next={next} />
     </AuthShell>
