@@ -1,25 +1,34 @@
 @import "tailwindcss";
 
-/* Design tokens. Contrast pairs are WCAG 2.2 AA: text-muted on surface is 5.9:1, primary on white 6.6:1. */
+/*
+ * Tashbek brand tokens (see docs/brand.md). Contrast is WCAG 2.2 AA or better:
+ * ink on bg 16.7:1, muted on surface 7.2:1, primary on white 8.7:1, white on primary 8.7:1,
+ * accent on white 5.2:1, ink on spark 6.3:1. Spark (coral) is for the logo, illustrations and
+ * fills under ink text — never for text on light backgrounds (2.9:1).
+ */
 @theme {
   --font-sans: var(--font-plex), "Segoe UI", Tahoma, Arial, sans-serif;
-  --color-bg: #f6f7f9;
+  --font-display: var(--font-readex), var(--font-plex), "Segoe UI", Tahoma, Arial, sans-serif;
+  --color-bg: #f7f6f2;
   --color-surface: #ffffff;
-  --color-ink: #16181d;
-  --color-muted: #545a68;
-  --color-line: #dfe2e8;
-  --color-primary: #0f6b5c;
-  --color-primary-strong: #0a5447;
-  --color-primary-soft: #e3f2ee;
-  --color-accent: #b4560b;
-  --color-accent-soft: #fdf0e4;
+  --color-ink: #16132d;
+  --color-night: #16132d;
+  --color-muted: #575470;
+  --color-line: #e4e2ec;
+  --color-primary: #3d2fc4;
+  --color-primary-strong: #2d2199;
+  --color-primary-soft: #eeecfb;
+  --color-spark: #ff6a3d;
+  --color-spark-strong: #ff8560;
+  --color-accent: #c2410c;
+  --color-accent-soft: #fff0e9;
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
   --color-success: #1f7a3a;
   --color-success-soft: #e6f4ea;
   --color-warning: #8a5a00;
   --color-warning-soft: #fff4d6;
-  --radius-card: 0.75rem;
+  --radius-card: 1rem;
 }
 
 html {
@@ -41,6 +50,20 @@ body {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* On the night background the indigo ring would be too faint; switch to coral. */
+.bg-night :focus-visible {
+  outline-color: var(--color-spark);
+}
+
+/* Headings speak in the display face; body text stays in Plex for long-form reading. */
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+/* Tighter tracking for Latin only: letter-spacing breaks the joins of Arabic script. */
+[dir="ltr"] :is(h1, h2, h3) {
+  letter-spacing: -0.01em;
 }
 
 /* Arabic needs a little more line height and no letter-spacing tricks. */

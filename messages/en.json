@@ -1,7 +1,8 @@
 {
   "brand": {
     "name": "Tashbek",
-    "tagline": "Opportunities that fit your startup, not long lists"
+    "tagline": "We connect your startup with the right opportunity",
+    "home_label": "Tashbek, home page"
   },
   "nav": {
     "skip_to_content": "Skip to content",
@@ -26,7 +27,7 @@
     "switch_language_label": "التبديل إلى العربية"
   },
   "footer": {
-    "tagline": "Tashbek connects startups with the opportunities that fit them.",
+    "tagline": "We connect startups with the competitions, accelerators and grants that actually fit them.",
     "label": "Footer links",
     "privacy": "Privacy",
     "terms": "Terms"

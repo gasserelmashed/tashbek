@@ -20,7 +20,7 @@ function Layout({ locale, unsubscribeUrl, pixelUrl, preview, children }: Base & 
       <Preview>{preview}</Preview>
       <Body style={{ backgroundColor: "#f6f7f9", margin: 0, padding: "24px 0", fontFamily: font }}>
         <Container dir={rtl ? "rtl" : "ltr"} style={{ backgroundColor: "#ffffff", maxWidth: 560, padding: 24, borderRadius: 8, textAlign: align, direction: rtl ? "rtl" : "ltr" }}>
-          <Text style={{ fontSize: 15, fontWeight: 700, color: "#0f6b5c", margin: "0 0 16px", textAlign: align }}>{t("brand.name")}</Text>
+          <Text style={{ fontSize: 15, fontWeight: 700, color: "#3d2fc4", margin: "0 0 16px", textAlign: align }}>{t("brand.name")}</Text>
           {children}
           <Hr style={{ borderColor: "#e3e5ea", margin: "24px 0 12px" }} />
           <Text style={{ fontSize: 12, color: "#5b6170", margin: 0, textAlign: align }}>
@@ -38,7 +38,7 @@ function Layout({ locale, unsubscribeUrl, pixelUrl, preview, children }: Base & 
 const h1 = { fontSize: 20, fontWeight: 700, color: "#16181d", margin: "0 0 8px" } as const;
 const p = { fontSize: 15, lineHeight: "24px", color: "#16181d", margin: "0 0 12px" } as const;
 const muted = { fontSize: 13, color: "#5b6170", margin: "0 0 4px" } as const;
-const button = { backgroundColor: "#0f6b5c", color: "#ffffff", padding: "12px 20px", borderRadius: 6, fontSize: 15, fontWeight: 600, textDecoration: "none" } as const;
+const button = { backgroundColor: "#3d2fc4", color: "#ffffff", padding: "12px 20px", borderRadius: 6, fontSize: 15, fontWeight: 600, textDecoration: "none" } as const;
 const card = { border: "1px solid #e3e5ea", borderRadius: 8, padding: 16, margin: "0 0 12px" } as const;
 
 export type DigestItem = { title: string; type: string; reason: string; deadline: string; daysLeft: number; url: string };
@@ -70,7 +70,7 @@ export function DigestEmail(props: Base & {
         </Section>
       ))}
       {props.moreCount > 0 ? (
-        <Text style={p}><Link href={`${SITE_URL}/${props.locale}/matches`} style={{ color: "#0f6b5c" }}>{t("email.digest.more", { count: props.moreCount })}</Link></Text>
+        <Text style={p}><Link href={`${SITE_URL}/${props.locale}/matches`} style={{ color: "#3d2fc4" }}>{t("email.digest.more", { count: props.moreCount })}</Link></Text>
       ) : null}
       {props.closingSaved.length ? (
         <>

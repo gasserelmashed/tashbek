@@ -6,6 +6,7 @@ import { pageI18n } from "@/lib/page";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, Container } from "@/components/ui/card";
 import { OpportunityCard } from "@/components/opportunities/opportunity-card";
+import { BrandWeave } from "@/components/brand/logo";
 
 export default async function HomePage() {
   const { locale, t } = await pageI18n();
@@ -19,33 +20,37 @@ export default async function HomePage() {
   ];
   return (
     <Container className="space-y-14">
-      <section className="grid items-center gap-8 lg:grid-cols-2">
-        <div className="space-y-5">
-          <p className="inline-flex rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary-strong">
-            {t("home.live_count", { count: open.length, formatted: formatNumber(locale, open.length) })}
-          </p>
-          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{t("home.title")}</h1>
-          <p className="text-lg text-muted">{t("home.subtitle")}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href={`/${locale}/signup`} className={buttonVariants({ size: "lg" })}>{t("home.cta_register")}</Link>
-            <Link href={`/${locale}/opportunities`} className={buttonVariants({ size: "lg", variant: "secondary" })}>{t("home.cta_browse")}</Link>
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-night px-6 py-10 text-white sm:px-10 sm:py-14">
+        <BrandWeave className="absolute inset-y-0 end-0 -z-10 hidden h-full w-full text-white opacity-60 md:block lg:w-3/5" />
+        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+          <div className="space-y-5">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">
+              <span className="size-2 rounded-full bg-spark" aria-hidden="true" />
+              {t("home.live_count", { count: open.length, formatted: formatNumber(locale, open.length) })}
+            </p>
+            <h1 className="text-4xl font-bold leading-tight sm:text-5xl">{t("home.title")}</h1>
+            <p className="max-w-xl text-lg text-white/80">{t("home.subtitle")}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/${locale}/signup`} className={buttonVariants({ size: "lg", variant: "spark" })}>{t("home.cta_register")}</Link>
+              <Link href={`/${locale}/opportunities`} className={buttonVariants({ size: "lg", variant: "inverse" })}>{t("home.cta_browse")}</Link>
+            </div>
+            <p className="text-sm text-white/70">{t("home.free_note")}</p>
           </div>
-          <p className="text-sm text-muted">{t("home.free_note")}</p>
+          <div className="space-y-4 rounded-2xl border border-white/10 bg-night/70 p-6 backdrop-blur-sm">
+            <h2 className="font-bold">{t("home.how_title")}</h2>
+            <ol className="space-y-4">
+              {steps.map((s, i) => (
+                <li key={s.title} className="flex gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-spark text-ink" aria-hidden="true"><s.icon className="size-4" /></span>
+                  <div>
+                    <p className="font-semibold"><span className="sr-only">{i + 1}. </span>{s.title}</p>
+                    <p className="text-sm text-white/75">{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
-        <Card className="space-y-4 bg-primary-soft/40">
-          <h2 className="font-bold">{t("home.how_title")}</h2>
-          <ol className="space-y-4">
-            {steps.map((s, i) => (
-              <li key={s.title} className="flex gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-white" aria-hidden="true"><s.icon className="size-4" /></span>
-                <div>
-                  <p className="font-semibold"><span className="sr-only">{i + 1}. </span>{s.title}</p>
-                  <p className="text-sm text-muted">{s.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Card>
       </section>
 
       <section aria-labelledby="closing-soon" className="space-y-4">

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Readex_Pro } from "next/font/google";
 import { locale as rootLocale } from "next/root-params";
 import { notFound } from "next/navigation";
 import "../globals.css";
@@ -11,6 +11,8 @@ import { dir, getT, isLocale, messages } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/supabase/env";
 
 const plex = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
+// Brand display face: headings and the wordmark.
+const readex = Readex_Pro({ subsets: ["arabic", "latin"], weight: ["500", "600", "700"], variable: "--font-readex", display: "swap" });
 
 export async function generateStaticParams() {
   return [{ locale: "ar" }, { locale: "en" }];
@@ -29,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0f6b5c", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#3d2fc4", width: "device-width", initialScale: 1 };
 
 export default async function LocaleLayout({ children }: { children: React.ReactNode }) {
   const value = await rootLocale();
@@ -37,7 +39,7 @@ export default async function LocaleLayout({ children }: { children: React.React
   const locale = value;
   const t = getT(locale);
   return (
-    <html lang={locale} dir={dir(locale)} className={plex.variable}>
+    <html lang={locale} dir={dir(locale)} className={`${plex.variable} ${readex.variable}`}>
       <body>
         <IntlProvider locale={locale} messages={messages[locale]}>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:shadow">

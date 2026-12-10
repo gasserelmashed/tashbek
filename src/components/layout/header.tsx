@@ -9,13 +9,13 @@ import { LanguageSwitcher } from "./language-switcher";
 import { AnalyticsInit } from "../analytics-init";
 import { buttonVariants } from "../ui/button";
 import { cn } from "@/lib/cn";
+import { Logo } from "../brand/logo";
 
 function Brand({ locale }: { locale: Locale }) {
   const t = getT(locale);
   return (
-    <Link href={href(locale, "/")} className="flex min-h-11 items-center gap-2 text-lg font-bold text-primary">
-      <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-primary text-sm text-white">{locale === "ar" ? "ت" : "T"}</span>
-      {t("brand.name")}
+    <Link href={href(locale, "/")} className="flex min-h-11 items-center rounded-lg" aria-label={t("brand.home_label")}>
+      <Logo name={t("brand.name")} />
     </Link>
   );
 }
