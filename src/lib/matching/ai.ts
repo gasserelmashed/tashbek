@@ -5,25 +5,44 @@
 // output or a refusal, then a quality gate: only a 4 or 5 ever reaches a founder.
 
 import Anthropic from "@anthropic-ai/sdk";
+import { getVercelOidcToken } from "@vercel/oidc";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { Company, Opportunity } from "../types";
 
+// Two ways to reach Claude, picked at runtime:
+//  1. ANTHROPIC_API_KEY set: the Anthropic API directly.
+//  2. Otherwise, Vercel AI Gateway (same Messages API). On a Vercel deployment it authenticates
+//     with the project's OIDC token, so no key is needed and usage draws on the team's AI Gateway
+//     credits. AI_GATEWAY_API_KEY works too (e.g. for local runs).
+const GATEWAY_URL = "https://ai-gateway.vercel.sh";
+const viaGateway = () => !process.env.ANTHROPIC_API_KEY;
+
 /** A small fast model is enough for this task; override with AI_MODEL. */
-export const AI_MODEL = process.env.AI_MODEL || "claude-haiku-5-5";
+export const AI_MODEL = process.env.AI_MODEL || (viaGateway() ? "anthropic/claude-haiku-5.5" : "claude-haiku-5-5");
 export const AI_CONCURRENCY = 10;
 /** Hard ceiling on model calls per run, so null criteria everywhere cannot trigger a full cross-product. */
 export const AI_MAX_CALLS_PER_RUN = Number(process.env.AI_MAX_CALLS_PER_RUN || 60);
 export const GATE_MIN_SCORE = 4;
 
 export function aiConfigured() {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL === "1");
 }
 
-let client: Anthropic | null = null;
-function anthropic() {
-  if (!client) client = new Anthropic({ maxRetries: 2, timeout: 60_000 });
-  return client;
+/** Which route is in use, for the admin status page. */
+export function aiRoute(): "anthropic" | "gateway" {
+  return viaGateway() ? "gateway" : "anthropic";
+}
+
+let direct: Anthropic | null = null;
+async function anthropic() {
+  if (!viaGateway()) {
+    if (!direct) direct = new Anthropic({ maxRetries: 2, timeout: 60_000 });
+    return direct;
+  }
+  // OIDC tokens are short-lived, so build the gateway client per run rather than caching it.
+  const apiKey = process.env.AI_GATEWAY_API_KEY || (await getVercelOidcToken());
+  return new Anthropic({ apiKey, baseURL: GATEWAY_URL, maxRetries: 2, timeout: 60_000 });
 }
 
 // ---------------------------------------------------------------------------
@@ -173,10 +192,16 @@ export type AiResult<T> = { ok: true; value: T; model: string } | { ok: false; e
 
 async function callStructured<S extends z.ZodType>(prompt: string, schema: S): Promise<AiResult<z.infer<S>>> {
   let lastError = "unknown";
-  if (!aiConfigured()) return { ok: false, error: "ANTHROPIC_API_KEY is not set", model: AI_MODEL, fatal: true };
+  if (!aiConfigured()) return { ok: false, error: "no AI route: set ANTHROPIC_API_KEY or AI_GATEWAY_API_KEY, or deploy on Vercel", model: AI_MODEL, fatal: true };
+  let client: Anthropic;
+  try {
+    client = await anthropic();
+  } catch (error) {
+    return { ok: false, error: `AI Gateway auth: ${error instanceof Error ? error.message : String(error)}`, model: AI_MODEL, fatal: true };
+  }
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const response = await anthropic().messages.parse({
+      const response = await client.messages.parse({
         model: AI_MODEL,
         max_tokens: 4000,
         // Sampling parameters (temperature) are fixed on current models; effort is the lever.

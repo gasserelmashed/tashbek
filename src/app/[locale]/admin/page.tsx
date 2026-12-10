@@ -1,6 +1,6 @@
 import { requireOperator } from "@/lib/auth/guards";
 import { serverClient } from "@/lib/supabase/server";
-import { aiConfigured, AI_MODEL } from "@/lib/matching/ai";
+import { aiConfigured, aiRoute, AI_MODEL } from "@/lib/matching/ai";
 import { emailConfigured } from "@/lib/email/send";
 import { formatDate } from "@/lib/i18n";
 import { pageI18n } from "@/lib/page";
@@ -46,7 +46,7 @@ export default async function AdminPage() {
   ] as const;
 
   const config = [
-    { label: t("admin.config_ai", { model: AI_MODEL }), ok: aiConfigured(), hint: "ANTHROPIC_API_KEY" },
+    { label: t("admin.config_ai", { model: AI_MODEL }), ok: aiConfigured(), hint: aiRoute() === "gateway" ? "Vercel AI Gateway" : "ANTHROPIC_API_KEY" },
     { label: t("admin.config_email"), ok: emailConfigured(), hint: "RESEND_API_KEY, EMAIL_FROM" },
     { label: t("admin.config_cron"), ok: Boolean(process.env.CRON_SECRET), hint: "CRON_SECRET" },
     { label: t("admin.config_unsubscribe"), ok: Boolean(process.env.UNSUBSCRIBE_TOKEN_SECRET), hint: "UNSUBSCRIBE_TOKEN_SECRET" },
