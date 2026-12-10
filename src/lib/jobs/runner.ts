@@ -1,7 +1,7 @@
 import "server-only";
 import { adminClient } from "../supabase/admin";
 import { cairoToday } from "../matching/filters";
-import { RATE_LIMITED, setAiDeadline } from "../matching/ai";
+import { RATE_LIMITED, setAiDeadline, setAiPacer } from "../matching/ai";
 import { FatalRunError, matchCompany, matchCompanyPairs, matchOpportunity, releaseCompanyMatches } from "./matching";
 import { sendDeadlineReminders, sendWeeklyDigest, sendWelcome } from "./emails";
 
@@ -48,6 +48,16 @@ export async function runQueue(budgetMs: number) {
   let revalidate = false;
   // Leave a minute for calls already in flight before the function's 300 s limit.
   setAiDeadline(started + budgetMs - 60_000);
+  setAiPacer({
+    async slot(intervalMs, maxWaitMs) {
+      const { data, error } = await db.rpc("worker_ai_slot", { p_interval_ms: Math.round(intervalMs), p_max_wait_ms: Math.round(maxWaitMs) });
+      if (error) throw new Error(`ai slot: ${error.message}`);
+      return Number(data);
+    },
+    async backoff(seconds) {
+      await db.rpc("worker_ai_backoff", { p_seconds: Math.ceil(seconds) });
+    },
+  });
 
   while (Date.now() - started < budgetMs) {
     const { data: jobs, error } = await db.rpc("worker_claim_jobs", { p_limit: 3 });

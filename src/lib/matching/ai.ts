@@ -39,13 +39,27 @@ let deadline = Number.POSITIVE_INFINITY;
 export function setAiDeadline(at: number) {
   deadline = at;
 }
+/** A schedule shared by every worker invocation (the database); without one, pacing is per process. */
+export type AiPacer = { slot(intervalMs: number, maxWaitMs: number): Promise<number>; backoff(seconds: number): Promise<void> };
+let pacer: AiPacer | null = null;
+export function setAiPacer(p: AiPacer | null) {
+  pacer = p;
+}
 async function waitForSlot() {
-  if (!AI_RPM) return Date.now() < deadline;
   const now = Date.now();
-  const slot = Math.max(now, nextSlot);
-  if (slot > deadline) return false;
-  nextSlot = slot + 60_000 / AI_RPM;
-  if (slot > now) await new Promise((r) => setTimeout(r, slot - now));
+  if (!AI_RPM) return now < deadline;
+  const interval = 60_000 / AI_RPM;
+  let wait: number;
+  if (pacer) {
+    wait = await pacer.slot(interval, Math.max(0, deadline - now));
+    if (wait < 0) return false;
+  } else {
+    const slot = Math.max(now, nextSlot);
+    if (slot > deadline) return false;
+    nextSlot = slot + interval;
+    wait = slot - now;
+  }
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   return true;
 }
 export const AI_CONCURRENCY = 10;
@@ -300,6 +314,7 @@ async function callChatCompletions<S extends z.ZodType>(prompt: string, schema: 
       const text = await res.text();
       const wait = Number(res.headers.get("retry-after") || /retry after (\d+)/i.exec(text)?.[1] || 60);
       nextSlot = Math.max(nextSlot, Date.now() + wait * 1000);
+      await pacer?.backoff(wait);
       lastError = `${RATE_LIMITED}: ${text.slice(0, 200)}`;
       continue;
     }
