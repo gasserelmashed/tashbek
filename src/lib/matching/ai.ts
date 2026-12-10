@@ -221,11 +221,11 @@ async function callStructured<S extends z.ZodType>(prompt: string, schema: S): P
       // The SDK already retried transient failures; anything that reaches here affects the whole run.
       let message: string;
       if (error instanceof Anthropic.AuthenticationError) message = "authentication failed";
-      else if (error instanceof Anthropic.PermissionDeniedError) message = "permission denied";
+      else if (error instanceof Anthropic.PermissionDeniedError) message = `permission denied: ${error.message.slice(0, 300)}`;
       else if (error instanceof Anthropic.BadRequestError) message = `bad request: ${error.message}`;
       else if (error instanceof Anthropic.RateLimitError) message = "rate limited";
       else if (error instanceof Anthropic.APIConnectionError) message = "connection failed";
-      else if (error instanceof Anthropic.APIError) message = `api error ${error.status}`;
+      else if (error instanceof Anthropic.APIError) message = `api error ${error.status}: ${error.message.slice(0, 300)}`;
       else message = error instanceof Error ? error.message : String(error);
       return { ok: false, error: message, model: AI_MODEL, fatal: true };
     }
