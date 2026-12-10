@@ -77,20 +77,21 @@ async function anthropic() {
 // Output schemas
 // ---------------------------------------------------------------------------
 
+// Reasons come before the score so the model writes its judgement first and scores from it.
 export const OpportunityFitSchema = z.object({
-  score: z.number().int().min(1).max(5),
-  reason_ar: z.string(),
   reason_en: z.string(),
+  reason_ar: z.string(),
   concern: z.string().nullable(),
+  score: z.number().int().min(1).max(5),
 });
 export type OpportunityFit = z.infer<typeof OpportunityFitSchema>;
 
 export const CompanyFitSchema = z.object({
   is_competitor: z.boolean(),
-  score: z.number().int().min(1).max(5).nullable(),
+  reason_en: z.string().nullable(),
   suggestion_ar: z.string().nullable(),
   first_step_ar: z.string().nullable(),
-  reason_en: z.string().nullable(),
+  score: z.number().int().min(1).max(5).nullable(),
 });
 export type CompanyFit = z.infer<typeof CompanyFitSchema>;
 
@@ -143,10 +144,10 @@ STEP 1 — does the company belong to who this opportunity is for?
 
 STEP 2 — return JSON only:
 {
-  "score": 1-5,
-  "reason_ar": "one sentence in Arabic naming the specific thing about THIS company that fits THIS opportunity",
-  "reason_en": "the same sentence in English",
-  "concern": "one short sentence if something may disqualify them, else null"
+  "reason_en": "one sentence naming the specific thing about THIS company that fits (or does not fit) THIS opportunity",
+  "reason_ar": "the same sentence in Arabic",
+  "concern": "one short sentence if something may disqualify them, else null",
+  "score": 1-5, consistent with the reason above
 }
 
 SCORING
@@ -188,10 +189,10 @@ customer in the same market, return {"is_competitor": true} and stop
 STEP 2 — otherwise return JSON only:
 {
   "is_competitor": false,
-  "score": 1-5,
-  "suggestion_ar": "one or two sentences in Arabic: what each company has that the other needs, and the specific way they could work together",
+  "reason_en": "one sentence: what each company has that the other needs, and the specific way they could work together",
+  "suggestion_ar": "one or two sentences in Arabic saying the same",
   "first_step_ar": "one concrete action one of them could take this week",
-  "reason_en": "the suggestion in English, one sentence"
+  "score": 1-5, consistent with the reason above
 }
 
 SCORING
