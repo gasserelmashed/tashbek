@@ -1,6 +1,7 @@
 import "server-only";
 import { adminClient } from "../supabase/admin";
 import { cairoToday } from "../matching/filters";
+import { RATE_LIMITED, setAiDeadline } from "../matching/ai";
 import { FatalRunError, matchCompany, matchCompanyPairs, matchOpportunity, releaseCompanyMatches } from "./matching";
 import { sendDeadlineReminders, sendWeeklyDigest, sendWelcome } from "./emails";
 
@@ -45,6 +46,8 @@ export async function runQueue(budgetMs: number) {
   const started = Date.now();
   const summary: { id: number; kind: string; ok: boolean; result?: unknown; error?: string }[] = [];
   let revalidate = false;
+  // Leave a minute for calls already in flight before the function's 300 s limit.
+  setAiDeadline(started + budgetMs - 60_000);
 
   while (Date.now() - started < budgetMs) {
     const { data: jobs, error } = await db.rpc("worker_claim_jobs", { p_limit: 3 });
@@ -58,6 +61,12 @@ export async function runQueue(budgetMs: number) {
           await db.rpc("worker_finish_job", { p_id: job.id, p_ok: true, p_error: null });
           summary.push({ id: job.id, kind: job.kind, ok: true, result });
         } catch (e) {
+          if (e instanceof FatalRunError && e.message.startsWith(RATE_LIMITED)) {
+            // Matches already written are kept; the job resumes next minute without losing an attempt.
+            await db.rpc("worker_defer_job", { p_id: job.id, p_seconds: 60, p_note: e.message });
+            summary.push({ id: job.id, kind: job.kind, ok: false, error: e.message });
+            return;
+          }
           const message = e instanceof FatalRunError ? `AI unavailable: ${e.message}` : e instanceof Error ? e.message : String(e);
           await db.rpc("worker_finish_job", { p_id: job.id, p_ok: false, p_error: message });
           summary.push({ id: job.id, kind: job.kind, ok: false, error: message });

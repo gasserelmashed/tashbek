@@ -25,6 +25,29 @@ const viaGateway = () => !process.env.ANTHROPIC_API_KEY;
 export const AI_MODEL = process.env.AI_MODEL || (viaGateway() ? "google/gemini-2.5-flash" : "claude-haiku-5-5");
 /** Non-Anthropic models on the gateway go through its OpenAI-compatible Chat Completions endpoint. */
 const viaChatCompletions = () => viaGateway() && !AI_MODEL.startsWith("anthropic/");
+
+/**
+ * Requests per minute on the chat-completions route. The AI Gateway free tier allows 5 per minute
+ * per model, so calls are spaced out; 0 turns pacing off (set AI_REQUESTS_PER_MINUTE with paid credits).
+ */
+const AI_RPM = Number(process.env.AI_REQUESTS_PER_MINUTE ?? (viaChatCompletions() ? 4 : 0));
+/** Errors that start with this mean "try again later", not "this job is broken". */
+export const RATE_LIMITED = "rate limited";
+let nextSlot = 0;
+let deadline = Number.POSITIVE_INFINITY;
+/** The worker sets this so no call starts that could not finish inside the function's time limit. */
+export function setAiDeadline(at: number) {
+  deadline = at;
+}
+async function waitForSlot() {
+  if (!AI_RPM) return Date.now() < deadline;
+  const now = Date.now();
+  const slot = Math.max(now, nextSlot);
+  if (slot > deadline) return false;
+  nextSlot = slot + 60_000 / AI_RPM;
+  if (slot > now) await new Promise((r) => setTimeout(r, slot - now));
+  return true;
+}
 export const AI_CONCURRENCY = 10;
 /** Hard ceiling on model calls per run, so null criteria everywhere cannot trigger a full cross-product. */
 export const AI_MAX_CALLS_PER_RUN = Number(process.env.AI_MAX_CALLS_PER_RUN || 60);
@@ -250,6 +273,7 @@ async function callChatCompletions<S extends z.ZodType>(prompt: string, schema: 
   const jsonSchema = z.toJSONSchema(schema, { target: "draft-7" });
   let lastError = "unknown";
   for (let attempt = 0; attempt < 3; attempt++) {
+    if (!(await waitForSlot())) return { ok: false, error: `${RATE_LIMITED}: out of time in this run`, model: AI_MODEL, fatal: true };
     let res: Response;
     try {
       res = await fetch(`${GATEWAY_URL}/v1/chat/completions`, {
@@ -271,7 +295,14 @@ async function callChatCompletions<S extends z.ZodType>(prompt: string, schema: 
       lastError = `connection failed: ${error instanceof Error ? error.message : String(error)}`;
       continue;
     }
-    if (res.status === 429 || res.status >= 500) {
+    if (res.status === 429) {
+      const text = await res.text();
+      const wait = Number(res.headers.get("retry-after") || /retry after (\d+)/i.exec(text)?.[1] || 60);
+      nextSlot = Math.max(nextSlot, Date.now() + wait * 1000);
+      lastError = `${RATE_LIMITED}: ${text.slice(0, 200)}`;
+      continue;
+    }
+    if (res.status >= 500) {
       lastError = `api error ${res.status}: ${(await res.text()).slice(0, 300)}`;
       await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
       continue;
@@ -288,7 +319,8 @@ async function callChatCompletions<S extends z.ZodType>(prompt: string, schema: 
       lastError = `invalid output (${choice?.finish_reason ?? "no choice"})`;
     }
   }
-  return { ok: false, error: lastError, model: AI_MODEL, fatal: lastError.startsWith("api error") || lastError.startsWith("connection") };
+  const fatal = [RATE_LIMITED, "api error", "connection"].some((p) => lastError.startsWith(p));
+  return { ok: false, error: lastError, model: AI_MODEL, fatal };
 }
 
 /** Keep the Arabic sentence inside the 200-character rule without cutting a word in half. */
