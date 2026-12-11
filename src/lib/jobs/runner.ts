@@ -4,6 +4,7 @@ import { cairoToday } from "../matching/filters";
 import { RATE_LIMITED, setAiDeadline, setAiPacer } from "../matching/ai";
 import { FatalRunError, matchCompany, matchCompanyPairs, matchOpportunity, releaseCompanyMatches } from "./matching";
 import { sendDeadlineReminders, sendWeeklyDigest, sendWelcome } from "./emails";
+import { sendTestEmail } from "../email/send";
 
 export type JobRow = { id: number; kind: string; payload: Record<string, unknown>; attempts: number };
 
@@ -35,6 +36,8 @@ async function dispatch(job: JobRow): Promise<Record<string, unknown>> {
       return sendDeadlineReminders();
     case "nightly":
       return nightly();
+    case "test_email":
+      return sendTestEmail();
     default:
       throw new Error(`unknown job kind ${job.kind}`);
   }

@@ -5,6 +5,8 @@ Tashbek sends two kinds of email:
 - **App email** (welcome, weekly digest, urgent match, company match, deadline reminders) through Resend's API in `src/lib/email/send.ts`. Without `RESEND_API_KEY` and `EMAIL_FROM` every email is logged in `email_log` as `skipped`.
 - **Auth email** (confirm sign-up, sign-in link, reset password, change email) sent by Supabase Auth. Its built-in sender is for testing only and allows a handful of emails per hour, so it must point at Resend's SMTP.
 
+Until the domain is bought, app email can go out through a Gmail account instead (see "Stopgap: Gmail" at the end). Auth email stays on Supabase's sender in that case.
+
 Both use the same Resend account and the same verified domain. Below, `tashbek.co` stands for whichever domain is bought.
 
 ## 1. Domain
@@ -67,3 +69,13 @@ Both use the same Resend account and the same verified domain. Below, `tashbek.c
 ## When to upgrade
 
 Resend's free plan stops at 100 emails a day. The Sunday digest goes to every founder with matches at once, so move to Resend Pro ($20 a month, 50,000 emails, no daily cap) before about 80 active founders.
+
+## Stopgap: Gmail
+
+`src/lib/email/send.ts` uses Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set, and otherwise Gmail SMTP when `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set.
+
+1. On the Google account: turn on 2-Step Verification, then create an app password (Google Account → Security → App passwords).
+2. Vercel env (Production): `GMAIL_USER` = the Gmail address, `GMAIL_APP_PASSWORD` = the app password as a **Sensitive** variable. Redeploy.
+3. Check: `insert into public.job_queue (kind) values ('test_email');` sends one email to `GMAIL_USER` itself; `email_log` shows it as `sent` or `failed` with Gmail's reason.
+
+Emails go out as "Tashbek <the Gmail address>". Sends stop for the day at `GMAIL_DAILY_LIMIT` (default 400, under Gmail's ~500), logged as `skipped`. Bounce tracking needs Resend; Gmail has no webhook. To switch to Resend later, set its two variables: nothing else changes. Revoke the app password once Resend is live.

@@ -1,7 +1,7 @@
 import { requireOperator } from "@/lib/auth/guards";
 import { serverClient } from "@/lib/supabase/server";
 import { aiConfigured, aiRoute, AI_MODEL } from "@/lib/matching/ai";
-import { emailConfigured } from "@/lib/email/send";
+import { emailConfigured, emailProvider } from "@/lib/email/send";
 import { formatDate } from "@/lib/i18n";
 import { pageI18n } from "@/lib/page";
 import { Badge, Card, Container, PageHeader } from "@/components/ui/card";
@@ -47,7 +47,7 @@ export default async function AdminPage() {
 
   const config = [
     { label: t("admin.config_ai", { model: AI_MODEL }), ok: aiConfigured(), hint: aiRoute() === "gateway" ? "Vercel AI Gateway" : "ANTHROPIC_API_KEY" },
-    { label: t("admin.config_email"), ok: emailConfigured(), hint: "RESEND_API_KEY, EMAIL_FROM" },
+    { label: t("admin.config_email"), ok: emailConfigured(), hint: emailProvider() === "gmail" ? "Gmail (GMAIL_USER, GMAIL_APP_PASSWORD)" : "RESEND_API_KEY, EMAIL_FROM" },
     { label: t("admin.config_cron"), ok: Boolean(process.env.CRON_SECRET), hint: "CRON_SECRET" },
     { label: t("admin.config_unsubscribe"), ok: Boolean(process.env.UNSUBSCRIBE_TOKEN_SECRET), hint: "UNSUBSCRIBE_TOKEN_SECRET" },
     { label: t("admin.config_analytics"), ok: Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY), hint: "NEXT_PUBLIC_POSTHOG_KEY" },
