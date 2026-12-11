@@ -92,7 +92,10 @@ do $$ begin
   insert into public.opportunities (created_by, title_ar, type, organizer_name, description_ar, application_url, deadline, location_type, benefit_types)
   values (auth.uid(), 'x', 'grant', 'xx', 'x', 'https://x.example.com', current_date + 30, 'online', array['training']);
   raise exception 'RLS check failed: opportunities_insert allowed a founder';
-exception when insufficient_privilege then raise notice 'ok: opportunities_insert blocks founders';
+-- Since 0011 the opportunities trigger refuses a founder's row ("organization required") before RLS does.
+exception when insufficient_privilege or raise_exception then
+  if sqlerrm like 'RLS check failed%' then raise; end if;
+  raise notice 'ok: opportunities_insert blocks founders';
 end $$;
 
 do $$ begin
