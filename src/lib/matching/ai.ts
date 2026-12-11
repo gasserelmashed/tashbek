@@ -10,75 +10,149 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { Company, Opportunity } from "../types";
 
-// Two ways to reach Claude, picked at runtime:
-//  1. ANTHROPIC_API_KEY set: the Anthropic API directly.
-//  2. Otherwise, Vercel AI Gateway (same Messages API). On a Vercel deployment it authenticates
-//     with the project's OIDC token, so no key is needed and usage draws on the team's AI Gateway
-//     credits. AI_GATEWAY_API_KEY works too (e.g. for local runs).
+// Three ways to reach a model, picked with AI_PROVIDER (or by which key is set):
+//  gemini    (default) Google's Gemini API with GEMINI_API_KEY, on Google AI Studio's free tier.
+//            Free, but limited per minute and per day per Google Cloud project, and Google may use
+//            what is sent to improve its products.
+//  anthropic Claude through the Anthropic API with ANTHROPIC_API_KEY.
+//  gateway   Vercel AI Gateway. Paid credits, so it is used only when AI_PROVIDER=gateway is set.
+export type AiProvider = "gemini" | "anthropic" | "gateway";
 const GATEWAY_URL = "https://ai-gateway.vercel.sh";
-const viaGateway = () => !process.env.ANTHROPIC_API_KEY;
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta";
 
-/**
- * A small fast model is enough for this task; override with AI_MODEL. On the gateway the default is
- * Gemini 2.5 Flash, which the AI Gateway free tier allows (Claude models need paid gateway credits).
- */
-export const AI_MODEL = process.env.AI_MODEL || (viaGateway() ? "google/gemini-2.5-flash" : "claude-haiku-5-5");
+export function aiProvider(): AiProvider {
+  const chosen = process.env.AI_PROVIDER?.trim().toLowerCase();
+  if (chosen === "gemini" || chosen === "anthropic" || chosen === "gateway") return chosen;
+  if (!process.env.GEMINI_API_KEY && process.env.ANTHROPIC_API_KEY) return "anthropic";
+  return "gemini";
+}
+
+const DEFAULT_MODEL: Record<AiProvider, string> = {
+  gemini: "gemini-3.5-flash-lite",
+  anthropic: "claude-haiku-5-5",
+  gateway: "google/gemini-2.5-flash",
+};
+/** A small fast model is enough for this task; override with AI_MODEL. */
+export const AI_MODEL = process.env.AI_MODEL || DEFAULT_MODEL[aiProvider()];
 /** Non-Anthropic models on the gateway go through its OpenAI-compatible Chat Completions endpoint. */
-const viaChatCompletions = () => viaGateway() && !AI_MODEL.startsWith("anthropic/");
+const viaChatCompletions = () => aiProvider() === "gateway" && !AI_MODEL.startsWith("anthropic/");
 
+const envNumber = (name: string, fallback: number) => {
+  const v = Number(process.env[name]);
+  return process.env[name] !== undefined && process.env[name] !== "" && Number.isFinite(v) ? v : fallback;
+};
 /**
- * Requests per minute on the chat-completions route. The AI Gateway free tier allows 5 per minute
- * per model, so calls are spaced out; 0 turns pacing off (set AI_REQUESTS_PER_MINUTE with paid credits).
+ * Requests per minute and per day, shared by every worker run through the database. The defaults stay
+ * under the Gemini free tier for Flash-Lite as AI Studio showed it in late 2026 (15 a minute, 500 a day);
+ * the real limits for the project are in AI Studio, so set AI_REQUESTS_PER_MINUTE / AI_REQUESTS_PER_DAY
+ * to match. 0 means no limit. The gateway's free tier allowed 5 a minute.
  */
-const AI_RPM = Number(process.env.AI_REQUESTS_PER_MINUTE ?? (viaChatCompletions() ? 4 : 0));
+export const AI_RPM = envNumber("AI_REQUESTS_PER_MINUTE", { gemini: 12, gateway: 4, anthropic: 0 }[aiProvider()]);
+export const AI_RPD = envNumber("AI_REQUESTS_PER_DAY", aiProvider() === "gemini" ? 400 : 0);
+
 /** Errors that start with this mean "try again later", not "this job is broken". */
 export const RATE_LIMITED = "rate limited";
+/** The day's free requests are used up: try again after midnight Pacific, when Google resets the day. */
+export const DAILY_LIMIT = "rate limited: today's free AI requests are used up";
+/** No usable key yet: keep the work queued rather than failing it. */
+export const AI_UNAVAILABLE = "AI not available";
+
 let nextSlot = 0;
 let deadline = Number.POSITIVE_INFINITY;
 /** The worker sets this so no call starts that could not finish inside the function's time limit. */
 export function setAiDeadline(at: number) {
   deadline = at;
 }
-/** A schedule shared by every worker invocation (the database); without one, pacing is per process. */
-export type AiPacer = { slot(intervalMs: number, maxWaitMs: number): Promise<number>; backoff(seconds: number): Promise<void> };
+/** A schedule and day count shared by every worker invocation (the database); without one, pacing is per process. */
+export type AiPacer = {
+  /** ms to wait; -1 past the deadline; -2 the day's budget is used. */
+  slot(intervalMs: number, maxWaitMs: number, dailyLimit: number): Promise<number>;
+  backoff(seconds: number): Promise<void>;
+  /** Requests left today. */
+  quota(dailyLimit: number): Promise<number>;
+  /** The provider said the day's quota is used. */
+  exhaustDay(): Promise<void>;
+};
 let pacer: AiPacer | null = null;
 export function setAiPacer(p: AiPacer | null) {
   pacer = p;
 }
-async function waitForSlot() {
+async function waitForSlot(): Promise<"go" | "deadline" | "daily"> {
   const now = Date.now();
-  if (!AI_RPM) return now < deadline;
-  const interval = 60_000 / AI_RPM;
+  if (!AI_RPM && !(AI_RPD && pacer)) return now < deadline ? "go" : "deadline";
+  const interval = AI_RPM ? 60_000 / AI_RPM : 0;
   let wait: number;
   if (pacer) {
-    wait = await pacer.slot(interval, Math.max(0, deadline - now));
-    if (wait < 0) return false;
+    wait = await pacer.slot(interval, Math.max(0, deadline - now), AI_RPD);
+    if (wait === -2) return "daily";
+    if (wait < 0) return "deadline";
   } else {
     const slot = Math.max(now, nextSlot);
-    if (slot > deadline) return false;
+    if (slot > deadline) return "deadline";
     nextSlot = slot + interval;
     wait = slot - now;
   }
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-  return true;
+  return "go";
 }
-export const AI_CONCURRENCY = 10;
+
+/** Before a run starts: null when calls can go ahead, otherwise the reason to put the job off. */
+export async function aiPreflight(): Promise<string | null> {
+  if (!aiConfigured()) return `${AI_UNAVAILABLE}: ${missingKeyHint()}`;
+  if (pacer && AI_RPD && (await pacer.quota(AI_RPD)) <= 0) return DAILY_LIMIT;
+  return null;
+}
+
+/** Seconds until the Gemini free tier's day resets (midnight Pacific), plus a small margin. */
+export function secondsToPacificMidnight(now = new Date(), marginSeconds = 600) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles", hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(now);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const elapsed = get("hour") * 3600 + get("minute") * 60 + get("second");
+  return 86_400 - elapsed + marginSeconds;
+}
+
+/**
+ * How long to put a job off when the AI stopped it for a reason that time fixes, or null to fail it.
+ * Daily quota: until Google's day resets at midnight Pacific. No key yet: an hour. Per-minute limit: a minute.
+ */
+export function deferSeconds(message: string, now = new Date()): number | null {
+  if (message.startsWith(DAILY_LIMIT)) return secondsToPacificMidnight(now);
+  if (message.startsWith(AI_UNAVAILABLE)) return 3600;
+  if (message.startsWith(RATE_LIMITED)) return 60;
+  return null;
+}
+
+/** Calls in flight per run; more than the per-minute budget only queues reservations. */
+export const AI_CONCURRENCY = AI_RPM ? Math.max(1, Math.min(10, Math.ceil(AI_RPM / 4))) : 10;
 /** Hard ceiling on model calls per run, so null criteria everywhere cannot trigger a full cross-product. */
 export const AI_MAX_CALLS_PER_RUN = Number(process.env.AI_MAX_CALLS_PER_RUN || 60);
 export const GATE_MIN_SCORE = 4;
 
+function missingKeyHint() {
+  return { gemini: "set GEMINI_API_KEY", anthropic: "set ANTHROPIC_API_KEY", gateway: "deploy on Vercel or set AI_GATEWAY_API_KEY" }[aiProvider()];
+}
+
 export function aiConfigured() {
-  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL === "1");
+  switch (aiProvider()) {
+    case "gemini":
+      return Boolean(process.env.GEMINI_API_KEY);
+    case "anthropic":
+      return Boolean(process.env.ANTHROPIC_API_KEY);
+    case "gateway":
+      return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL === "1");
+  }
 }
 
 /** Which route is in use, for the admin status page. */
-export function aiRoute(): "anthropic" | "gateway" {
-  return viaGateway() ? "gateway" : "anthropic";
+export function aiRoute(): AiProvider {
+  return aiProvider();
 }
 
 let direct: Anthropic | null = null;
 async function anthropic() {
-  if (!viaGateway()) {
+  if (aiProvider() === "anthropic") {
     if (!direct) direct = new Anthropic({ maxRetries: 2, timeout: 60_000 });
     return direct;
   }
@@ -233,17 +307,23 @@ RULES
  */
 export type AiResult<T> = { ok: true; value: T; model: string } | { ok: false; error: string; model: string; fatal: boolean };
 
+const fatalResult = (error: string) => ({ ok: false as const, error, model: AI_MODEL, fatal: true });
+const slotError = (why: "deadline" | "daily") => fatalResult(why === "daily" ? DAILY_LIMIT : `${RATE_LIMITED}: out of time in this run`);
+
 async function callStructured<S extends z.ZodType>(prompt: string, schema: S): Promise<AiResult<z.infer<S>>> {
   let lastError = "unknown";
-  if (!aiConfigured()) return { ok: false, error: "no AI route: set ANTHROPIC_API_KEY or AI_GATEWAY_API_KEY, or deploy on Vercel", model: AI_MODEL, fatal: true };
+  if (!aiConfigured()) return fatalResult(`${AI_UNAVAILABLE}: ${missingKeyHint()}`);
+  if (aiProvider() === "gemini") return callGemini(prompt, schema);
   if (viaChatCompletions()) return callChatCompletions(prompt, schema);
   let client: Anthropic;
   try {
     client = await anthropic();
   } catch (error) {
-    return { ok: false, error: `AI Gateway auth: ${error instanceof Error ? error.message : String(error)}`, model: AI_MODEL, fatal: true };
+    return fatalResult(`AI Gateway auth: ${error instanceof Error ? error.message : String(error)}`);
   }
   for (let attempt = 0; attempt < 2; attempt++) {
+    const go = await waitForSlot();
+    if (go !== "go") return slotError(go);
     try {
       const response = await client.messages.parse({
         model: AI_MODEL,
@@ -264,18 +344,142 @@ async function callStructured<S extends z.ZodType>(prompt: string, schema: S): P
     } catch (error) {
       // The SDK already retried transient failures; anything that reaches here affects the whole run.
       let message: string;
-      if (error instanceof Anthropic.AuthenticationError) message = "authentication failed";
-      else if (error instanceof Anthropic.PermissionDeniedError) message = `permission denied: ${error.message.slice(0, 300)}`;
+      if (error instanceof Anthropic.AuthenticationError) message = `${AI_UNAVAILABLE}: authentication failed`;
+      else if (error instanceof Anthropic.PermissionDeniedError) message = `${AI_UNAVAILABLE}: permission denied: ${error.message.slice(0, 300)}`;
       else if (error instanceof Anthropic.BadRequestError) message = `bad request: ${error.message}`;
-      else if (error instanceof Anthropic.RateLimitError) message = "rate limited";
+      else if (error instanceof Anthropic.RateLimitError) message = RATE_LIMITED;
       else if (error instanceof Anthropic.APIConnectionError) message = "connection failed";
       else if (error instanceof Anthropic.APIError) message = `api error ${error.status}: ${error.message.slice(0, 300)}`;
       else message = error instanceof Error ? error.message : String(error);
-      return { ok: false, error: message, model: AI_MODEL, fatal: true };
+      return fatalResult(message);
     }
   }
   return { ok: false, error: lastError, model: AI_MODEL, fatal: false };
 }
+
+// ---------------------------------------------------------------------------
+// Gemini API (Google AI Studio)
+// ---------------------------------------------------------------------------
+
+/**
+ * Zod's JSON Schema, trimmed to what the Gemini API accepts: no $schema, and nullable fields as a type
+ * array (["string", "null"]) rather than anyOf.
+ */
+export function geminiSchema(schema: z.ZodType): Record<string, unknown> {
+  const clean = (node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map(clean);
+    if (!node || typeof node !== "object") return node;
+    const { $schema: _drop, ...rest } = node as Record<string, unknown>;
+    void _drop;
+    const anyOf = rest.anyOf as Record<string, unknown>[] | undefined;
+    if (anyOf && anyOf.every((o) => typeof o.type === "string" && Object.keys(o).every((k) => ["type", "minimum", "maximum"].includes(k)))) {
+      const { anyOf: _a, ...others } = rest;
+      void _a;
+      const merged: Record<string, unknown> = { ...others, type: anyOf.map((o) => o.type) };
+      for (const o of anyOf) for (const k of ["minimum", "maximum"]) if (k in o) merged[k] = o[k];
+      return clean(merged);
+    }
+    return Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, clean(v)]));
+  };
+  return clean(z.toJSONSchema(schema, { target: "draft-7" })) as Record<string, unknown>;
+}
+
+type GeminiError = { retryAfterSeconds: number | null; daily: boolean; message: string; reason: string | null };
+/** Read a Gemini error body: how long to wait, and whether it was the per-day quota. */
+export function parseGeminiError(text: string): GeminiError {
+  let err: { message?: string; details?: Record<string, unknown>[] } | undefined;
+  try {
+    const body = JSON.parse(text);
+    err = (Array.isArray(body) ? body[0] : body)?.error;
+  } catch {
+    /* not JSON */
+  }
+  const details = err?.details ?? [];
+  const retry = details.find((d) => String(d["@type"]).endsWith("RetryInfo"))?.retryDelay as string | undefined;
+  const quotaIds = details.flatMap((d) => ((d.violations as { quotaId?: string }[] | undefined) ?? []).map((v) => v.quotaId ?? ""));
+  const reason = (details.find((d) => String(d["@type"]).endsWith("ErrorInfo"))?.reason as string | undefined) ?? null;
+  const message = err?.message ?? text;
+  return {
+    retryAfterSeconds: retry ? Math.ceil(parseFloat(retry)) : null,
+    daily: quotaIds.some((q) => /PerDay/i.test(q)) || /per ?day/i.test(message),
+    message: message.slice(0, 300),
+    reason,
+  };
+}
+
+async function callGemini<S extends z.ZodType>(prompt: string, schema: S): Promise<AiResult<z.infer<S>>> {
+  const generationConfig: Record<string, unknown> = {
+    temperature: 0.2,
+    maxOutputTokens: 2048,
+    responseFormat: { text: { mimeType: "APPLICATION_JSON", schema: geminiSchema(schema) } },
+  };
+  if (process.env.AI_THINKING_LEVEL) generationConfig.thinkingConfig = { thinkingLevel: process.env.AI_THINKING_LEVEL.toUpperCase() };
+  const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig });
+  let lastError = "unknown";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const go = await waitForSlot();
+    if (go !== "go") return slotError(go);
+    let res: Response;
+    try {
+      res = await fetch(`${GEMINI_URL}/models/${encodeURIComponent(AI_MODEL)}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": process.env.GEMINI_API_KEY!, "content-type": "application/json" },
+        body,
+        signal: AbortSignal.timeout(60_000),
+      });
+    } catch (error) {
+      lastError = `connection failed: ${error instanceof Error ? error.message : String(error)}`;
+      continue;
+    }
+    if (res.status === 429) {
+      const e = parseGeminiError(await res.text());
+      if (e.daily) {
+        // Retrying cannot help until the day turns over in California; stop every caller now.
+        await pacer?.exhaustDay();
+        return fatalResult(DAILY_LIMIT);
+      }
+      const wait = e.retryAfterSeconds ?? 60;
+      nextSlot = Math.max(nextSlot, Date.now() + wait * 1000);
+      await pacer?.backoff(wait);
+      lastError = `${RATE_LIMITED}: ${e.message}`;
+      continue;
+    }
+    if (res.status >= 500) {
+      lastError = `api error ${res.status}: ${(await res.text()).slice(0, 300)}`;
+      await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+      continue;
+    }
+    if (!res.ok) {
+      const e = parseGeminiError(await res.text());
+      const keyProblem = res.status === 401 || res.status === 403 || (e.reason ?? "").startsWith("API_KEY");
+      return fatalResult(keyProblem ? `${AI_UNAVAILABLE}: Gemini key refused (${e.message})` : `api error ${res.status}: ${e.message}`);
+    }
+    const data = (await res.json()) as {
+      modelVersion?: string;
+      promptFeedback?: { blockReason?: string };
+      candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+    };
+    const model = data.modelVersion || AI_MODEL;
+    if (data.promptFeedback?.blockReason) return { ok: false, error: `refusal: ${data.promptFeedback.blockReason}`, model, fatal: false };
+    const candidate = data.candidates?.[0];
+    const text = (candidate?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("").trim()
+      .replace(/^```(?:json)?\s*|\s*```$/g, "");
+    try {
+      const parsed = schema.safeParse(JSON.parse(text));
+      if (parsed.success) return { ok: true, value: parsed.data as z.infer<S>, model };
+      lastError = `invalid output: ${parsed.error.message.slice(0, 200)}`;
+    } catch {
+      lastError = `invalid output (${candidate?.finishReason ?? "no candidate"})`;
+    }
+    if (candidate?.finishReason === "SAFETY" || candidate?.finishReason === "PROHIBITED_CONTENT") break;
+  }
+  const fatal = [RATE_LIMITED, "api error", "connection"].some((p) => lastError.startsWith(p));
+  return { ok: false, error: lastError, model: AI_MODEL, fatal };
+}
+
+// ---------------------------------------------------------------------------
+// Vercel AI Gateway, Chat Completions (only with AI_PROVIDER=gateway)
+// ---------------------------------------------------------------------------
 
 /** Gateway Chat Completions with a JSON-schema response format; the reply is validated with zod. */
 async function callChatCompletions<S extends z.ZodType>(prompt: string, schema: S): Promise<AiResult<z.infer<S>>> {
@@ -283,12 +487,13 @@ async function callChatCompletions<S extends z.ZodType>(prompt: string, schema: 
   try {
     apiKey = process.env.AI_GATEWAY_API_KEY || (await getVercelOidcToken());
   } catch (error) {
-    return { ok: false, error: `AI Gateway auth: ${error instanceof Error ? error.message : String(error)}`, model: AI_MODEL, fatal: true };
+    return fatalResult(`AI Gateway auth: ${error instanceof Error ? error.message : String(error)}`);
   }
   const jsonSchema = z.toJSONSchema(schema, { target: "draft-7" });
   let lastError = "unknown";
   for (let attempt = 0; attempt < 3; attempt++) {
-    if (!(await waitForSlot())) return { ok: false, error: `${RATE_LIMITED}: out of time in this run`, model: AI_MODEL, fatal: true };
+    const go = await waitForSlot();
+    if (go !== "go") return slotError(go);
     let res: Response;
     try {
       res = await fetch(`${GATEWAY_URL}/v1/chat/completions`, {
@@ -338,6 +543,7 @@ async function callChatCompletions<S extends z.ZodType>(prompt: string, schema: 
   const fatal = [RATE_LIMITED, "api error", "connection"].some((p) => lastError.startsWith(p));
   return { ok: false, error: lastError, model: AI_MODEL, fatal };
 }
+
 
 /** Keep the Arabic sentence inside the 200-character rule without cutting a word in half. */
 export function clampSentence(value: string | null | undefined, max = 200) {

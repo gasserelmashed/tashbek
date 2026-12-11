@@ -5,7 +5,7 @@ import type { Company, Match, Opportunity, Sector } from "../types";
 import { cairoToday, daysBetween, isEligible } from "../matching/filters";
 import { AI_CANDIDATES_PER_COMPANY, AI_CANDIDATES_PER_OPPORTUNITY, ruleScore, topByScore } from "../matching/score";
 import {
-  AI_CONCURRENCY, AI_MAX_CALLS_PER_RUN, assessCompanyFit, assessOpportunityFit, clampSentence, gate, mapLimit,
+  AI_CONCURRENCY, AI_MAX_CALLS_PER_RUN, AI_UNAVAILABLE, RATE_LIMITED, aiPreflight, assessCompanyFit, assessOpportunityFit, clampSentence, gate, mapLimit,
 } from "../matching/ai";
 import { COMPANY_MATCH_WINDOW_DAYS, PAIR_CANDIDATES_PER_COMPANY, pairFailedChecks, pairScore } from "../matching/pairs";
 import { MATCHING_THRESHOLD } from "../completeness";
@@ -138,6 +138,17 @@ async function startRun(db: Db, fields: Record<string, unknown>) {
   return data.id as string;
 }
 
+/** A run stopped by a rate limit or a missing key is put off, not failed. */
+const runStatus = (fatal: string | null) =>
+  !fatal ? "done" : fatal.startsWith(RATE_LIMITED) || fatal.startsWith(AI_UNAVAILABLE) ? "deferred" : "failed";
+
+/** Throw before a run starts when no call could be made (no key, or today's free requests used). */
+async function preflight(candidates: number) {
+  if (!candidates) return;
+  const reason = await aiPreflight();
+  if (reason) throw new FatalRunError(reason);
+}
+
 async function finishRun(db: Db, id: string, fields: Record<string, unknown>) {
   await db.from("match_runs").update({ ...fields, finished_at: new Date().toISOString() }).eq("id", id);
 }
@@ -157,10 +168,11 @@ export async function matchOpportunity(opportunityId: string, trigger: string) {
   const eligible = ((companies ?? []) as Company[]).filter((c) => isEligible(opp, c, { today, alreadyMatched: matched.has(c.id) }));
   const scored = eligible.map((company) => ({ company, opportunity: opp as Opportunity, rule_score: ruleScore(opp, company, today) }));
   const { kept, cutoff } = topByScore(scored, Math.min(AI_CANDIDATES_PER_OPPORTUNITY, AI_MAX_CALLS_PER_RUN));
+  await preflight(kept.length);
 
   const runId = await startRun(db, { trigger, opportunity_id: opportunityId, eligible_count: eligible.length, sent_to_ai: kept.length, cutoff_rule_score: cutoff });
   const result = await assessAndRecord(db, runId, kept, await sectorNames(db));
-  await finishRun(db, runId, { status: result.fatal ? "failed" : "done", error: result.fatal, passed_gate: result.passed, errors: result.errors });
+  await finishRun(db, runId, { status: runStatus(result.fatal), error: result.fatal, passed_gate: result.passed, errors: result.errors });
   if (result.fatal) throw new FatalRunError(result.fatal);
   return { eligible: eligible.length, assessed: kept.length, passed: result.passed };
 }
@@ -182,10 +194,11 @@ export async function matchCompany(companyId: string, trigger: string) {
   const eligible = ((opps ?? []) as Opportunity[]).filter((o) => isEligible(o, company, { today, alreadyMatched: matched.has(o.id) }));
   const scored = eligible.map((opportunity) => ({ company: company as Company, opportunity, rule_score: ruleScore(opportunity, company, today) }));
   const { kept, cutoff } = topByScore(scored, AI_CANDIDATES_PER_COMPANY);
+  await preflight(kept.length);
 
   const runId = await startRun(db, { trigger, company_id: companyId, eligible_count: eligible.length, sent_to_ai: kept.length, cutoff_rule_score: cutoff });
   const result = await assessAndRecord(db, runId, kept, await sectorNames(db));
-  await finishRun(db, runId, { status: result.fatal ? "failed" : "done", error: result.fatal, passed_gate: result.passed, errors: result.errors });
+  await finishRun(db, runId, { status: runStatus(result.fatal), error: result.fatal, passed_gate: result.passed, errors: result.errors });
   if (result.fatal) throw new FatalRunError(result.fatal);
   return { eligible: eligible.length, assessed: kept.length, passed: result.passed };
 }
@@ -284,6 +297,7 @@ export async function matchCompanyPairs(companyId: string) {
     .filter((b) => pairFailedChecks(a, b, paired.has(b.id)).length === 0)
     .map((b) => ({ b, rule_score: pairScore(a, b, now) }));
   const { kept, cutoff } = topByScore(candidates, PAIR_CANDIDATES_PER_COMPANY);
+  await preflight(kept.length);
   const runId = await startRun(db, { trigger: "company_pairs", company_id: companyId, eligible_count: candidates.length, sent_to_ai: kept.length, cutoff_rule_score: cutoff });
 
   const sectors = await sectorNames(db);
@@ -313,7 +327,7 @@ export async function matchCompanyPairs(companyId: string) {
     if (g.passed) passed++;
     if (!r.ok) errors++;
   });
-  await finishRun(db, runId, { status: fatal ? "failed" : "done", error: fatal, passed_gate: passed, suppressed, errors });
+  await finishRun(db, runId, { status: runStatus(fatal), error: fatal, passed_gate: passed, suppressed, errors });
   if (fatal) throw new FatalRunError(fatal);
   const released = await releaseCompanyMatches();
   return { candidates: candidates.length, assessed: kept.length, passed, suppressed, ...released };

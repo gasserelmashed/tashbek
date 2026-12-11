@@ -1,7 +1,7 @@
 import "server-only";
 import { adminClient } from "../supabase/admin";
 import { cairoToday } from "../matching/filters";
-import { RATE_LIMITED, setAiDeadline, setAiPacer } from "../matching/ai";
+import { deferSeconds, setAiDeadline, setAiPacer } from "../matching/ai";
 import { FatalRunError, matchCompany, matchCompanyPairs, matchOpportunity, releaseCompanyMatches } from "./matching";
 import { sendDeadlineReminders, sendWeeklyDigest, sendWelcome } from "./emails";
 import { sendTestEmail } from "../email/send";
@@ -52,13 +52,23 @@ export async function runQueue(budgetMs: number) {
   // Leave a minute for calls already in flight before the function's 300 s limit.
   setAiDeadline(started + budgetMs - 60_000);
   setAiPacer({
-    async slot(intervalMs, maxWaitMs) {
-      const { data, error } = await db.rpc("worker_ai_slot", { p_interval_ms: Math.round(intervalMs), p_max_wait_ms: Math.round(maxWaitMs) });
+    async slot(intervalMs, maxWaitMs, dailyLimit) {
+      const { data, error } = await db.rpc("worker_ai_slot", {
+        p_interval_ms: Math.round(intervalMs), p_max_wait_ms: Math.round(maxWaitMs), p_daily_limit: Math.round(dailyLimit),
+      });
       if (error) throw new Error(`ai slot: ${error.message}`);
       return Number(data);
     },
     async backoff(seconds) {
       await db.rpc("worker_ai_backoff", { p_seconds: Math.ceil(seconds) });
+    },
+    async quota(dailyLimit) {
+      const { data, error } = await db.rpc("worker_ai_quota", { p_daily_limit: Math.round(dailyLimit) });
+      if (error) throw new Error(`ai quota: ${error.message}`);
+      return Number(data);
+    },
+    async exhaustDay() {
+      await db.rpc("worker_ai_exhaust_day");
     },
   });
 
@@ -74,9 +84,10 @@ export async function runQueue(budgetMs: number) {
           await db.rpc("worker_finish_job", { p_id: job.id, p_ok: true, p_error: null });
           summary.push({ id: job.id, kind: job.kind, ok: true, result });
         } catch (e) {
-          if (e instanceof FatalRunError && e.message.startsWith(RATE_LIMITED)) {
-            // Matches already written are kept; the job resumes next minute without losing an attempt.
-            await db.rpc("worker_defer_job", { p_id: job.id, p_seconds: 60, p_note: e.message });
+          const wait = e instanceof FatalRunError ? deferSeconds(e.message) : null;
+          if (e instanceof FatalRunError && wait !== null) {
+            // Matches already written are kept; the job resumes later without losing an attempt.
+            await db.rpc("worker_defer_job", { p_id: job.id, p_seconds: wait, p_note: e.message });
             summary.push({ id: job.id, kind: job.kind, ok: false, error: e.message });
             return;
           }

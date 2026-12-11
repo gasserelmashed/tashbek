@@ -10,7 +10,7 @@ Built from *Build Spec — Opportunity Matching Platform V0*.
 
 - **Next.js 16** (App Router, Cache Components, `proxy.ts`), React 19, Tailwind 4, next-intl (`/ar`, `/en`)
 - **Supabase**: Postgres with row-level security, Auth, Storage (company logos), `pg_cron` + `pg_net` for scheduling
-- **Claude API** for the AI matching pass (`@anthropic-ai/sdk`)
+- **Gemini API** (Google AI Studio free tier) for the AI matching pass; Claude (`@anthropic-ai/sdk`) and Vercel AI Gateway by config
 - **Resend** + React Email for transactional email; optional **PostHog** analytics
 - **Vercel** hosting; deploys from GitHub
 
@@ -53,7 +53,7 @@ Open http://localhost:3000 (it redirects to `/ar`).
 ## Deploy on Vercel
 
 Import the repo and set the variables from `.env.example`: at least the three `NEXT_PUBLIC_*` Supabase/site values,
-`CRON_SECRET` and `UNSUBSCRIBE_TOKEN_SECRET`; then `ANTHROPIC_API_KEY`, `RESEND_API_KEY` and `EMAIL_FROM`. In Resend, add a
+`CRON_SECRET` and `UNSUBSCRIBE_TOKEN_SECRET`; then `GEMINI_API_KEY`, `RESEND_API_KEY` and `EMAIL_FROM`. In Resend, add a
 webhook to `https://your-domain/api/email/webhook` and put its signing secret in `RESEND_WEBHOOK_SECRET`.
 
 ## How matching works
@@ -62,6 +62,14 @@ webhook to `https://your-domain/api/email/webhook` and put its signing secret in
    founder requirements, deadline. Each failed check is kept so the UI can say exactly why something doesn't fit.
 2. **AI pass** (`src/lib/matching/ai.ts`): companies that pass the gate are scored 1–5 by Claude with a one-sentence
    reason in Arabic and English. Capped per run by `AI_MAX_CALLS_PER_RUN`.
+   The default model is `gemini-3.5-flash-lite` on Google AI Studio's free tier (`GEMINI_API_KEY`). Calls are paced
+   by one shared schedule in the database: `AI_REQUESTS_PER_MINUTE` (default 12) and `AI_REQUESTS_PER_DAY` (default
+   400, counted per Pacific day, when Google resets). Set both to the limits AI Studio shows for the project. When the
+   day's budget is used, or Google answers 429 for the per-day quota, the remaining jobs wait until after midnight
+   Pacific; a per-minute 429 backs off for Google's retry delay. Without a key, jobs wait rather than fail.
+   `AI_PROVIDER=anthropic` (with `ANTHROPIC_API_KEY`) or `AI_PROVIDER=gateway` (Vercel AI Gateway, paid credits)
+   switch the route; `AI_MODEL` overrides the model. On the free tier Google may use what is sent to improve its
+   products.
 3. **Delivery**: matches at or above the threshold appear under *Matches*, trigger an in-app notification, and go
    into the weekly digest (Sunday 09:00 Cairo). Deadline reminders go out 7 and 2 days before closing.
    Company-to-company matches are held and released in a batch by the nightly job.
