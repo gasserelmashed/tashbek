@@ -48,6 +48,7 @@ export type PublicCompany = Omit<
   Company,
   | "owner_id" | "contact_email" | "phone" | "needs_detail" | "is_public" | "allow_contact"
   | "consent_opportunity_emails" | "consent_company_matches" | "completeness" | "status" | "registration_country"
+  | "revenue_status" | "funding_raised"
 >;
 
 export type Opportunity = {
