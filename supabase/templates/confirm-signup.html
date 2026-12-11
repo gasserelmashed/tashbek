@@ -1,0 +1,25 @@
+{{ if eq .Data.locale "en" }}
+<div dir="ltr" lang="en" style="background:#F7F6F2;margin:0;padding:24px 0;font-family:'Segoe UI', Tahoma, Arial, sans-serif;">
+  <table role="presentation" dir="ltr" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;">
+    <tr><td style="padding:24px;text-align:left;direction:ltr;">
+      <p style="font-size:15px;font-weight:700;color:#3D2FC4;margin:0 0 16px;">Tashbek</p>
+      <h1 style="font-size:20px;font-weight:700;color:#16132D;margin:0 0 8px;">Confirm your email</h1>
+      <p style="font-size:15px;line-height:24px;color:#16132D;margin:0 0 16px;">Press the button to confirm your email and finish your company profile on Tashbek.</p>
+      <p style="margin:0 0 16px;"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/en/onboarding" style="display:inline-block;background:#3D2FC4;color:#ffffff;padding:12px 20px;border-radius:6px;font-size:15px;font-weight:600;text-decoration:none;">Confirm email</a></p>
+      <p style="font-size:13px;line-height:20px;color:#575470;margin:0;">If you didn't sign up for Tashbek, you can ignore this email.</p>
+    </td></tr>
+  </table>
+</div>
+{{ else }}
+<div dir="rtl" lang="ar" style="background:#F7F6F2;margin:0;padding:24px 0;font-family:'Segoe UI', Tahoma, Arial, sans-serif;">
+  <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;">
+    <tr><td style="padding:24px;text-align:right;direction:rtl;">
+      <p style="font-size:15px;font-weight:700;color:#3D2FC4;margin:0 0 16px;">تشبيك</p>
+      <h1 style="font-size:20px;font-weight:700;color:#16132D;margin:0 0 8px;">أكّد بريدك الإلكتروني</h1>
+      <p style="font-size:15px;line-height:24px;color:#16132D;margin:0 0 16px;">اضغط الزر لتأكيد بريدك وإكمال ملف شركتك على تشبيك.</p>
+      <p style="margin:0 0 16px;"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/ar/onboarding" style="display:inline-block;background:#3D2FC4;color:#ffffff;padding:12px 20px;border-radius:6px;font-size:15px;font-weight:600;text-decoration:none;">تأكيد البريد</a></p>
+      <p style="font-size:13px;line-height:20px;color:#575470;margin:0;">إن لم تنشئ حسابًا على تشبيك، تجاهل هذه الرسالة.</p>
+    </td></tr>
+  </table>
+</div>
+{{ end }}
