@@ -75,6 +75,7 @@ export default async function HomePage() {
         <Card>
           <h2 className="text-lg font-bold">{t("home.organizers_title")}</h2>
           <p className="mt-2 text-muted">{t("home.organizers_body")}</p>
+          <Link href={`/${locale}/accelerators`} className={buttonVariants({ variant: "secondary", className: "mt-4" })}>{t("home.organizers_cta")}</Link>
         </Card>
       </section>
     </Container>

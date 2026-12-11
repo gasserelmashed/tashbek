@@ -7,10 +7,12 @@ import { formatDate, getT, type Locale } from "../i18n";
 import { SITE_URL } from "../supabase/env";
 
 type Base = { locale: Locale; unsubscribeUrl: string; pixelUrl?: string };
+/** Account emails (invitations, decisions) are not marketing: no unsubscribe footer. */
+export type LayoutProps = { locale: Locale; unsubscribeUrl?: string; pixelUrl?: string };
 
 const font = "'Segoe UI', Tahoma, Arial, sans-serif";
 
-function Layout({ locale, unsubscribeUrl, pixelUrl, preview, children }: Base & { preview: string; children: React.ReactNode }) {
+export function Layout({ locale, unsubscribeUrl, pixelUrl, preview, children }: LayoutProps & { preview: string; children: React.ReactNode }) {
   const t = getT(locale);
   const rtl = locale === "ar";
   const align = rtl ? "right" : "left";
@@ -24,9 +26,13 @@ function Layout({ locale, unsubscribeUrl, pixelUrl, preview, children }: Base & 
           {children}
           <Hr style={{ borderColor: "#e3e5ea", margin: "24px 0 12px" }} />
           <Text style={{ fontSize: 12, color: "#5b6170", margin: 0, textAlign: align }}>
-            <Link href={unsubscribeUrl} style={{ color: "#5b6170" }}>{t("email.unsubscribe")}</Link>
-            {" · "}
-            <Link href={`${SITE_URL}/${locale}/settings/notifications`} style={{ color: "#5b6170" }}>{t("email.settings")}</Link>
+            {unsubscribeUrl ? (
+              <>
+                <Link href={unsubscribeUrl} style={{ color: "#5b6170" }}>{t("email.unsubscribe")}</Link>
+                {" · "}
+                <Link href={`${SITE_URL}/${locale}/settings/notifications`} style={{ color: "#5b6170" }}>{t("email.settings")}</Link>
+              </>
+            ) : t("email.account_footer")}
           </Text>
           {pixelUrl ? <Img src={pixelUrl} width="1" height="1" alt="" style={{ display: "block", border: 0 }} /> : null}
         </Container>
@@ -35,11 +41,11 @@ function Layout({ locale, unsubscribeUrl, pixelUrl, preview, children }: Base & 
   );
 }
 
-const h1 = { fontSize: 20, fontWeight: 700, color: "#16181d", margin: "0 0 8px" } as const;
-const p = { fontSize: 15, lineHeight: "24px", color: "#16181d", margin: "0 0 12px" } as const;
-const muted = { fontSize: 13, color: "#5b6170", margin: "0 0 4px" } as const;
-const button = { backgroundColor: "#3d2fc4", color: "#ffffff", padding: "12px 20px", borderRadius: 6, fontSize: 15, fontWeight: 600, textDecoration: "none" } as const;
-const card = { border: "1px solid #e3e5ea", borderRadius: 8, padding: 16, margin: "0 0 12px" } as const;
+export const h1 = { fontSize: 20, fontWeight: 700, color: "#16181d", margin: "0 0 8px" } as const;
+export const p = { fontSize: 15, lineHeight: "24px", color: "#16181d", margin: "0 0 12px" } as const;
+export const muted = { fontSize: 13, color: "#5b6170", margin: "0 0 4px" } as const;
+export const button = { backgroundColor: "#3d2fc4", color: "#ffffff", padding: "12px 20px", borderRadius: 6, fontSize: 15, fontWeight: 600, textDecoration: "none" } as const;
+export const card = { border: "1px solid #e3e5ea", borderRadius: 8, padding: 16, margin: "0 0 12px" } as const;
 
 export type DigestItem = { title: string; type: string; reason: string; deadline: string; daysLeft: number; url: string };
 

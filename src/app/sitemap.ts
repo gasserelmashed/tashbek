@@ -10,7 +10,7 @@ const entry = (path: string): MetadataRoute.Sitemap[number] => ({
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [opps, companies] = await Promise.all([getOpenOpportunities(), getPublicCompanies()]);
   return [
-    entry(""), entry("/opportunities"), entry("/companies"), entry("/privacy"), entry("/terms"),
+    entry(""), entry("/opportunities"), entry("/companies"), entry("/accelerators"), entry("/privacy"), entry("/terms"),
     ...opps.map((o) => entry(`/opportunities/${o.slug}`)),
     ...companies.map((c) => entry(`/companies/${c.slug}`)),
   ];

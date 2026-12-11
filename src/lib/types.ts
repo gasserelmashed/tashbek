@@ -135,3 +135,21 @@ export type Applicant = {
   funding_raised: FundingBand; currently_raising: boolean; needs: Need[]; customer_description: string;
   founder_name: string; founder_role: string; contact_email: string; phone: string | null; is_public: boolean; completeness: number;
 };
+
+export const ORG_KINDS = ["accelerator", "incubator", "vc", "corporate", "university", "government", "ngo", "other"] as const;
+export type OrgKind = (typeof ORG_KINDS)[number];
+export type OrgMemberRole = "admin" | "member";
+
+/** One row of public.organization_applications (the public "join as an accelerator" form). */
+export type OrgApplication = {
+  id: string; org_name: string; kind: OrgKind; website: string | null; country: string; city: string | null;
+  description: string; programs: string | null; contact_name: string; contact_role: string | null; contact_email: string;
+  contact_phone: string | null; locale: "ar" | "en"; applicant_id: string | null; status: "pending" | "approved" | "rejected";
+  decision_note: string | null; reviewed_at: string | null; organization_id: string | null; created_at: string;
+};
+
+/** public.org_invite_preview(): what the invite page shows for a link. */
+export type InvitePreview = {
+  organization_id: string; organization_name: string; email: string; role: OrgMemberRole;
+  state: "valid" | "accepted" | "expired" | "revoked"; has_account: boolean; expires_at: string;
+};

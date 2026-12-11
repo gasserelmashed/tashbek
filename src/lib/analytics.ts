@@ -7,7 +7,7 @@ import posthog from "posthog-js";
 export type AnalyticsEvent =
   | "signup_started" | "signup_completed" | "onboarding_step_completed" | "onboarding_completed" | "company_updated"
   | "match_viewed" | "match_feedback" | "opportunity_saved" | "application_clicked"
-  | "application_submitted" | "application_withdrawn";
+  | "application_submitted" | "application_withdrawn" | "org_application_submitted";
 
 let started = false;
 

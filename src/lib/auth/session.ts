@@ -10,7 +10,7 @@ export type Viewer = {
   locale: "ar" | "en";
   company: Company | null;
   /** Accelerators this account belongs to (most accounts: none). */
-  organizations: Pick<Organization, "id" | "slug" | "name" | "can_publish">[];
+  organizations: (Pick<Organization, "id" | "slug" | "name" | "can_publish"> & { role: "admin" | "member" })[];
 };
 
 /** The signed-in user with their profile and company, once per request. Null when signed out. */
@@ -22,10 +22,12 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const [{ data: profile }, { data: company }, { data: memberships }] = await Promise.all([
     supabase.from("profiles").select("id,email,role,locale").eq("id", uid).maybeSingle(),
     supabase.from("companies").select("*").eq("owner_id", uid).maybeSingle(),
-    supabase.from("organization_members").select("organization:organizations(id,slug,name,can_publish)").eq("user_id", uid),
+    supabase.from("organization_members").select("role,organization:organizations(id,slug,name,can_publish)").eq("user_id", uid),
   ]);
-  const organizations = ((memberships ?? []) as unknown as { organization: Viewer["organizations"][number] | null }[])
-    .map((m) => m.organization).filter((o): o is Viewer["organizations"][number] => Boolean(o))
+  type Org = Viewer["organizations"][number];
+  const organizations = ((memberships ?? []) as unknown as { role: Org["role"] | null; organization: Omit<Org, "role"> | null }[])
+    .map((m) => (m.organization ? { ...m.organization, role: m.role === "admin" ? "admin" : "member" } as Org : null))
+    .filter((o): o is Org => Boolean(o))
     .sort((a, b) => a.name.localeCompare(b.name));
   return {
     id: uid,

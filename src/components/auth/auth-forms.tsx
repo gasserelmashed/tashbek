@@ -8,6 +8,7 @@ import { useLang } from "@/lib/use-lang";
 import {
   magicLink, requestPasswordReset, resendConfirmation, signIn, signUp, updatePassword, type AuthState,
 } from "@/lib/actions/auth";
+import { joinWithNewAccount } from "@/lib/actions/onboarding";
 import { PASSWORD_RULES, passwordProblem, passwordStrength } from "@/lib/auth/password";
 import { cn } from "@/lib/cn";
 import { Button, buttonVariants } from "../ui/button";
@@ -365,5 +366,37 @@ export function ResetLinkExpired() {
       </div>
       <Link href={`/${locale}/forgot-password`} className={buttonVariants({ size: "lg", className: "w-full" })}>{t("request_new_link")}</Link>
     </div>
+  );
+}
+
+/** Invited to an accelerator with no account yet: the email is fixed, they only choose a password. */
+export function InviteSignupForm({ token, email }: { token: string; email: string }) {
+  const t = useTranslations();
+  const locale = useLang();
+  const [state, action, pending] = useActionState(joinWithNewAccount, null);
+  const [password, setPassword] = usePasswordFor(state);
+  const [localError, setLocalError] = useState<string | null>(null);
+  return (
+    <form action={action} className="space-y-5" noValidate
+      onSubmit={guard((f) => passwordProblem(String(f.get("password") ?? "")) ?? (f.get("terms") === "on" ? null : "auth.errors.terms_required"), setLocalError)}>
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="token" value={token} />
+      <Messages state={localError ? { error: localError } : state} t={t} />
+      <Field id="invite-email" label={t("auth.email")}>
+        {(a) => <Input {...a} value={email} readOnly dir="ltr" className="bg-bg" />}
+      </Field>
+      <Field id="password" label={t("invite.choose_password")} required>
+        {(a) => <PasswordInput {...a} aria-describedby="password-rules" name="password" autoComplete="new-password" minLength={8} dir="ltr" onValue={setPassword} />}
+      </Field>
+      <PasswordChecklist value={password} />
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="terms" required className="mt-0.5 size-5 shrink-0 accent-primary" />
+        <span>{t.rich("auth2.terms_label", {
+          terms: (c) => <Link className="font-semibold text-primary underline" href={`/${locale}/terms`} target="_blank">{c}</Link>,
+          privacy: (c) => <Link className="font-semibold text-primary underline" href={`/${locale}/privacy`} target="_blank">{c}</Link>,
+        })}</span>
+      </label>
+      <Submit pending={pending}>{t("invite.create_and_join")}</Submit>
+    </form>
   );
 }

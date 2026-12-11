@@ -132,3 +132,40 @@ export async function sendTestEmail(): Promise<SendResult> {
   });
   return ok ? { status: "sent" } : { status: "failed", error: "error" in sent ? sent.error : "no response" };
 }
+
+/**
+ * Account emails (invitations, application decisions, notices to the platform team). They answer
+ * something the person or their team did, so the weekly founder cap does not apply; the Gmail
+ * daily limit and the .invalid guard still do. Logged in email_log like every other send.
+ */
+export async function sendTransactional(args: {
+  to: string;
+  template: "org_invite" | "org_application_received" | "org_application_rejected" | "org_application_new";
+  subject: string;
+  email: ReactElement;
+  userId?: string | null;
+}): Promise<SendResult> {
+  const db = adminClient();
+  const base = { user_id: args.userId ?? null, to_email: args.to, template: args.template, subject: args.subject };
+  if (/\.invalid$/i.test(args.to)) {
+    await db.from("email_log").insert({ ...base, status: "skipped", error: "seed address" });
+    return { status: "skipped" };
+  }
+  const provider = emailProvider();
+  if (!provider) {
+    await db.from("email_log").insert({ ...base, status: "skipped", error: "email provider not configured" });
+    return { status: "skipped", error: "no provider" };
+  }
+  if (provider === "gmail" && (await gmailDayFull(db))) {
+    await db.from("email_log").insert({ ...base, status: "skipped", error: `daily Gmail limit (${GMAIL_DAILY_LIMIT}) reached` });
+    return { status: "skipped", error: "daily limit" };
+  }
+  const html = await render(args.email);
+  const sent = await deliver(provider, { to: args.to, subject: args.subject, html, headers: {} });
+  const ok = "id" in sent && Boolean(sent.id);
+  await db.from("email_log").insert({
+    ...base, status: ok ? "sent" : "failed",
+    provider_id: ok ? (sent as { id: string }).id : null, error: ok ? null : `${provider}: ${"error" in sent ? sent.error : "no response"}`,
+  });
+  return ok ? { status: "sent" } : { status: "failed", error: "error" in sent ? sent.error : "no response" };
+}

@@ -23,6 +23,7 @@ export default async function SignUpPage() {
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
             <p className="font-semibold">{t("auth.organizer_title")}</p>
             <p className="mt-1 text-white/75">{t("auth.organizer_body")}</p>
+            <Link href={`/${locale}/accelerators`} className="mt-2 inline-block font-semibold text-white underline underline-offset-4">{t("auth.organizer_cta")}</Link>
           </div>
         </>
       }

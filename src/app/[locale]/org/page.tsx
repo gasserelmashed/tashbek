@@ -46,7 +46,11 @@ export default async function OrgHomePage({ searchParams }: { searchParams: Sear
     <Container className="space-y-6">
       <OrgSwitcher locale={locale} orgs={viewer.organizations} current={org.id} />
       <PageHeader title={org.name} description={t("org.description")}
-        actions={<Link href={newHref} className={buttonVariants()}>{t("org.new_program")}</Link>} />
+        actions={<>
+          <Link href={`/${locale}/org/team?org=${org.id}`} className={buttonVariants({ variant: "secondary" })}>{t("team.title")}</Link>
+          <Link href={newHref} className={buttonVariants()}>{t("org.new_program")}</Link>
+        </>} />
+      {one(sp.joined) ? <Alert tone="success" title={t("org.joined_title", { org: org.name })}>{t("org.joined_body")}</Alert> : null}
       {one(sp.deleted) ? <Alert tone="success">{t("org.deleted_notice")}</Alert> : null}
 
       <div className="grid gap-4 sm:grid-cols-3">

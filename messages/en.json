@@ -31,7 +31,8 @@
     "tagline": "We connect startups with the competitions, accelerators and grants that actually fit them.",
     "label": "Footer links",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "for_accelerators": "For accelerators"
   },
   "common": {
     "loading": "Loading…",
@@ -70,8 +71,9 @@
     "see_all": "All opportunities",
     "promise_title": "Our promise",
     "promise_body": "No long lists. Every match passes the eligibility rules and a quality gate, and if nothing new fits this week, you get no email.",
-    "organizers_title": "Running a competition or programme?",
-    "organizers_body": "Our team adds and reviews every opportunity by hand. Send us the details and the application link and we will list it."
+    "organizers_title": "Run an accelerator or incubator?",
+    "organizers_body": "Post your programs on Tashbek, receive applications from founders with complete profiles, and review them with your team.",
+    "organizers_cta": "Join as an organization"
   },
   "opportunities": {
     "title": "Open opportunities",
@@ -381,7 +383,7 @@
     "signup_point_2": "Every match comes with one sentence on why it fits your company.",
     "signup_point_3": "At most 3 emails a week; unsubscribe in one click.",
     "organizer_title": "Are you an organizer or investor?",
-    "organizer_body": "Sign-up is for startups only. Our team adds opportunities, so send us yours and we will list it.",
+    "organizer_body": "This sign-up is for startups. Accelerators, incubators and other programs apply to join on their own page.",
     "have_account": "Already registered?",
     "sign_in": "Sign in",
     "login_title": "Sign in",
@@ -439,7 +441,8 @@
       "link_expired": "This link has expired or was already used. Sign in with your password, or request a new link.",
       "link_invalid": "This link is not valid. Sign in, or request a new link.",
       "password_updated": "Your password was changed."
-    }
+    },
+    "organizer_cta": "Join as an organization"
   },
   "errors": {
     "too_many_attempts": "Too many attempts. Please wait and try again.",
@@ -481,7 +484,10 @@
     "url": "Enter a valid link starting with https://",
     "logo_type": "The logo must be JPG, PNG or WebP.",
     "logo_size": "The logo is larger than 1 MB.",
-    "logo_upload": "Logo upload failed. Please try again."
+    "logo_upload": "Logo upload failed. Please try again.",
+    "org_description": "Tell us a little more (at least 20 characters).",
+    "phone": "Enter a valid phone number, digits only (a leading + is fine).",
+    "consent_terms": "Please accept the terms and privacy policy."
   },
   "legal": {
     "updated": "Last updated: December 2026",
@@ -671,6 +677,16 @@
       "shortlisted": "Shortlisted",
       "accepted": "Accepted",
       "rejected": "Not selected"
+    },
+    "org_kind": {
+      "accelerator": "Accelerator",
+      "incubator": "Incubator",
+      "vc": "Investment fund / VC",
+      "corporate": "Corporate innovation program",
+      "university": "University or research center",
+      "government": "Government or public program",
+      "ngo": "NGO or foundation",
+      "other": "Other"
     }
   },
   "email": {
@@ -708,6 +724,38 @@
       "subject": "Reminder: {title} — {days} days left",
       "body": "The opportunity you saved closes on {date} ({days} days left).",
       "cta": "Apply now"
+    },
+    "account_footer": "You received this email because of your Tashbek account or an invitation to it.",
+    "org_invite": {
+      "subject": "You’re invited to join {org} on Tashbek",
+      "approved_subject": "{org} is approved on Tashbek",
+      "heading": "Join {org} on Tashbek",
+      "approved_heading": "Welcome to Tashbek, {org}",
+      "body": "You have been invited to join {org} on Tashbek.",
+      "body_from": "{inviter} invited you to join {org} on Tashbek.",
+      "approved_body": "Your application is approved. Set up your account with the button below, then invite your team and post your first program.",
+      "role_admin": "As an admin you can post programs, review applicants and invite your team.",
+      "role_member": "As a team member you can post programs and review applicants.",
+      "cta": "Accept the invitation",
+      "expires": "This link is personal and valid until {date}.",
+      "ignore": "If you weren’t expecting this, you can ignore this email."
+    },
+    "org_received": {
+      "subject": "We received {org}’s application to Tashbek",
+      "heading": "We received your application",
+      "greeting": "Hello {name},",
+      "body": "Thank you for applying to join Tashbek. A person on our team will review it and reply to this email address. If approved, you’ll get a link to set up your account.",
+      "reply": "Questions? Just reply to this email."
+    },
+    "org_rejected": {
+      "subject": "About {org}’s application to Tashbek",
+      "heading": "About your application",
+      "body": "Thank you for your interest in Tashbek. We can’t approve this application right now."
+    },
+    "org_new_application": {
+      "subject": "New organization application: {org}",
+      "heading": "New application: {org}",
+      "cta": "Review applications"
     }
   },
   "admin": {
@@ -842,7 +890,7 @@
     "posted_by_accelerator": "posted by the accelerator",
     "awaiting_review": "Awaiting review",
     "review_requested_notice": "The accelerator sent this draft for review. Publishing it starts matching and notifies the companies that fit.",
-    "orgs_description": "Accelerators that post their own programs and review applicants. Link members by the email they signed up with.",
+    "orgs_description": "Accelerators that post their own programs and review applicants. New ones apply from the public join page; you can also add one here and invite its people by email.",
     "org_new": "Add an accelerator",
     "org_name": "Accelerator name",
     "org_website": "Website",
@@ -868,8 +916,41 @@
       "member_removed": "Member removed.",
       "member_not_found": "No account with that email. Ask them to sign up first.",
       "member_exists": "Already a member.",
-      "member_failed": "Couldn’t add the member."
-    }
+      "member_failed": "Couldn’t add the member.",
+      "approved_sent": "Approved. The invitation email was sent.",
+      "approved_email_failed": "Approved, but the invitation email didn’t go out. Resend it from the organization below.",
+      "rejected": "Declined.",
+      "rejected_sent": "Declined and the email was sent.",
+      "rejected_email_failed": "Declined, but the email didn’t go out.",
+      "decision_failed": "That application was already decided or couldn’t be updated.",
+      "invite_sent": "Invitation sent.",
+      "invite_email_failed": "The invitation was saved but the email didn’t go out.",
+      "invite_revoked": "Invitation cancelled.",
+      "invalid_email": "Enter a valid email address.",
+      "forbidden": "Not allowed.",
+      "invite_failed": "Couldn’t create the invitation."
+    },
+    "apps_title": "Applications to join ({count})",
+    "apps_received": "received {date}",
+    "apps_pending": "Waiting for review",
+    "apps_programs": "Programs they’d post",
+    "apps_signed_in": "(applied while signed in)",
+    "apps_approve": "Approve and send invitation",
+    "apps_approve_hint": "Creates the organization and emails an admin invitation to {email}.",
+    "apps_reject_note": "Optional note to include in the email",
+    "apps_notify": "Email them the decision",
+    "apps_reject": "Decline",
+    "apps_none": "No applications waiting.",
+    "apps_decided": "Recently decided",
+    "apps_status": {
+      "approved": "Approved",
+      "rejected": "Declined",
+      "pending": "Pending"
+    },
+    "org_pending_invites": "Pending invitations",
+    "org_invite_email": "Email to invite",
+    "org_invite_hint": "They receive an email link to join (and create an account if they need one).",
+    "org_link_existing": "Or link an existing account without an email"
   },
   "org": {
     "title": "Accelerator dashboard",
@@ -922,6 +1003,137 @@
     "review_save": "Save",
     "no_filtered": "No applicants match these filters",
     "no_applicants_title": "No applicants yet",
-    "no_applicants_body": "Applicants show up here as soon as founders apply."
+    "no_applicants_body": "Applicants show up here as soon as founders apply.",
+    "joined_title": "Welcome to {org}",
+    "joined_body": "You can post programs and review applicants from here. Invite your colleagues from the Team page."
+  },
+  "join": {
+    "meta_title": "Join Tashbek as an accelerator or incubator",
+    "eyebrow": "For accelerators, incubators and programs",
+    "title": "Find the right startups for your programs",
+    "subtitle": "Post your programs on Tashbek, receive applications from founders with complete profiles, and review them together with your team.",
+    "benefit_match_title": "Matched founders",
+    "benefit_match_body": "When a program goes live, founders whose profiles fit it are told about it, so you hear from the right startups.",
+    "benefit_apply_title": "Applications in one place",
+    "benefit_apply_body": "Founders apply with their Tashbek profile. Filter, shortlist and keep private notes, then download a CSV.",
+    "benefit_team_title": "Your whole team",
+    "benefit_team_body": "Invite colleagues by email. Admins manage the team; everyone can post programs and review applicants.",
+    "how_title": "How joining works",
+    "step_1": "Tell us about your organization and who to contact.",
+    "step_2": "The Tashbek team reviews your application and replies by email.",
+    "step_3": "Once approved, you get an invitation link to set up your account, then you can invite your team and post your first program.",
+    "review_note": "Every organization is reviewed by a person on the Tashbek team, so founders can trust who they apply to.",
+    "team_note": "Use a work email you check often: your invitation and applicant notices go there.",
+    "form_title": "Apply to join",
+    "form_description": "It takes about three minutes.",
+    "choose": "Choose…",
+    "fix_errors": "Please check the highlighted fields.",
+    "section_org": "Your organization",
+    "section_contact": "Who should we contact?",
+    "fields": {
+      "org_name": "Organization name",
+      "kind": "Type of organization",
+      "website": "Website",
+      "country": "Country",
+      "city": "City",
+      "description": "What does your organization do?",
+      "programs": "Which programs would you post on Tashbek?",
+      "contact_name": "Full name",
+      "contact_role": "Role",
+      "contact_email": "Work email",
+      "contact_phone": "Phone"
+    },
+    "hints": {
+      "description": "Who you support, at which stage, and what you offer.",
+      "programs": "For example: a spring cohort, a demo day, a grant call.",
+      "contact_email": "Your invitation link is sent here once you are approved."
+    },
+    "consent": "I agree to the <terms>terms</terms> and the <privacy>privacy policy</privacy>, and to Tashbek contacting me about this application.",
+    "submit": "Send application",
+    "done_title": "Application received",
+    "done_body": "Thank you. We sent a confirmation to {email}. The Tashbek team will review your application and reply by email.",
+    "done_body_short": "Thank you. The Tashbek team will review your application and reply by email.",
+    "done_browse": "Browse open programs meanwhile",
+    "errors": {
+      "too_many": "Too many attempts from this connection. Please try again in an hour.",
+      "already_pending": "We already have an application from this email and it is under review. We will reply by email.",
+      "failed": "We couldn’t send your application. Please try again."
+    }
+  },
+  "invite": {
+    "meta_title": "Your invitation to Tashbek",
+    "panel_eyebrow": "Tashbek for organizations",
+    "panel_title": "Post programs and review applicants together",
+    "panel_point_1": "Founders apply with complete company profiles.",
+    "panel_point_2": "Shortlist and keep private notes your team can see.",
+    "panel_point_3": "Invite colleagues whenever you need.",
+    "invalid_title": "This invitation link doesn’t work",
+    "invalid_body": "Check that you opened the full link from the email. If it still doesn’t work, ask the person who invited you to send a new one.",
+    "apply_instead": "Apply to join as an organization",
+    "accepted_title": "You already joined {org}",
+    "accepted_body": "This invitation has been used. Sign in with the invited email to open the dashboard.",
+    "accepted_body_mine": "This invitation has been used, and you are already a member.",
+    "open_dashboard": "Open the dashboard",
+    "expired_title": "This invitation has expired",
+    "revoked_title": "This invitation was cancelled",
+    "ask_again": "Ask an admin of {org} to send you a new invitation.",
+    "title": "Join {org} on Tashbek",
+    "description_admin": "You are invited as an admin: you can post programs, review applicants and invite your team. The invitation is valid until {date}.",
+    "description_member": "You are invited as a team member: you can post programs and review applicants. The invitation is valid until {date}.",
+    "join": "Join {org}",
+    "other_account": "You are signed in as {current}, but this invitation is for {invited}. Switch accounts to accept it.",
+    "switch_account": "Sign out and continue",
+    "sign_in_hint": "This email already has a Tashbek account. Sign in and you will come straight back here to join.",
+    "sign_in_to_join": "Sign in to join",
+    "choose_password": "Choose a password",
+    "create_and_join": "Create account and join",
+    "errors": {
+      "wrong_account": "This invitation is for a different email than the one you are signed in with.",
+      "expired": "This invitation has expired. Ask for a new one.",
+      "used": "This invitation has already been used.",
+      "failed": "We couldn’t accept the invitation. Please try again.",
+      "has_account": "This email already has an account. Sign in to join.",
+      "signup_failed": "We couldn’t create your account. Please try again, or sign in if you already have one."
+    }
+  },
+  "team": {
+    "title": "Team",
+    "description": "People who can post programs and review applicants for {org}.",
+    "back": "Back to dashboard",
+    "notices": {
+      "invite_sent": "Invitation sent.",
+      "invite_revoked": "Invitation cancelled.",
+      "member_removed": "Removed from the team.",
+      "role_updated": "Role updated.",
+      "invite_email_failed": "The invitation was saved but the email didn’t go out. Try “Resend” in a few minutes.",
+      "member_exists": "That person is already on the team.",
+      "invalid_email": "Enter a valid email address.",
+      "too_many": "Too many invitations in a short time. Try again later.",
+      "invite_failed": "We couldn’t create the invitation.",
+      "forbidden": "Only admins can do that.",
+      "last_admin": "Every team needs at least one admin. Make someone else admin first.",
+      "remove_failed": "We couldn’t remove that person.",
+      "role_failed": "We couldn’t change the role."
+    },
+    "invite_title": "Invite a colleague",
+    "invite_hint": "They get an email with a link that is valid for 14 days. They can create an account from it if they don’t have one.",
+    "email": "Email",
+    "role": "Role",
+    "role_member": "Member",
+    "role_admin": "Admin",
+    "send_invite": "Send invitation",
+    "roles_explained": "Members post programs and review applicants. Admins can also invite and remove people.",
+    "members": "Members ({count})",
+    "you": "you",
+    "joined": "Joined {date}",
+    "make_member": "Make member",
+    "make_admin": "Make admin",
+    "leave": "Leave",
+    "pending": "Pending invitations ({count})",
+    "expired": "expired",
+    "expires": "valid until {date}",
+    "resend": "Resend",
+    "revoke": "Cancel",
+    "no_pending": "No pending invitations."
   }
 }

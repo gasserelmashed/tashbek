@@ -118,7 +118,7 @@ export async function addOrganizationMember(form: FormData) {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const { data: profile } = await supabase.from("profiles").select("id").ilike("email", email).maybeSingle();
   if (!email || !profile) back(locale, "member_not_found");
-  const { error } = await supabase.from("organization_members").insert({ organization_id: orgId, user_id: profile!.id, added_by: uid });
+  const { error } = await supabase.from("organization_members").insert({ organization_id: orgId, user_id: profile!.id, added_by: uid, role: form.get("role") === "member" ? "member" : "admin" });
   back(locale, error ? (error.code === "23505" ? "member_exists" : "member_failed") : "member_added");
 }
 
