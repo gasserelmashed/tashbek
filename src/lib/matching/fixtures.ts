@@ -26,7 +26,8 @@ export function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
     eligible_sectors: null, eligible_stages: null, eligible_countries: null, eligible_business_models: null,
     max_company_age_years: null, requires_legal_registration: false, max_funding_raised: null, max_revenue: null,
     min_team_size: null, max_team_size: null, required_languages: null, eligibility_notes: null,
-    status: "published", published_at: null, created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z",
+    status: "published", organization_id: null, accepts_applications: false, review_requested_at: null,
+    published_at: null, created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z",
     ...overrides,
   };
 }

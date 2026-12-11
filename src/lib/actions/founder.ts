@@ -149,3 +149,31 @@ export async function deleteAccount(_: unknown, form: FormData) {
   updateTag("companies");
   redirect(`/${locale}?deleted=1`);
 }
+
+// ---------------------------------------------------------------- applications through Tashbek
+
+const ApplySchema = z.object({ opportunityId: z.string().uuid(), note: z.string().max(1000).optional() });
+
+/** Apply with the company profile. The accelerator sees the profile and contact email (the form says so). */
+export async function applyToOpportunity(input: { opportunityId: string; note?: string; locale: string }) {
+  const parsed = ApplySchema.safeParse(input);
+  if (!parsed.success) return { error: "validation.too_long" };
+  if (!(await allow("form"))) return { error: "errors.too_many_attempts" };
+  const { supabase } = await me();
+  const { error } = await supabase.rpc("apply_to_opportunity", { p_opportunity: parsed.data.opportunityId, p_note: parsed.data.note ?? null });
+  if (error) {
+    if (error.message.includes("company required")) return { error: "errors.no_company" };
+    if (error.message.includes("deadline") || error.message.includes("not accepting")) return { error: "errors.applications_closed" };
+    return { error: "errors.generic" };
+  }
+  revalidatePath(`/${asLocale(input.locale)}/dashboard`);
+  return { ok: true };
+}
+
+export async function withdrawApplication(input: { opportunityId: string; locale: string }) {
+  const { supabase } = await me();
+  const { data, error } = await supabase.rpc("withdraw_application", { p_opportunity: input.opportunityId });
+  if (error || data === false) return { error: "errors.withdraw_failed" };
+  revalidatePath(`/${asLocale(input.locale)}/dashboard`);
+  return { ok: true };
+}

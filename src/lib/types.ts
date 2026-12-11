@@ -85,6 +85,9 @@ export type Opportunity = {
   required_languages: Language[] | null;
   eligibility_notes: string | null;
   status: OpportunityStatus;
+  organization_id: string | null;
+  accepts_applications: boolean;
+  review_requested_at: string | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -115,4 +118,19 @@ export type Match = {
   created_at: string;
   sent_at: string | null;
   viewed_at: string | null;
+};
+
+export type Organization = { id: string; slug: string; name: string; website: string | null; can_publish: boolean; created_at: string };
+
+export const APPLICATION_STATUSES = ["new", "shortlisted", "accepted", "rejected"] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+/** One row of public.org_applicants(): the application plus the company fields an accelerator screens on. */
+export type Applicant = {
+  application_id: string; status: ApplicationStatus; note: string | null; review_note: string | null; applied_at: string;
+  reviewed_at: string | null; company_id: string; company_name: string; slug: string; logo_url: string | null; website: string | null;
+  one_liner: string; country: string; city: string | null; founded_year: number | null; stage: Stage; sectors: string[];
+  business_model: BusinessModel[]; team_size: TeamSize; legal_status: LegalStatus; revenue_status: RevenueBand;
+  funding_raised: FundingBand; currently_raising: boolean; needs: Need[]; customer_description: string;
+  founder_name: string; founder_role: string; contact_email: string; phone: string | null; is_public: boolean; completeness: number;
 };

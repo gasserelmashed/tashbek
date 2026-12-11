@@ -49,6 +49,9 @@ export const opportunitySchema = z
     max_team_size: nullableEnum(TEAM_SIZES),
     required_languages: nullableList(z.enum(LANGUAGES)),
     eligibility_notes: optionalText(2000),
+    accepts_applications: z.boolean().optional().default(false),
+    // Set by the platform team only (the accelerator actions drop it; the database pins it for members).
+    organization_id: z.union([z.literal(""), z.uuid()]).optional().nullable().transform((v) => (v ? v : null)),
   })
   .superRefine((v, ctx) => {
     if (v.location_type !== "online" && !v.location_country) {

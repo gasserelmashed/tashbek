@@ -6,7 +6,8 @@ import posthog from "posthog-js";
 // the product: the closest observable thing to an outcome.
 export type AnalyticsEvent =
   | "signup_started" | "signup_completed" | "onboarding_step_completed" | "onboarding_completed" | "company_updated"
-  | "match_viewed" | "match_feedback" | "opportunity_saved" | "application_clicked";
+  | "match_viewed" | "match_feedback" | "opportunity_saved" | "application_clicked"
+  | "application_submitted" | "application_withdrawn";
 
 let started = false;
 

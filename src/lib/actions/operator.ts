@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { after } from "next/server";
+import { redirect } from "next/navigation";
 import { serverClient } from "../supabase/server";
 import { opportunitySchema } from "../validation/opportunity";
 import { flattenErrors, type FieldErrors } from "../validation/company";
@@ -92,4 +93,45 @@ export async function previewOpportunity(input: { id?: string; values: Record<st
     top: eligible.slice(0, 20).map((e) => ({ name: e.company.company_name, slug: e.company.slug, score: Math.round(e.rule_score) })),
     duplicates,
   };
+}
+
+// ---------------------------------------------------------------- accelerators (organizations)
+
+const back = (locale: string, notice: string) => redirect(`/${asLocale(locale)}/admin/organizations?notice=${notice}`);
+
+/** Create an accelerator. Its members are linked afterwards by the email they signed up with. */
+export async function createOrganization(form: FormData) {
+  const { supabase } = await operator();
+  const locale = String(form.get("locale"));
+  const name = String(form.get("name") ?? "").trim();
+  const website = String(form.get("website") ?? "").trim();
+  if (name.length < 2 || name.length > 160 || (website && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(website))) back(locale, "org_invalid");
+  const { error } = await supabase.from("organizations").insert({ name, website: website || null, can_publish: form.get("can_publish") === "on" });
+  back(locale, error ? "org_failed" : "org_created");
+}
+
+/** Link an existing account (by its sign-up email) to an accelerator. Nothing is emailed. */
+export async function addOrganizationMember(form: FormData) {
+  const { supabase, uid } = await operator();
+  const locale = String(form.get("locale"));
+  const orgId = String(form.get("organization_id"));
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const { data: profile } = await supabase.from("profiles").select("id").ilike("email", email).maybeSingle();
+  if (!email || !profile) back(locale, "member_not_found");
+  const { error } = await supabase.from("organization_members").insert({ organization_id: orgId, user_id: profile!.id, added_by: uid });
+  back(locale, error ? (error.code === "23505" ? "member_exists" : "member_failed") : "member_added");
+}
+
+export async function removeOrganizationMember(form: FormData) {
+  const { supabase } = await operator();
+  await supabase.from("organization_members").delete()
+    .eq("organization_id", String(form.get("organization_id"))).eq("user_id", String(form.get("user_id")));
+  back(String(form.get("locale")), "member_removed");
+}
+
+/** Whether the accelerator's programs go live without review (publishing starts matching emails to founders). */
+export async function setOrganizationPublishing(form: FormData) {
+  const { supabase } = await operator();
+  await supabase.from("organizations").update({ can_publish: form.get("can_publish") === "true" }).eq("id", String(form.get("organization_id")));
+  back(String(form.get("locale")), "org_updated");
 }

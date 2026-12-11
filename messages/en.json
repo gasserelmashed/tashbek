@@ -24,7 +24,8 @@
     "menu": "Menu",
     "notifications": "Notifications",
     "notifications_unread": "Notifications ({count} unread)",
-    "switch_language_label": "التبديل إلى العربية"
+    "switch_language_label": "التبديل إلى العربية",
+    "accelerator": "Accelerator dashboard"
   },
   "footer": {
     "tagline": "We connect startups with the competitions, accelerators and grants that actually fit them.",
@@ -47,7 +48,8 @@
     "no": "No",
     "back": "Back",
     "next": "Next",
-    "save_changes": "Save changes"
+    "save_changes": "Save changes",
+    "cancel": "Cancel"
   },
   "home": {
     "meta_description": "Register your startup once and get only the competitions, accelerators and grants that actually fit, each with a clear reason.",
@@ -129,7 +131,17 @@
     "criteria_funding": "Maximum funding raised",
     "criteria_revenue": "Maximum revenue",
     "criteria_team": "Team size",
-    "criteria_languages": "Languages"
+    "criteria_languages": "Languages",
+    "apply_on_tashbek": "Apply with your Tashbek profile",
+    "applied_on": "You applied on {date}",
+    "withdraw": "Withdraw application",
+    "apply_note_label": "A short note to the accelerator (optional)",
+    "apply_note_placeholder": "Why this program, and what you want from it",
+    "apply_consent": "{organizer} will see your company profile, your contact email and phone number.",
+    "apply_send": "Send application",
+    "program_page": "Program page",
+    "tashbek_apply_note": "This program takes applications through Tashbek. The accelerator makes the selection.",
+    "tashbek_apply_signin": "This program takes applications through Tashbek: sign in with your company account to apply."
   },
   "checks": {
     "company_active": "Company profile is not complete enough",
@@ -440,7 +452,9 @@
     "crash_body": "Try again. If it keeps happening, come back in a little while.",
     "retry": "Try again",
     "home": "Home",
-    "browse": "Browse opportunities"
+    "browse": "Browse opportunities",
+    "applications_closed": "This program isn’t taking applications anymore.",
+    "withdraw_failed": "The application can’t be withdrawn now. The accelerator may have already reviewed it."
   },
   "validation": {
     "benefit_types": "Choose at least one benefit.",
@@ -651,6 +665,12 @@
       "draft": "Draft",
       "published": "Published",
       "closed": "Closed"
+    },
+    "application_status": {
+      "new": "New",
+      "shortlisted": "Shortlisted",
+      "accepted": "Accepted",
+      "rejected": "Not selected"
     }
   },
   "email": {
@@ -792,11 +812,15 @@
       "min_team_size": "Minimum team size",
       "max_team_size": "Maximum team size",
       "required_languages": "Required languages",
-      "eligibility_notes": "Eligibility notes"
+      "eligibility_notes": "Eligibility notes",
+      "accepts_applications": "Founders apply through Tashbek",
+      "organization_id": "Accelerator"
     },
     "hints": {
       "application_url": "The organizer’s application form.",
-      "markdown": "Supports Markdown: headings (##), lists (-) and links."
+      "markdown": "Supports Markdown: headings (##), lists (-) and links.",
+      "accepts_applications": "Founders apply with their Tashbek profile and the accelerator reviews them in its dashboard. The organizer’s page stays linked.",
+      "organization_id": "The accelerator that owns this program and sees its applicants."
     },
     "no_limit": "No limit",
     "section_basics": "Basics",
@@ -812,6 +836,92 @@
     "save_changes": "Save changes",
     "save_draft": "Save draft",
     "publish": "Publish and start matching",
-    "publish_note": "Publishing starts matching immediately and notifies the companies that fit."
+    "publish_note": "Publishing starts matching immediately and notifies the companies that fit.",
+    "nav_organizations": "Accelerators",
+    "no_organization": "None (posted by Tashbek)",
+    "posted_by_accelerator": "posted by the accelerator",
+    "awaiting_review": "Awaiting review",
+    "review_requested_notice": "The accelerator sent this draft for review. Publishing it starts matching and notifies the companies that fit.",
+    "orgs_description": "Accelerators that post their own programs and review applicants. Link members by the email they signed up with.",
+    "org_new": "Add an accelerator",
+    "org_name": "Accelerator name",
+    "org_website": "Website",
+    "org_can_publish": "Can publish without review",
+    "org_create": "Add",
+    "org_programs": "Programs: {count}",
+    "org_publishes": "Publishes directly",
+    "org_reviewed": "Programs reviewed first",
+    "org_require_review": "Require review",
+    "org_allow_publish": "Allow direct publishing",
+    "org_members": "Members",
+    "org_no_members": "No members yet.",
+    "org_member_email": "Member’s sign-up email",
+    "org_add_member": "Add member",
+    "org_member_hint": "The person signs up on Tashbek first (no company needed), then you add them here. Nothing is emailed.",
+    "org_none": "No accelerators yet",
+    "org_notices": {
+      "org_created": "Accelerator added.",
+      "org_updated": "Publishing setting updated.",
+      "org_invalid": "Check the name and website.",
+      "org_failed": "Couldn’t add the accelerator.",
+      "member_added": "Member added.",
+      "member_removed": "Member removed.",
+      "member_not_found": "No account with that email. Ask them to sign up first.",
+      "member_exists": "Already a member.",
+      "member_failed": "Couldn’t add the member."
+    }
+  },
+  "org": {
+    "title": "Accelerator dashboard",
+    "description": "Post your programs, then review and shortlist the startups that apply.",
+    "new_program": "New program",
+    "new_description": "Fill in the program once; founders who fit get matched to it when it goes live.",
+    "organizer_locked": "Your programs always show your accelerator’s name.",
+    "submit_for_review": "Send for review",
+    "review_note": "The Tashbek team checks new programs before they go live, usually within a working day.",
+    "review_explainer": "New programs are checked by the Tashbek team before they go live. You can edit them at any time.",
+    "status_in_review": "In review",
+    "status_live": "Live",
+    "switch_label": "Accelerators",
+    "stat_live": "Live programs",
+    "stat_applicants": "Applicants",
+    "stat_new": "Not reviewed yet",
+    "col_program": "Program",
+    "col_applicants": "Applicants",
+    "col_actions": "Actions",
+    "new_count": "({count} new)",
+    "external_only": "On your site",
+    "view_applicants": "Applicants",
+    "empty_title": "No programs yet",
+    "empty_body": "Post your first program and founders can apply with their Tashbek profile.",
+    "deleted_notice": "Draft deleted.",
+    "applicants_count": "Applicants ({count})",
+    "close_program": "Close applications",
+    "delete_draft": "Delete draft",
+    "review_notice": "Sent for review. You can keep editing it meanwhile.",
+    "in_review_banner": "This draft is with the Tashbek team for review.",
+    "errors": {
+      "needs_review": "Your programs go live after a review by the Tashbek team.",
+      "review_failed": "Couldn’t send it for review. Check that the deadline is in the future."
+    },
+    "applicants_title": "Applicants",
+    "applicants_description": "{total} startups applied. Filter, shortlist and keep private notes.",
+    "download_csv": "Download CSV",
+    "filter_status": "Filter by status",
+    "filter_search": "Search name, founder or note",
+    "filter_stage": "Any stage",
+    "filter_sector": "Any sector",
+    "filter_country": "Any country",
+    "filter_raising": "Raising now",
+    "filter_apply": "Filter",
+    "applied_on": "Applied {date}",
+    "raising": "Raising now",
+    "applicant_note": "Their note",
+    "review_status": "Status",
+    "review_note_label": "Private note (only your team sees it)",
+    "review_save": "Save",
+    "no_filtered": "No applicants match these filters",
+    "no_applicants_title": "No applicants yet",
+    "no_applicants_body": "Applicants show up here as soon as founders apply."
   }
 }

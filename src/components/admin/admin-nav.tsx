@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { getT, type Locale } from "@/lib/i18n";
 
-export function AdminNav({ locale, current }: { locale: Locale; current: "home" | "opportunities" | "companies" | "matches" }) {
+export function AdminNav({ locale, current }: { locale: Locale; current: "home" | "opportunities" | "companies" | "matches" | "organizations" }) {
   const t = getT(locale);
   const items = [
     { id: "home", href: "/admin", label: t("admin.nav_overview") },
     { id: "opportunities", href: "/admin/opportunities", label: t("admin.nav_opportunities") },
+    { id: "organizations", href: "/admin/organizations", label: t("admin.nav_organizations") },
     { id: "companies", href: "/admin/companies", label: t("admin.nav_companies") },
     { id: "matches", href: "/admin/matches", label: t("admin.nav_matches") },
   ] as const;

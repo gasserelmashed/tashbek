@@ -4,11 +4,13 @@ import { createServerClient } from "@supabase/ssr";
 // 1. Locale: every page lives under /ar or /en; anything else redirects (Arabic by default,
 //    or the language the visitor last chose).
 // 2. Session: refresh the Supabase auth cookies on every page request.
-// 3. Gating: founder pages need a login, then a company; /admin needs the operator role.
+// 3. Gating: founder pages need a login, then a company; /admin needs the operator role;
+//    /org (the accelerator dashboard) needs a login (membership is checked in the page).
+//    An accelerator account without a company lands on /org instead of company onboarding.
 //    Pages repeat these checks server-side; this only saves a round trip.
 
 const LOCALES = ["ar", "en"];
-const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin"];
+const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin", "/org"];
 const NEEDS_COMPANY = ["/dashboard", "/matches", "/saved", "/notifications", "/settings/company"];
 const AUTH_PAGES = ["/login", "/signup"];
 
@@ -55,14 +57,16 @@ export async function proxy(request: NextRequest) {
     return redirect(`/${locale}/login?next=${encodeURIComponent(pathname + search)}`);
   }
   if (uid && (startsWith(rest, NEEDS_COMPANY) || startsWith(rest, AUTH_PAGES) || rest === "/onboarding" || startsWith(rest, ["/admin"]))) {
-    const { data: me } = await supabase.from("profiles").select("role, companies(id)").eq("id", uid).maybeSingle();
+    const { data: me } = await supabase.from("profiles").select("role, companies(id), organization_members!organization_members_user_id_fkey(organization_id)").eq("id", uid).maybeSingle();
     const companies = me?.companies as unknown as { id: string }[] | { id: string } | null;
     const hasCompany = Array.isArray(companies) ? companies.length > 0 : Boolean(companies);
     const isOperator = me?.role === "operator";
+    const isOrgMember = ((me?.organization_members as unknown as unknown[] | null) ?? []).length > 0;
+    const home = isOperator && !hasCompany ? "admin" : hasCompany ? "dashboard" : isOrgMember ? "org" : "onboarding";
     if (startsWith(rest, ["/admin"]) && !isOperator) return redirect(`/${locale}/dashboard`);
-    if (startsWith(rest, AUTH_PAGES)) return redirect(`/${locale}/${isOperator && !hasCompany ? "admin" : hasCompany ? "dashboard" : "onboarding"}`);
+    if (startsWith(rest, AUTH_PAGES)) return redirect(`/${locale}/${home}`);
     if (rest === "/onboarding" && hasCompany) return redirect(`/${locale}/dashboard`);
-    if (startsWith(rest, NEEDS_COMPANY) && !hasCompany) return redirect(`/${locale}/${isOperator ? "admin" : "onboarding"}`);
+    if (startsWith(rest, NEEDS_COMPANY) && !hasCompany) return redirect(`/${locale}/${isOperator ? "admin" : isOrgMember ? "org" : "onboarding"}`);
   }
   return response;
 }

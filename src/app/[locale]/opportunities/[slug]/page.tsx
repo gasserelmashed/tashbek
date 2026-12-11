@@ -10,7 +10,7 @@ import { countryName, formatDate } from "@/lib/i18n";
 import { failedChecks, softMismatches } from "@/lib/matching/filters";
 import { pageI18n } from "@/lib/page";
 import { Alert, Badge, Card, Container, Stars } from "@/components/ui/card";
-import { ApplyButton, SaveButton } from "@/components/opportunities/actions";
+import { ApplyButton, ApplyOnTashbek, SaveButton } from "@/components/opportunities/actions";
 import { DeadlineText } from "@/components/opportunities/opportunity-card";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -32,6 +32,14 @@ export default async function OpportunityPage({ params }: Props) {
   const company = viewer?.company ?? null;
   const match = company ? (await myOpportunityMatches(company.id, [o.id])).get(o.id) ?? null : null;
   const saved = company ? (await mySavedIds(company.id)).has(o.id) : false;
+  const applyHere = o.accepts_applications && Boolean(company);
+  let applied: { at: string; withdrawable: boolean } | null = null;
+  if (applyHere) {
+    const supabase = await serverClient();
+    const { data } = await supabase.rpc("my_applications");
+    const mine = ((data ?? []) as { opportunity_id: string; applied_at: string; withdrawable: boolean }[]).find((a) => a.opportunity_id === o.id);
+    applied = mine ? { at: mine.applied_at, withdrawable: mine.withdrawable } : null;
+  }
   if (match) {
     after(async () => {
       const supabase = await serverClient();
@@ -120,12 +128,19 @@ export default async function OpportunityPage({ params }: Props) {
       )}
 
       {!closed ? (
-        <div className="flex flex-wrap gap-3">
-          <ApplyButton url={o.application_url} opportunityId={o.id} matchId={match?.id} score={match?.ai_score} />
+        <div className="flex flex-wrap items-start gap-3">
+          {applyHere ? (
+            <>
+              <ApplyOnTashbek opportunityId={o.id} organizer={o.organizer_name} applied={applied} />
+              <ApplyButton url={o.application_url} opportunityId={o.id} matchId={match?.id} score={match?.ai_score} label={t("opportunities.program_page")} variant="secondary" />
+            </>
+          ) : (
+            <ApplyButton url={o.application_url} opportunityId={o.id} matchId={match?.id} score={match?.ai_score} />
+          )}
           {company ? <SaveButton opportunityId={o.id} matchId={match?.id} initiallySaved={saved} /> : null}
         </div>
       ) : null}
-      <p className="text-xs text-muted">{t("opportunities.external_apply_note")}</p>
+      <p className="text-xs text-muted">{o.accepts_applications ? (company ? t("opportunities.tashbek_apply_note") : t("opportunities.tashbek_apply_signin")) : t("opportunities.external_apply_note")}</p>
 
       <div className="grid gap-6 md:grid-cols-[1fr_18rem]">
         <Card>

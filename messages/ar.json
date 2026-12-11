@@ -24,7 +24,8 @@
     "menu": "القائمة",
     "notifications": "الإشعارات",
     "notifications_unread": "الإشعارات ({count} غير مقروءة)",
-    "switch_language_label": "Switch to English"
+    "switch_language_label": "Switch to English",
+    "accelerator": "لوحة المسرّعة"
   },
   "footer": {
     "tagline": "بنشبّك الشركات الناشئة بالمسابقات والمسرّعات والمنح اللي تناسبها فعلًا.",
@@ -47,7 +48,8 @@
     "no": "لا",
     "back": "رجوع",
     "next": "التالي",
-    "save_changes": "حفظ التغييرات"
+    "save_changes": "حفظ التغييرات",
+    "cancel": "إلغاء"
   },
   "home": {
     "meta_description": "سجّل شركتك الناشئة مرة واحدة، ووصلك فقط المسابقات والمسرّعات والمنح اللي تناسبك فعلًا، مع سبب واضح لكل ترشيح.",
@@ -129,7 +131,17 @@
     "criteria_funding": "أقصى تمويل سابق",
     "criteria_revenue": "أقصى إيرادات",
     "criteria_team": "حجم الفريق",
-    "criteria_languages": "اللغات"
+    "criteria_languages": "اللغات",
+    "apply_on_tashbek": "قدّم بملفك على تشبيك",
+    "applied_on": "قدّمت يوم {date}",
+    "withdraw": "اسحب الطلب",
+    "apply_note_label": "رسالة قصيرة للمسرّعة (اختياري)",
+    "apply_note_placeholder": "ليه البرنامج ده، وعايز تطلع منه بإيه",
+    "apply_consent": "{organizer} هتشوف ملف شركتك وإيميل التواصل ورقم التليفون.",
+    "apply_send": "ابعت الطلب",
+    "program_page": "صفحة البرنامج",
+    "tashbek_apply_note": "البرنامج ده بياخد الطلبات من خلال تشبيك، والاختيار بيكون من المسرّعة.",
+    "tashbek_apply_signin": "البرنامج ده بياخد الطلبات من خلال تشبيك: ادخل بحساب شركتك عشان تقدّم."
   },
   "checks": {
     "company_active": "ملف الشركة لسه مش مكتمل بما يكفي",
@@ -440,7 +452,9 @@
     "crash_body": "جرّب تاني. لو المشكلة فضلت، ارجع بعد شوية.",
     "retry": "جرّب تاني",
     "home": "الرئيسية",
-    "browse": "تصفّح الفرص"
+    "browse": "تصفّح الفرص",
+    "applications_closed": "البرنامج ده مبقاش بياخد طلبات.",
+    "withdraw_failed": "مينفعش تسحب الطلب دلوقتي، ممكن المسرّعة تكون راجعته خلاص."
   },
   "validation": {
     "benefit_types": "اختار ميزة واحدة على الأقل.",
@@ -651,6 +665,12 @@
       "draft": "مسودة",
       "published": "منشورة",
       "closed": "مقفولة"
+    },
+    "application_status": {
+      "new": "جديد",
+      "shortlisted": "في القائمة المختصرة",
+      "accepted": "مقبول",
+      "rejected": "لم يتم اختياره"
     }
   },
   "email": {
@@ -792,11 +812,15 @@
       "min_team_size": "أقل حجم فريق",
       "max_team_size": "أقصى حجم فريق",
       "required_languages": "اللغات المطلوبة",
-      "eligibility_notes": "ملاحظات الأهلية"
+      "eligibility_notes": "ملاحظات الأهلية",
+      "accepts_applications": "المؤسسين يقدّموا من خلال تشبيك",
+      "organization_id": "المسرّعة"
     },
     "hints": {
       "application_url": "رابط استمارة التقديم عند المنظّم.",
-      "markdown": "بيدعم Markdown: عناوين (##) وقوائم (-) وروابط."
+      "markdown": "بيدعم Markdown: عناوين (##) وقوائم (-) وروابط.",
+      "accepts_applications": "المؤسسين بيقدّموا بملفهم على تشبيك والمسرّعة بتراجعهم من لوحتها. رابط صفحة المنظّم بيفضل موجود.",
+      "organization_id": "المسرّعة صاحبة البرنامج، وهي اللي بتشوف المتقدمين."
     },
     "no_limit": "بدون حد",
     "section_basics": "الأساسيات",
@@ -812,6 +836,92 @@
     "save_changes": "احفظ التعديلات",
     "save_draft": "احفظ كمسودة",
     "publish": "انشر وابدأ المطابقة",
-    "publish_note": "النشر بيبدأ المطابقة فورًا، والترشيحات بتوصل للشركات المناسبة."
+    "publish_note": "النشر بيبدأ المطابقة فورًا، والترشيحات بتوصل للشركات المناسبة.",
+    "nav_organizations": "المسرّعات",
+    "no_organization": "لا يوجد (منشور من تشبيك)",
+    "posted_by_accelerator": "منشور من المسرّعة",
+    "awaiting_review": "مستني مراجعة",
+    "review_requested_notice": "المسرّعة بعتت المسودة دي للمراجعة. النشر بيبدأ المطابقة والترشيحات بتوصل للشركات المناسبة.",
+    "orgs_description": "المسرّعات اللي بتنزّل برامجها بنفسها وبتراجع المتقدمين. ضيف الأعضاء بالإيميل اللي سجّلوا بيه.",
+    "org_new": "ضيف مسرّعة",
+    "org_name": "اسم المسرّعة",
+    "org_website": "الموقع",
+    "org_can_publish": "تنشر من غير مراجعة",
+    "org_create": "إضافة",
+    "org_programs": "البرامج: {count}",
+    "org_publishes": "بتنشر مباشرة",
+    "org_reviewed": "برامجها بتتراجع الأول",
+    "org_require_review": "خلّيها بمراجعة",
+    "org_allow_publish": "اسمح بالنشر المباشر",
+    "org_members": "الأعضاء",
+    "org_no_members": "لسه مفيش أعضاء.",
+    "org_member_email": "إيميل تسجيل العضو",
+    "org_add_member": "ضيف عضو",
+    "org_member_hint": "الشخص بيسجّل على تشبيك الأول (من غير شركة)، وبعدين تضيفه هنا. مفيش إيميل بيتبعت.",
+    "org_none": "لسه مفيش مسرّعات",
+    "org_notices": {
+      "org_created": "اتضافت المسرّعة.",
+      "org_updated": "اتحدّث إعداد النشر.",
+      "org_invalid": "راجع الاسم والموقع.",
+      "org_failed": "معرفناش نضيف المسرّعة.",
+      "member_added": "اتضاف العضو.",
+      "member_removed": "اتشال العضو.",
+      "member_not_found": "مفيش حساب بالإيميل ده. خلّيه يسجّل الأول.",
+      "member_exists": "عضو بالفعل.",
+      "member_failed": "معرفناش نضيف العضو."
+    }
+  },
+  "org": {
+    "title": "لوحة المسرّعة",
+    "description": "نزّل برامجك، وراجع الشركات الناشئة اللي بتقدّم واعمل قائمة مختصرة.",
+    "new_program": "برنامج جديد",
+    "new_description": "اكتب بيانات البرنامج مرة واحدة، والمؤسسين المناسبين هيترشّح لهم أول ما ينزل.",
+    "organizer_locked": "برامجك بتظهر دايمًا باسم المسرّعة.",
+    "submit_for_review": "ابعت للمراجعة",
+    "review_note": "فريق تشبيك بيراجع البرامج الجديدة قبل ما تنزل، غالبًا خلال يوم عمل.",
+    "review_explainer": "البرامج الجديدة بيراجعها فريق تشبيك قبل ما تنزل للمؤسسين. تقدر تعدّلها في أي وقت.",
+    "status_in_review": "تحت المراجعة",
+    "status_live": "منشور",
+    "switch_label": "المسرّعات",
+    "stat_live": "برامج منشورة",
+    "stat_applicants": "المتقدمين",
+    "stat_new": "لسه متراجعوش",
+    "col_program": "البرنامج",
+    "col_applicants": "المتقدمين",
+    "col_actions": "إجراءات",
+    "new_count": "({count} جديد)",
+    "external_only": "على موقعكم",
+    "view_applicants": "المتقدمين",
+    "empty_title": "لسه مفيش برامج",
+    "empty_body": "نزّل أول برنامج، والمؤسسين يقدروا يقدّموا بملفهم على تشبيك.",
+    "deleted_notice": "اتمسحت المسودة.",
+    "applicants_count": "المتقدمين ({count})",
+    "close_program": "اقفل التقديم",
+    "delete_draft": "امسح المسودة",
+    "review_notice": "اتبعت للمراجعة. تقدر تكمّل تعديل فيه.",
+    "in_review_banner": "المسودة دي عند فريق تشبيك للمراجعة.",
+    "errors": {
+      "needs_review": "برامجك بتنزل بعد مراجعة فريق تشبيك.",
+      "review_failed": "معرفناش نبعته للمراجعة. اتأكد إن آخر ميعاد للتقديم لسه مجاش."
+    },
+    "applicants_title": "المتقدمين",
+    "applicants_description": "{total} شركة قدّمت. فلتر واعمل قائمة مختصرة واكتب ملاحظاتك.",
+    "download_csv": "نزّل CSV",
+    "filter_status": "فلتر بالحالة",
+    "filter_search": "دوّر بالاسم أو المؤسس أو الرسالة",
+    "filter_stage": "أي مرحلة",
+    "filter_sector": "أي قطاع",
+    "filter_country": "أي دولة",
+    "filter_raising": "بتجمع تمويل دلوقتي",
+    "filter_apply": "فلتر",
+    "applied_on": "قدّمت {date}",
+    "raising": "بتجمع تمويل",
+    "applicant_note": "رسالتهم",
+    "review_status": "الحالة",
+    "review_note_label": "ملاحظة داخلية (فريقك بس اللي يشوفها)",
+    "review_save": "حفظ",
+    "no_filtered": "مفيش متقدمين بالفلاتر دي",
+    "no_applicants_title": "لسه مفيش متقدمين",
+    "no_applicants_body": "المتقدمين هيظهروا هنا أول ما المؤسسين يقدّموا."
   }
 }

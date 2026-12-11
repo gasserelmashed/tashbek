@@ -18,10 +18,11 @@ export default async function EditOpportunityPage({ params, searchParams }: { pa
   const { id } = await params;
   const saved = one((await searchParams).saved);
   const supabase = await serverClient();
-  const [{ data }, sectors, { data: runs }] = await Promise.all([
+  const [{ data }, sectors, { data: runs }, { data: orgs }] = await Promise.all([
     supabase.from("opportunities").select("*").eq("id", id).maybeSingle(),
     getSectors(),
     supabase.from("match_runs").select("*").eq("opportunity_id", id).order("started_at", { ascending: false }).limit(5),
+    supabase.from("organizations").select("id,name").order("name"),
   ]);
   if (!data) notFound();
   const o = data as Opportunity;
@@ -48,6 +49,7 @@ export default async function EditOpportunityPage({ params, searchParams }: { pa
         }
       />
       <AdminNav locale={locale} current="opportunities" />
+      {o.status === "draft" && o.review_requested_at ? <Alert tone="info">{t("admin.review_requested_notice")}</Alert> : null}
       {saved === "published" ? <Alert tone="success">{t("admin.published_notice")}</Alert> : saved ? <Alert tone="success">{t("admin.saved_notice")}</Alert> : null}
       {runs?.length ? (
         <Card className="overflow-x-auto">
@@ -67,7 +69,7 @@ export default async function EditOpportunityPage({ params, searchParams }: { pa
           {runs[0]?.error ? <p className="mt-2 text-sm text-danger" dir="ltr">{runs[0].error}</p> : null}
         </Card>
       ) : null}
-      <OpportunityForm id={o.id} initial={initial} sectors={sectors} countries={countryOptions(locale)} status={o.status} />
+      <OpportunityForm id={o.id} initial={initial} sectors={sectors} countries={countryOptions(locale)} status={o.status} organizations={orgs ?? []} />
     </Container>
   );
 }

@@ -48,16 +48,17 @@ export async function Header({ locale }: { locale: Locale }) {
     links.unshift({ href: "/dashboard", label: t("nav.dashboard") });
     links.splice(2, 0, { href: "/matches", label: t("nav.matches") }, { href: "/saved", label: t("nav.saved") });
   }
+  if (viewer?.organizations.length) links.push({ href: "/org", label: t("nav.accelerator") });
   if (viewer?.role === "operator") links.push({ href: "/admin", label: t("nav.admin") });
 
   const accountMenu = viewer ? (
     <details className="relative">
       <summary className={cn(navLink, "cursor-pointer list-none")} aria-label={t("nav.account_menu")}>
-        <span className="max-w-40 truncate">{viewer.company?.company_name ?? viewer.email}</span>
+        <span className="max-w-40 truncate">{viewer.company?.company_name ?? viewer.organizations[0]?.name ?? viewer.email}</span>
       </summary>
       <div className="absolute end-0 z-40 mt-2 w-56 rounded-lg border border-line bg-surface p-1 shadow-lg">
         {viewer.company ? <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : null}
-        {!viewer.company ? <Link className={cn(navLink, "w-full")} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
+        {!viewer.company && !viewer.organizations.length ? <Link className={cn(navLink, "w-full")} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
         <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/notifications")}>{t("nav.notification_settings")}</Link>
         <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/account")}>{t("nav.account")}</Link>
         <form action={signOut}>
@@ -103,7 +104,7 @@ export async function Header({ locale }: { locale: Locale }) {
               <hr className="my-1 border-line" />
               {viewer ? (
                 <div className="flex flex-col">
-                  {viewer.company ? <Link className={navLink} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : <Link className={navLink} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link>}
+                  {viewer.company ? <Link className={navLink} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : !viewer.organizations.length ? <Link className={navLink} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
                   <Link className={navLink} href={href(locale, "/settings/notifications")}>{t("nav.notification_settings")}</Link>
                   <Link className={navLink} href={href(locale, "/settings/account")}>{t("nav.account")}</Link>
                   <form action={signOut}>

@@ -11,6 +11,7 @@ import {
 import { opportunitySchema } from "@/lib/validation/opportunity";
 import { flattenErrors, type FieldErrors } from "@/lib/validation/company";
 import { previewOpportunity, saveOpportunity, type Preview } from "@/lib/actions/operator";
+import { saveOrgOpportunity } from "@/lib/actions/org";
 import type { Sector } from "@/lib/types";
 import type { CountryOption } from "@/lib/i18n";
 import { Button } from "../ui/button";
@@ -25,18 +26,27 @@ const DEFAULTS: Values = {
   cost_to_apply: "free", benefit_types: [], benefit_amount_band: "", takes_equity: false, equity_percentage: "",
   eligible_sectors: [], eligible_stages: [], eligible_countries: [], eligible_business_models: [], max_company_age_years: "",
   requires_legal_registration: false, max_funding_raised: "", max_revenue: "", min_team_size: "", max_team_size: "",
-  required_languages: [], eligibility_notes: "",
+  required_languages: [], eligibility_notes: "", accepts_applications: false, organization_id: "",
 };
 
-export function OpportunityForm({ id, initial, sectors, countries, status }: {
+type Intent = "draft" | "publish" | "review";
+
+export function OpportunityForm({ id, initial, sectors, countries, status, mode = "admin", organizations, org }: {
   id?: string; initial?: Values; sectors: Sector[]; status?: string;
   /** Built on the server (countryOptions) so names match between server render and hydration. */
   countries: CountryOption[];
+  /** "org": an accelerator editing its own program (no matching preview, organizer is the accelerator). */
+  mode?: "admin" | "org";
+  /** Admin only: accelerators an opportunity can belong to. */
+  organizations?: { id: string; name: string }[];
+  /** Org mode: the accelerator. */
+  org?: { id: string; name: string; can_publish: boolean };
 }) {
+  const isOrg = mode === "org";
   const t = useTranslations();
   const locale = useLang();
   const router = useRouter();
-  const [values, setValues] = useState<Values>({ ...DEFAULTS, ...(initial ?? {}) });
+  const [values, setValues] = useState<Values>({ ...DEFAULTS, ...(isOrg && org ? { organizer_name: org.name } : {}), ...(initial ?? {}) });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -66,15 +76,18 @@ export function OpportunityForm({ id, initial, sectors, countries, status }: {
     });
   };
 
-  const save = (publish: boolean) => {
+  const save = (intent: Intent) => {
     if (!check()) return;
     start(async () => {
-      const r = await saveOpportunity({ id, locale, values, publish });
+      const r = isOrg && org
+        ? await saveOrgOpportunity({ id, locale, orgId: org.id, values, intent })
+        : await saveOpportunity({ id, locale, values, publish: intent === "publish" });
       if (r?.errors) setErrors(r.errors);
       else if (r?.message) setMessage(r.message);
       else if (r?.id) {
         setMessage(null);
-        router.push(`/${locale}/admin/opportunities/${r.id}?saved=${publish ? "published" : "draft"}`);
+        const saved = intent === "publish" ? "published" : intent === "review" ? "review" : "draft";
+        router.push(`/${locale}/${isOrg ? "org" : "admin"}/opportunities/${r.id}?saved=${saved}`);
         router.refresh();
       }
     });
@@ -113,8 +126,8 @@ export function OpportunityForm({ id, initial, sectors, countries, status }: {
           <Field id="deadline" label={t("admin.fields.deadline")} error={err("deadline")} required>
             {(a) => <Input {...a} type="date" value={str("deadline")} onChange={(e) => set("deadline")(e.target.value)} />}
           </Field>
-          <Field id="organizer_name" label={t("admin.fields.organizer_name")} error={err("organizer_name")} required>
-            {(a) => <Input {...a} value={str("organizer_name")} onChange={(e) => set("organizer_name")(e.target.value)} />}
+          <Field id="organizer_name" label={t("admin.fields.organizer_name")} hint={isOrg ? t("org.organizer_locked") : undefined} error={err("organizer_name")} required>
+            {(a) => <Input {...a} value={str("organizer_name")} readOnly={isOrg} onChange={(e) => set("organizer_name")(e.target.value)} />}
           </Field>
           <Field id="organizer_url" label={t("admin.fields.organizer_url")} error={err("organizer_url")} optionalLabel={optional}>
             {(a) => <Input {...a} dir="ltr" type="url" value={str("organizer_url")} onChange={(e) => set("organizer_url")(e.target.value)} />}
@@ -126,6 +139,18 @@ export function OpportunityForm({ id, initial, sectors, countries, status }: {
             {(a) => <Input {...a} type="date" value={str("starts_on")} onChange={(e) => set("starts_on")(e.target.value)} />}
           </Field>
         </div>
+        <Checkbox id="accepts_applications" label={t("admin.fields.accepts_applications")} hint={t("admin.hints.accepts_applications")}
+          checked={values.accepts_applications === true} onChange={set("accepts_applications")} />
+        {!isOrg && organizations?.length ? (
+          <Field id="organization_id" label={t("admin.fields.organization_id")} hint={t("admin.hints.organization_id")} error={err("organization_id")} optionalLabel={optional}>
+            {(a) => (
+              <Select {...a} value={str("organization_id")} onChange={(e) => set("organization_id")(e.target.value)}>
+                <option value="">{t("admin.no_organization")}</option>
+                {organizations.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              </Select>
+            )}
+          </Field>
+        ) : null}
         <Field id="description_ar" label={t("admin.fields.description_ar")} hint={t("admin.hints.markdown")} error={err("description_ar")} required>
           {(a) => <Textarea {...a} dir="rtl" lang="ar" rows={8} value={str("description_ar")} onChange={(e) => set("description_ar")(e.target.value)} />}
         </Field>
@@ -197,7 +222,7 @@ export function OpportunityForm({ id, initial, sectors, countries, status }: {
         </Field>
       </Card>
 
-      <Card className="space-y-3">
+      {!isOrg ? <Card className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">{t("admin.preview_title")}</h2>
           <Button variant="secondary" onClick={runPreview} disabled={pending}>{t("admin.preview_button")}</Button>
@@ -219,13 +244,17 @@ export function OpportunityForm({ id, initial, sectors, countries, status }: {
             ) : null}
           </div>
         ) : null}
-      </Card>
+      </Card> : null}
 
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" onClick={() => save(false)} disabled={pending}>{status === "published" ? t("admin.save_changes") : t("admin.save_draft")}</Button>
-        {status !== "published" ? <Button onClick={() => save(true)} disabled={pending}>{t("admin.publish")}</Button> : null}
+        <Button variant="secondary" onClick={() => save("draft")} disabled={pending}>{status === "published" || status === "closed" ? t("admin.save_changes") : t("admin.save_draft")}</Button>
+        {status !== "published" && status !== "closed" ? (
+          isOrg && !org?.can_publish
+            ? <Button onClick={() => save("review")} disabled={pending}>{t("org.submit_for_review")}</Button>
+            : <Button onClick={() => save("publish")} disabled={pending}>{t("admin.publish")}</Button>
+        ) : null}
       </div>
-      {status !== "published" ? <p className="text-end text-xs text-muted">{t("admin.publish_note")}</p> : null}
+      {status !== "published" && status !== "closed" ? <p className="text-end text-xs text-muted">{isOrg && !org?.can_publish ? t("org.review_note") : t("admin.publish_note")}</p> : null}
     </form>
   );
 }

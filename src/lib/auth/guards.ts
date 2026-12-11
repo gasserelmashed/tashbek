@@ -22,3 +22,11 @@ export async function requireOperator(locale: Locale) {
   if (viewer.role !== "operator") redirect(href(locale, "/dashboard"));
   return viewer;
 }
+
+/** An accelerator member. `orgId` picks one when the account belongs to several (defaults to the first). */
+export async function requireOrgMember(locale: Locale, orgId?: string | null) {
+  const viewer = await requireUser(locale, "/org");
+  if (!viewer.organizations.length) redirect(href(locale, viewer.company ? "/dashboard" : "/onboarding"));
+  const org = viewer.organizations.find((o) => o.id === orgId) ?? viewer.organizations[0];
+  return { viewer, org };
+}
