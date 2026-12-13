@@ -6,6 +6,7 @@ import { countryOptions } from "@/lib/i18n";
 import { pageI18n } from "@/lib/page";
 import { Container, PageHeader } from "@/components/ui/card";
 import { CompanyForm } from "@/components/company/company-form";
+import { CompanyTabs } from "@/components/company/company-tabs";
 import { buttonVariants } from "@/components/ui/button";
 
 export async function generateMetadata() {
@@ -24,6 +25,7 @@ export default async function CompanySettingsPage() {
         description={t("settings.company.description")}
         actions={viewer.company.is_public ? <Link href={`/${locale}/companies/${viewer.company.slug}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>{t("settings.company.view_public")}</Link> : null}
       />
+      <CompanyTabs locale={locale} current="profile" labels={{ profile: t("investor.tabs.profile"), investors: t("investor.tabs.investors"), nav: t("investor.tabs.nav") }} />
       <CompanyForm mode="update" userId={viewer.id} sectors={sectors} countries={countryOptions(locale)} initial={companyToValues(viewer.company)} />
     </Container>
   );

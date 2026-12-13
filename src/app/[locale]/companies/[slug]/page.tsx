@@ -7,6 +7,9 @@ import { pageI18n } from "@/lib/page";
 import { Badge, Card, Container } from "@/components/ui/card";
 import { CompanyLogo } from "@/components/companies/company-card";
 import { ContactReveal } from "@/components/companies/contact-reveal";
+import { InvestorPanel } from "@/components/company/investor-panel";
+import { serverClient } from "@/lib/supabase/server";
+import type { InvestorProfile } from "@/lib/investor";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,6 +22,12 @@ export default async function CompanyPage({ params }: Props) {
   const { locale, t } = await pageI18n();
   const [c, sectors, viewer] = await Promise.all([getPublicCompany(decodeURIComponent((await params).slug)), getSectors(), getViewer()]);
   if (!c) notFound();
+  // Investor data is private for now: only the company's owner and the platform team see it (RLS enforces this too).
+  const isOwner = viewer?.company?.id === c.id;
+  const canSeeInvestorData = isOwner || viewer?.role === "operator";
+  const investor = canSeeInvestorData
+    ? ((await (await serverClient()).from("company_investor_profiles").select("*").eq("company_id", c.id).maybeSingle()).data as InvestorProfile | null)
+    : null;
   const facts: [string, string][] = [
     [t("company.fields.stage"), t(`enums.stage.${c.stage}`)],
     [t("company.fields.sectors"), c.sectors.map((s) => sectorName(sectors, s, locale)).join("، ")],
@@ -74,6 +83,7 @@ export default async function CompanyPage({ params }: Props) {
           </Card>
         </aside>
       </div>
+      {canSeeInvestorData ? <InvestorPanel row={investor} locale={locale} t={t as unknown as Parameters<typeof InvestorPanel>[0]["t"]} isOwner={isOwner} /> : null}
     </Container>
   );
 }

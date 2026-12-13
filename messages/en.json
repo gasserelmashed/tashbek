@@ -487,7 +487,13 @@
     "logo_upload": "Logo upload failed. Please try again.",
     "org_description": "Tell us a little more (at least 20 characters).",
     "phone": "Enter a valid phone number, digits only (a leading + is fine).",
-    "consent_terms": "Please accept the terms and privacy policy."
+    "consent_terms": "Please accept the terms and privacy policy.",
+    "number": "Enter a number only.",
+    "whole_number": "Enter a whole number.",
+    "number_range": "That number is outside the allowed range.",
+    "month": "Choose the month.",
+    "total_over_100": "The total is over 100%.",
+    "too_many_rows": "Too many rows."
   },
   "legal": {
     "updated": "Last updated: December 2026",
@@ -1135,5 +1141,331 @@
     "resend": "Resend",
     "revoke": "Cancel",
     "no_pending": "No pending invitations."
+  },
+  "investor": {
+    "title": "Investor data",
+    "description": "The numbers and answers investors ask for, in one place. All optional: fill in what you have and come back later.",
+    "tabs": {
+      "profile": "Company profile",
+      "investors": "Investor data",
+      "nav": "Company profile sections"
+    },
+    "private_title": "This data is private",
+    "private_body": "Only you and the Tashbek team can see it. It isn't on your public page or shown to accelerators. We'll ask you before sharing it with any investor.",
+    "progress": "Investor data completeness",
+    "progress_count": "{filled} of {total}",
+    "section_count": "{filled} of {total}",
+    "save_note": "You can save at any time, even with one field filled.",
+    "remove_row": "Remove",
+    "fields": {
+      "currency": "Currency",
+      "metrics_as_of": "Figures as of",
+      "mrr": "Monthly recurring revenue (MRR)",
+      "arr": "Annual recurring revenue (ARR)",
+      "revenue_last_12m": "Revenue, last 12 months",
+      "revenue_last_fiscal_year": "Revenue, last fiscal year",
+      "revenue_forecast_next_12m": "Forecast revenue, next 12 months",
+      "gmv_monthly": "Monthly GMV",
+      "mom_growth_pct": "Month-on-month growth",
+      "yoy_growth_pct": "Year-on-year growth",
+      "total_customers": "Total customers",
+      "paying_customers": "Paying customers",
+      "monthly_active_users": "Monthly active users",
+      "registered_users": "Registered users",
+      "monthly_churn_pct": "Monthly churn",
+      "net_revenue_retention_pct": "Net revenue retention (NRR)",
+      "gross_margin_pct": "Gross margin",
+      "traction_highlights": "Traction highlights",
+      "arpu": "Average revenue per customer per month (ARPU)",
+      "avg_contract_value": "Average contract value",
+      "cac": "Customer acquisition cost (CAC)",
+      "ltv": "Customer lifetime value (LTV)",
+      "payback_months": "CAC payback (months)",
+      "contribution_margin_pct": "Contribution margin",
+      "sales_cycle_days": "Sales cycle (days)",
+      "monthly_burn": "Monthly net burn",
+      "cash_in_bank": "Cash in bank",
+      "runway_months": "Runway (months)",
+      "is_profitable": "Profitable?",
+      "net_income_last_12m": "Net profit or loss, last 12 months",
+      "breakeven_target": "Expected break-even date",
+      "raise_round": "Round you're raising",
+      "raise_instrument": "Instrument",
+      "raise_amount": "Amount you're raising",
+      "pre_money_valuation": "Pre-money valuation",
+      "valuation_cap": "Valuation cap (SAFE or note)",
+      "discount_pct": "Discount (SAFE or note)",
+      "min_ticket": "Minimum ticket",
+      "committed_amount": "Amount committed so far",
+      "raise_close_date": "Target close date",
+      "use_of_funds": "Use of funds",
+      "uof_product_pct": "Share: product and tech",
+      "uof_marketing_pct": "Share: marketing and sales",
+      "uof_team_pct": "Share: hiring",
+      "uof_operations_pct": "Share: operations",
+      "uof_other_pct": "Share: other",
+      "raise_milestones": "Milestones this raise gets you to",
+      "investor_types_sought": "Investors you're looking for",
+      "total_raised": "Total raised to date",
+      "founders_ownership_pct": "Founders' ownership",
+      "investors_ownership_pct": "Investors' ownership",
+      "esop_pct": "Employee option pool (ESOP)",
+      "cap_table_notes": "Cap table notes",
+      "employees_full_time": "Full-time employees",
+      "employees_part_time": "Part-time or freelance staff",
+      "planned_hires_12m": "Planned hires, next 12 months",
+      "team_highlights": "Team background",
+      "advisors": "Advisors",
+      "key_hires_needed": "Key hires you need",
+      "problem": "Problem",
+      "solution": "Solution",
+      "product_status": "Product status",
+      "product_launch_date": "Product launch date",
+      "competitive_advantage": "Competitive advantage",
+      "competitors": "Competitors",
+      "tam_usd": "Total addressable market (TAM)",
+      "sam_usd": "Serviceable market (SAM)",
+      "som_usd": "Obtainable market (SOM)",
+      "market_notes": "Market size sources and method",
+      "why_now": "Why now?",
+      "ip_notes": "Patents or trademarks",
+      "revenue_models": "How you make money",
+      "pricing": "Pricing",
+      "go_to_market": "Go-to-market",
+      "key_partnerships": "Key partnerships",
+      "legal_name": "Legal company name",
+      "entity_type": "Legal entity type",
+      "holding_country": "Holding company country (if any)",
+      "incorporation_date": "Incorporation date",
+      "pitch_deck_url": "Pitch deck link",
+      "data_room_url": "Data room link",
+      "financial_model_url": "Financial model link",
+      "one_pager_url": "One-pager link",
+      "demo_url": "Product demo link",
+      "pitch_video_url": "Pitch video link",
+      "exit_strategy": "Exit strategy",
+      "key_risks": "Key risks and how you handle them"
+    },
+    "hints": {
+      "currency": "All amounts on this page use this currency, except market size, which is in US dollars.",
+      "metrics_as_of": "Investors want to know how fresh the numbers are.",
+      "mrr": "Revenue that repeats every month from subscriptions or contracts.",
+      "mom_growth_pct": "Average revenue growth from one month to the next, for example over the last 3 months.",
+      "monthly_churn_pct": "Out of every 100 customers, how many leave each month.",
+      "net_revenue_retention_pct": "Today's revenue from last year's customers compared with a year ago. Over 100% means they spend more.",
+      "gross_margin_pct": "(Revenue minus direct costs) divided by revenue.",
+      "cac": "Sales and marketing spend divided by new customers.",
+      "ltv": "Average revenue (or profit) a customer brings over their whole time with you.",
+      "monthly_burn": "Monthly spend minus revenue.",
+      "runway_months": "Cash divided by monthly burn.",
+      "pre_money_valuation": "Leave blank if you haven't set it.",
+      "uof_product_pct": "The five shares together can't pass 100%.",
+      "tam_usd": "In US dollars.",
+      "pitch_deck_url": "A Google Drive, DocSend or other link. Make sure an investor can open it.",
+      "esop_pct": "The three ownership shares together can't pass 100%.",
+      "total_raised": "Everything since the start: grants, prizes, friends and family, investors."
+    },
+    "sections": {
+      "traction": {
+        "title": "Revenue and traction",
+        "description": "What investors ask first: revenue, customers and growth, month by month."
+      },
+      "unit_economics": {
+        "title": "Unit economics",
+        "description": "What one customer costs you and what they bring in."
+      },
+      "finances": {
+        "title": "Financial position",
+        "description": "Cash, burn and runway."
+      },
+      "raise": {
+        "title": "Current raise",
+        "description": "If you're raising now: how much, on what terms, and what it's for."
+      },
+      "funding_history": {
+        "title": "Funding history and cap table",
+        "description": "What you've raised before and who owns what."
+      },
+      "team": {
+        "title": "Team",
+        "description": "Founders, staff and experience."
+      },
+      "product_market": {
+        "title": "Product and market",
+        "description": "Problem, solution, competitors and market size."
+      },
+      "business_model": {
+        "title": "Business model",
+        "description": "How you earn, price and reach customers."
+      },
+      "legal": {
+        "title": "Legal entity",
+        "description": "Legal name, entity type and country."
+      },
+      "documents": {
+        "title": "Documents and links",
+        "description": "Deck, data room, risks and exit plan."
+      }
+    },
+    "options": {
+      "currency": {
+        "EGP": "Egyptian pound (EGP)",
+        "USD": "US dollar (USD)",
+        "EUR": "Euro (EUR)",
+        "GBP": "Pound sterling (GBP)",
+        "SAR": "Saudi riyal (SAR)",
+        "AED": "UAE dirham (AED)",
+        "KWD": "Kuwaiti dinar (KWD)",
+        "QAR": "Qatari riyal (QAR)",
+        "BHD": "Bahraini dinar (BHD)",
+        "OMR": "Omani rial (OMR)",
+        "JOD": "Jordanian dinar (JOD)",
+        "MAD": "Moroccan dirham (MAD)",
+        "TND": "Tunisian dinar (TND)",
+        "NGN": "Nigerian naira (NGN)",
+        "KES": "Kenyan shilling (KES)"
+      },
+      "entity_type": {
+        "llc": "Limited liability company (LLC)",
+        "joint_stock": "Joint stock company",
+        "sole_proprietorship": "Sole proprietorship",
+        "partnership": "Partnership",
+        "foreign_holding": "Holding company abroad (Delaware, ADGM, DIFC...)",
+        "non_profit": "Non-profit",
+        "other": "Other"
+      },
+      "product_status": {
+        "concept": "Concept",
+        "prototype": "Prototype",
+        "mvp": "MVP",
+        "beta": "Beta with users",
+        "launched": "Launched",
+        "scaling": "Scaling"
+      },
+      "revenue_model": {
+        "subscription": "Subscription",
+        "transaction_fee": "Transaction fee",
+        "commission": "Commission",
+        "one_time_sale": "One-time sale",
+        "usage_based": "Usage-based",
+        "licensing": "Licensing",
+        "advertising": "Advertising",
+        "services": "Services",
+        "other": "Other"
+      },
+      "raise_round": {
+        "pre_seed": "Pre-seed",
+        "seed": "Seed",
+        "bridge": "Bridge",
+        "series_a": "Series A",
+        "series_b_plus": "Series B or later",
+        "grant": "Grant",
+        "other": "Other"
+      },
+      "past_round": {
+        "friends_family": "Friends and family",
+        "angel": "Angel",
+        "pre_seed": "Pre-seed",
+        "seed": "Seed",
+        "bridge": "Bridge",
+        "series_a": "Series A",
+        "series_b_plus": "Series B or later",
+        "grant": "Grant",
+        "competition_prize": "Competition prize",
+        "other": "Other"
+      },
+      "instrument": {
+        "equity": "Equity",
+        "safe": "SAFE",
+        "convertible_note": "Convertible note",
+        "revenue_based": "Revenue-based financing",
+        "debt": "Debt",
+        "grant": "Grant",
+        "undecided": "Not decided yet"
+      },
+      "investor_type": {
+        "angel": "Angel investors",
+        "vc": "Venture capital",
+        "corporate": "Corporate",
+        "family_office": "Family office",
+        "accelerator": "Accelerator",
+        "government": "Government or grant body",
+        "strategic": "Strategic partner",
+        "crowdfunding": "Crowdfunding"
+      }
+    },
+    "lists": {
+      "founders": {
+        "title": "Founders",
+        "hint": "Each founder's name, role, share and LinkedIn. Up to 8.",
+        "add": "Add a founder",
+        "row": "Founder {n}",
+        "cols": {
+          "name": "Name",
+          "role": "Role",
+          "linkedin_url": "LinkedIn",
+          "equity_pct": "Ownership",
+          "full_time": "Full time?"
+        }
+      },
+      "monthly_metrics": {
+        "title": "Month by month",
+        "hint": "The last 6 to 12 months show growth better than any single number. Up to 36 months.",
+        "add": "Add a month",
+        "row": "Month {n}",
+        "cols": {
+          "month": "Month",
+          "revenue": "Revenue",
+          "customers": "Customers",
+          "active_users": "Active users",
+          "burn": "Burn"
+        }
+      },
+      "funding_rounds": {
+        "title": "Past funding rounds",
+        "hint": "Every round or grant you've taken. Up to 15.",
+        "add": "Add a round",
+        "row": "Round {n}",
+        "cols": {
+          "round": "Round",
+          "month": "Month",
+          "amount": "Amount",
+          "instrument": "Instrument",
+          "post_money_valuation": "Post-money valuation",
+          "lead_investor": "Lead investor",
+          "investors": "Other investors"
+        }
+      }
+    },
+    "derived": {
+      "arr_from_mrr": "MRR × 12 = {value}",
+      "use_it": "Use it",
+      "ltv_cac": "LTV to CAC: {ratio} (investors like 3 or more)",
+      "runway": "Cash ÷ burn = {months} months of runway",
+      "uof_total": "Use of funds adds up to {total}%",
+      "committed_share": "{pct}% of the round is committed",
+      "ownership_total": "Ownership adds up to {total}%"
+    },
+    "panel": {
+      "title": "Investor data",
+      "private_badge": "Private: you and the Tashbek team only",
+      "edit": "Edit",
+      "summary": "{filled} of {total} fields filled",
+      "as_of": "figures as of {date}",
+      "empty": "No investor data yet. Add revenue, growth and funding so you're ready when the investors section opens.",
+      "add": "Add investor data",
+      "equity": "{pct}% ownership",
+      "full_time": "Full time",
+      "part_time": "Part time",
+      "post_money": "post-money {value}",
+      "lead": "led by {name}"
+    },
+    "dashboard": {
+      "title": "Investor data",
+      "body_empty": "Add your numbers (revenue, growth, funding) to be ready for the investors section.",
+      "body_started": "{filled} of {total} fields filled.",
+      "start": "Start →",
+      "continue": "Continue →"
+    }
   }
 }

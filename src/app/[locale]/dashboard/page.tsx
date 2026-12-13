@@ -9,6 +9,7 @@ import type { Match, Opportunity } from "@/lib/types";
 import { Alert, Card, Container, EmptyState, PageHeader, Stars } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { DeadlineText } from "@/components/opportunities/opportunity-card";
+import { investorProgress } from "@/lib/investor";
 
 export async function generateMetadata() {
   const { t } = await pageI18n();
@@ -23,12 +24,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const supabase = await serverClient();
   const today = await todayCairo();
 
-  const [{ data: matchRows }, { data: savedRows }, { data: companyMatches }] = await Promise.all([
+  const [{ data: matchRows }, { data: savedRows }, { data: companyMatches }, { data: investorRow }] = await Promise.all([
     supabase.from("matches").select("*, opportunity:opportunities(*)").eq("kind", "opportunity").eq("company_id", company.id)
       .eq("passed_gate", true).in("state", ["sent", "viewed", "saved"]).order("ai_score", { ascending: false }).order("created_at", { ascending: false }).limit(20),
     supabase.from("saved_opportunities").select("opportunity:opportunities(*)").eq("company_id", company.id),
     supabase.from("matches").select("id").eq("kind", "company").not("sent_at", "is", null).limit(1),
+    supabase.from("company_investor_profiles").select("*").eq("company_id", company.id).maybeSingle(),
   ]);
+  const investor = investorProgress(investorRow as Record<string, unknown> | null);
   const matches = ((matchRows ?? []) as (Match & { opportunity: Opportunity | null })[])
     .filter((m) => m.opportunity && m.opportunity.status === "published" && m.opportunity.deadline >= today).slice(0, 5);
   const closing = ((savedRows ?? []) as unknown as { opportunity: Opportunity | null }[])
@@ -114,6 +117,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                 </div>
               ) : <p className="text-sm text-success">{t("dashboard.profile_complete")}</p>}
               {companyMatches?.length ? <Link href={`/${locale}/matches?tab=companies`} className="block text-sm font-semibold text-primary hover:underline">{t("dashboard.company_match_ready")}</Link> : null}
+            </Card>
+            <Card className="space-y-2">
+              <div className="flex items-center justify-between text-sm"><span>{t("investor.dashboard.title")}</span><span className="font-bold">{investor.percent}%</span></div>
+              <p className="text-sm text-muted">{investor.filled ? t("investor.dashboard.body_started", { filled: investor.filled, total: investor.total }) : t("investor.dashboard.body_empty")}</p>
+              <Link href={`/${locale}/settings/company/investors`} className="block text-sm font-semibold text-primary hover:underline">{investor.filled ? t("investor.dashboard.continue") : t("investor.dashboard.start")}</Link>
             </Card>
           </section>
         </div>

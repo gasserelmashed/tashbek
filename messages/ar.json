@@ -487,7 +487,13 @@
     "logo_upload": "رفع الشعار مانجحش. جرّب تاني.",
     "org_description": "اكتب تفاصيل أكتر شوية (20 حرف على الأقل).",
     "phone": "اكتب رقم تليفون صحيح، أرقام بس (ممكن يبدأ بـ +).",
-    "consent_terms": "لازم توافق على الشروط وسياسة الخصوصية."
+    "consent_terms": "لازم توافق على الشروط وسياسة الخصوصية.",
+    "number": "اكتب رقم بس (من غير حروف).",
+    "whole_number": "اكتب رقم صحيح من غير كسور.",
+    "number_range": "الرقم برّه الحدود المسموحة.",
+    "month": "اختار الشهر.",
+    "total_over_100": "المجموع أكتر من 100%.",
+    "too_many_rows": "عدد الصفوف أكتر من المسموح."
   },
   "legal": {
     "updated": "آخر تحديث: ديسمبر 2026",
@@ -1135,5 +1141,331 @@
     "resend": "ابعت تاني",
     "revoke": "إلغاء",
     "no_pending": "مفيش دعوات مستنية."
+  },
+  "investor": {
+    "title": "بيانات المستثمرين",
+    "description": "كل الأرقام والإجابات اللي المستثمر بيسأل عنها في مكان واحد. كلها اختيارية، املا اللي عندك وكمّل بعدين.",
+    "tabs": {
+      "profile": "ملف الشركة",
+      "investors": "بيانات المستثمرين",
+      "nav": "أقسام ملف الشركة"
+    },
+    "private_title": "البيانات دي خاصة",
+    "private_body": "بتظهر ليك ولفريق تشبيك بس. مش بتظهر في صفحتك العامة ولا للمسرّعات. هنسألك قبل ما نشاركها مع أي مستثمر.",
+    "progress": "اكتمال بيانات المستثمرين",
+    "progress_count": "{filled} من {total}",
+    "section_count": "{filled} من {total}",
+    "save_note": "تقدر تحفظ في أي وقت، حتى لو ملّيت خانة واحدة.",
+    "remove_row": "شيل",
+    "fields": {
+      "currency": "العملة",
+      "metrics_as_of": "الأرقام دي محدّثة لحد",
+      "mrr": "الإيراد الشهري المتكرر MRR",
+      "arr": "الإيراد السنوي المتكرر ARR",
+      "revenue_last_12m": "إيرادات آخر 12 شهر",
+      "revenue_last_fiscal_year": "إيرادات آخر سنة مالية",
+      "revenue_forecast_next_12m": "الإيرادات المتوقعة في الـ12 شهر الجايين",
+      "gmv_monthly": "حجم المعاملات الشهري GMV",
+      "mom_growth_pct": "النمو الشهري",
+      "yoy_growth_pct": "النمو السنوي",
+      "total_customers": "إجمالي العملاء",
+      "paying_customers": "العملاء اللي بيدفعوا",
+      "monthly_active_users": "المستخدمين النشطين شهريًا",
+      "registered_users": "المستخدمين المسجلين",
+      "monthly_churn_pct": "نسبة فقد العملاء الشهرية (Churn)",
+      "net_revenue_retention_pct": "الاحتفاظ بالإيراد NRR",
+      "gross_margin_pct": "هامش الربح الإجمالي",
+      "traction_highlights": "أهم إنجازات الشركة لحد دلوقتي",
+      "arpu": "متوسط الإيراد من العميل شهريًا ARPU",
+      "avg_contract_value": "متوسط قيمة العقد",
+      "cac": "تكلفة جلب العميل CAC",
+      "ltv": "قيمة العميل على مدى عمره LTV",
+      "payback_months": "مدة استرداد تكلفة العميل (شهور)",
+      "contribution_margin_pct": "هامش المساهمة",
+      "sales_cycle_days": "مدة دورة البيع (أيام)",
+      "monthly_burn": "الحرق الشهري (صافي المصروف)",
+      "cash_in_bank": "الكاش المتاح دلوقتي",
+      "runway_months": "الـ Runway (شهور)",
+      "is_profitable": "الشركة بتكسب؟",
+      "net_income_last_12m": "صافي الربح أو الخسارة آخر 12 شهر",
+      "breakeven_target": "متوقع تكسب/تتعادل إمتى",
+      "raise_round": "الجولة اللي بتجمعها",
+      "raise_instrument": "نوع الاستثمار",
+      "raise_amount": "المبلغ المطلوب",
+      "pre_money_valuation": "التقييم قبل الاستثمار (Pre-money)",
+      "valuation_cap": "سقف التقييم (لو SAFE أو Convertible)",
+      "discount_pct": "نسبة الخصم (لو SAFE أو Convertible)",
+      "min_ticket": "أقل مبلغ استثمار مقبول",
+      "committed_amount": "المبلغ اللي اتلتزم بيه لحد دلوقتي",
+      "raise_close_date": "موعد قفل الجولة",
+      "use_of_funds": "هتصرف الفلوس على إيه",
+      "uof_product_pct": "نسبة المنتج والتطوير",
+      "uof_marketing_pct": "نسبة التسويق والمبيعات",
+      "uof_team_pct": "نسبة التوظيف",
+      "uof_operations_pct": "نسبة التشغيل",
+      "uof_other_pct": "نسبة حاجات تانية",
+      "raise_milestones": "هتوصل لإيه بالفلوس دي",
+      "investor_types_sought": "نوع المستثمر اللي بتدور عليه",
+      "total_raised": "إجمالي التمويل اللي جمعته لحد دلوقتي",
+      "founders_ownership_pct": "نسبة ملكية المؤسسين",
+      "investors_ownership_pct": "نسبة ملكية المستثمرين",
+      "esop_pct": "نسبة أسهم الموظفين ESOP",
+      "cap_table_notes": "ملاحظات عن جدول الملكية",
+      "employees_full_time": "عدد الموظفين بدوام كامل",
+      "employees_part_time": "عدد الموظفين بدوام جزئي أو فريلانس",
+      "planned_hires_12m": "ناوي توظف كام في الـ12 شهر الجايين",
+      "team_highlights": "خبرة الفريق",
+      "advisors": "المستشارين",
+      "key_hires_needed": "أهم وظايف محتاج تملاها",
+      "problem": "المشكلة",
+      "solution": "الحل",
+      "product_status": "حالة المنتج",
+      "product_launch_date": "تاريخ إطلاق المنتج",
+      "competitive_advantage": "ميزتك عن المنافسين",
+      "competitors": "المنافسين",
+      "tam_usd": "حجم السوق الكلي TAM",
+      "sam_usd": "السوق اللي تقدر تخدمه SAM",
+      "som_usd": "الحصة اللي تقدر توصلها SOM",
+      "market_notes": "مصدر أرقام السوق وطريقة حسابها",
+      "why_now": "ليه دلوقتي؟",
+      "ip_notes": "براءات اختراع أو علامات تجارية",
+      "revenue_models": "بتكسب فلوس إزاي",
+      "pricing": "التسعير",
+      "go_to_market": "خطة الوصول للعملاء",
+      "key_partnerships": "أهم الشراكات",
+      "legal_name": "الاسم القانوني للشركة",
+      "entity_type": "الشكل القانوني",
+      "holding_country": "دولة الشركة القابضة (لو فيه)",
+      "incorporation_date": "تاريخ التأسيس الرسمي",
+      "pitch_deck_url": "لينك الـ Pitch deck",
+      "data_room_url": "لينك الـ Data room",
+      "financial_model_url": "لينك النموذج المالي",
+      "one_pager_url": "لينك الـ One-pager",
+      "demo_url": "لينك تجربة المنتج (Demo)",
+      "pitch_video_url": "لينك فيديو العرض",
+      "exit_strategy": "خطة الخروج للمستثمرين",
+      "key_risks": "أهم المخاطر وإزاي هتتعامل معاها"
+    },
+    "hints": {
+      "currency": "كل المبالغ في الصفحة دي بالعملة دي، ما عدا حجم السوق بالدولار.",
+      "metrics_as_of": "المستثمر بيهمه الأرقام دي بتاريخ إمتى.",
+      "mrr": "الإيراد اللي بيتكرر كل شهر من اشتراكات أو عقود.",
+      "mom_growth_pct": "متوسط نمو الإيرادات من شهر للشهر اللي بعده، آخر 3 شهور مثلًا.",
+      "monthly_churn_pct": "من كل 100 عميل، كام بيمشي في الشهر.",
+      "net_revenue_retention_pct": "إيراد العملاء القدام النهارده مقارنة بنفس الوقت السنة اللي فاتت. أكتر من 100% يعني بيزودوا.",
+      "gross_margin_pct": "(الإيراد ناقص التكلفة المباشرة) ÷ الإيراد.",
+      "cac": "كل اللي صرفته على التسويق والمبيعات ÷ عدد العملاء الجداد.",
+      "ltv": "متوسط الإيراد (أو الربح) اللي بيجيبه العميل طول فترة تعامله معاك.",
+      "monthly_burn": "المصروف الشهري ناقص الإيراد.",
+      "runway_months": "الكاش ÷ الحرق الشهري.",
+      "pre_money_valuation": "سيبه فاضي لو لسه مش محدد.",
+      "uof_product_pct": "النسب الخمسة مع بعض متعديش 100%.",
+      "tam_usd": "بالدولار الأمريكي.",
+      "pitch_deck_url": "لينك Google Drive أو DocSend أو أي مكان. اتأكد إن المستثمر يقدر يفتحه.",
+      "esop_pct": "مجموع نسب الملكية التلاتة متعديش 100%.",
+      "total_raised": "كل التمويل من البداية: منح، مسابقات، أصدقاء وعيلة، مستثمرين."
+    },
+    "sections": {
+      "traction": {
+        "title": "الإيرادات والنمو",
+        "description": "أكتر حاجة المستثمر بيسأل عنها: الإيرادات والعملاء والنمو، شهر بشهر."
+      },
+      "unit_economics": {
+        "title": "اقتصاديات العميل",
+        "description": "العميل الواحد بيكلّفك كام وبيجيبلك كام."
+      },
+      "finances": {
+        "title": "الوضع المالي",
+        "description": "الكاش، المصروف، والـ runway."
+      },
+      "raise": {
+        "title": "الجولة الحالية",
+        "description": "لو بتجمع فلوس دلوقتي: كام، بأنهي شروط، وهتصرفها على إيه."
+      },
+      "funding_history": {
+        "title": "التمويل السابق والملكية",
+        "description": "اللي جمعته قبل كده، ومين بيملك كام في الشركة."
+      },
+      "team": {
+        "title": "الفريق",
+        "description": "المؤسسين، الموظفين، والخبرة."
+      },
+      "product_market": {
+        "title": "المنتج والسوق",
+        "description": "المشكلة، الحل، المنافسين، وحجم السوق."
+      },
+      "business_model": {
+        "title": "نموذج العمل",
+        "description": "بتكسب إزاي، بتسعّر إزاي، وبتوصل للعملاء إزاي."
+      },
+      "legal": {
+        "title": "الكيان القانوني",
+        "description": "الاسم القانوني والشكل والدولة."
+      },
+      "documents": {
+        "title": "المستندات واللينكات",
+        "description": "الـ deck، الـ data room، والمخاطر وخطة الخروج."
+      }
+    },
+    "options": {
+      "currency": {
+        "EGP": "جنيه مصري (EGP)",
+        "USD": "دولار أمريكي (USD)",
+        "EUR": "يورو (EUR)",
+        "GBP": "جنيه إسترليني (GBP)",
+        "SAR": "ريال سعودي (SAR)",
+        "AED": "درهم إماراتي (AED)",
+        "KWD": "دينار كويتي (KWD)",
+        "QAR": "ريال قطري (QAR)",
+        "BHD": "دينار بحريني (BHD)",
+        "OMR": "ريال عماني (OMR)",
+        "JOD": "دينار أردني (JOD)",
+        "MAD": "درهم مغربي (MAD)",
+        "TND": "دينار تونسي (TND)",
+        "NGN": "نايرا نيجيري (NGN)",
+        "KES": "شلن كيني (KES)"
+      },
+      "entity_type": {
+        "llc": "شركة ذات مسؤولية محدودة (ذ.م.م)",
+        "joint_stock": "شركة مساهمة",
+        "sole_proprietorship": "منشأة فردية",
+        "partnership": "شركة أشخاص (تضامن أو توصية)",
+        "foreign_holding": "شركة قابضة برّه (ديلاوير، ADGM، DIFC...)",
+        "non_profit": "مؤسسة غير هادفة للربح",
+        "other": "غير كده"
+      },
+      "product_status": {
+        "concept": "فكرة على الورق",
+        "prototype": "نموذج أولي",
+        "mvp": "نسخة أولى MVP",
+        "beta": "نسخة تجريبية مع عملاء",
+        "launched": "متاح في السوق",
+        "scaling": "بيكبر وبيتوسع"
+      },
+      "revenue_model": {
+        "subscription": "اشتراك",
+        "transaction_fee": "رسوم على كل عملية",
+        "commission": "عمولة",
+        "one_time_sale": "بيع مرة واحدة",
+        "usage_based": "حسب الاستخدام",
+        "licensing": "ترخيص",
+        "advertising": "إعلانات",
+        "services": "خدمات",
+        "other": "غير كده"
+      },
+      "raise_round": {
+        "pre_seed": "Pre-seed",
+        "seed": "Seed",
+        "bridge": "جولة تجسيرية (Bridge)",
+        "series_a": "Series A",
+        "series_b_plus": "Series B أو أكتر",
+        "grant": "منحة",
+        "other": "غير كده"
+      },
+      "past_round": {
+        "friends_family": "أصدقاء وعيلة",
+        "angel": "مستثمر ملاك (Angel)",
+        "pre_seed": "Pre-seed",
+        "seed": "Seed",
+        "bridge": "جولة تجسيرية (Bridge)",
+        "series_a": "Series A",
+        "series_b_plus": "Series B أو أكتر",
+        "grant": "منحة",
+        "competition_prize": "جايزة مسابقة",
+        "other": "غير كده"
+      },
+      "instrument": {
+        "equity": "أسهم (Equity)",
+        "safe": "SAFE",
+        "convertible_note": "سند قابل للتحويل",
+        "revenue_based": "تمويل مقابل نسبة من الإيرادات",
+        "debt": "قرض",
+        "grant": "منحة",
+        "undecided": "لسه مش محدد"
+      },
+      "investor_type": {
+        "angel": "مستثمر ملاك (Angel)",
+        "vc": "صندوق استثمار (VC)",
+        "corporate": "شركة كبيرة (CVC)",
+        "family_office": "مكتب عائلي",
+        "accelerator": "مسرّعة أعمال",
+        "government": "جهة حكومية أو منح",
+        "strategic": "شريك استراتيجي",
+        "crowdfunding": "تمويل جماعي"
+      }
+    },
+    "lists": {
+      "founders": {
+        "title": "المؤسسين",
+        "hint": "لكل مؤسس: الاسم والدور ونسبته ولينكد إن. لحد 8.",
+        "add": "ضيف مؤسس",
+        "row": "مؤسس {n}",
+        "cols": {
+          "name": "الاسم",
+          "role": "الدور",
+          "linkedin_url": "لينكد إن",
+          "equity_pct": "نسبة الملكية",
+          "full_time": "متفرّغ؟"
+        }
+      },
+      "monthly_metrics": {
+        "title": "الأرقام شهر بشهر",
+        "hint": "آخر 6 لـ12 شهر بيوضّحوا النمو أحسن من أي رقم لوحده. لحد 36 شهر.",
+        "add": "ضيف شهر",
+        "row": "شهر {n}",
+        "cols": {
+          "month": "الشهر",
+          "revenue": "الإيراد",
+          "customers": "العملاء",
+          "active_users": "المستخدمين النشطين",
+          "burn": "الحرق"
+        }
+      },
+      "funding_rounds": {
+        "title": "جولات التمويل السابقة",
+        "hint": "كل جولة أو منحة أخدتها. لحد 15.",
+        "add": "ضيف جولة",
+        "row": "جولة {n}",
+        "cols": {
+          "round": "نوع الجولة",
+          "month": "الشهر",
+          "amount": "المبلغ",
+          "instrument": "نوع الاستثمار",
+          "post_money_valuation": "التقييم بعد الاستثمار",
+          "lead_investor": "المستثمر الرئيسي",
+          "investors": "مستثمرين تانيين"
+        }
+      }
+    },
+    "derived": {
+      "arr_from_mrr": "MRR × 12 = {value}",
+      "use_it": "استخدمه",
+      "ltv_cac": "نسبة LTV إلى CAC: {ratio} (المستثمرين بيحبوها 3 أو أكتر)",
+      "runway": "الكاش ÷ الحرق = {months} شهر runway",
+      "uof_total": "مجموع نسب استخدام الفلوس: {total}%",
+      "committed_share": "اتلتزم بـ {pct}% من الجولة",
+      "ownership_total": "مجموع نسب الملكية: {total}%"
+    },
+    "panel": {
+      "title": "بيانات المستثمرين",
+      "private_badge": "خاصة: ليك ولفريق تشبيك بس",
+      "edit": "عدّل",
+      "summary": "{filled} من {total} خانة متعبّية",
+      "as_of": "الأرقام لحد {date}",
+      "empty": "لسه مفيش بيانات للمستثمرين. ضيف الإيرادات والنمو والتمويل عشان تبقى جاهز لما قسم المستثمرين يفتح.",
+      "add": "ضيف بيانات المستثمرين",
+      "equity": "{pct}% ملكية",
+      "full_time": "متفرّغ",
+      "part_time": "مش متفرّغ",
+      "post_money": "تقييم بعد الاستثمار {value}",
+      "lead": "بقيادة {name}"
+    },
+    "dashboard": {
+      "title": "بيانات المستثمرين",
+      "body_empty": "ضيف أرقامك (إيرادات، نمو، تمويل) عشان تبقى جاهز لقسم المستثمرين.",
+      "body_started": "ملّيت {filled} من {total} خانة.",
+      "start": "ابدأ ←",
+      "continue": "كمّل ←"
+    }
   }
 }
