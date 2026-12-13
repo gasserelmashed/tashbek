@@ -45,16 +45,18 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (form.get("terms") !== "on") return { error: "auth.errors.terms_required", email: email.data };
   if (!(await allow("signup"))) return { error: "auth.errors.too_many_attempts", email: email.data };
 
+  // Investors sign up from /investors and land on the investor form instead of company onboarding.
+  const landing = form.get("intent") === "investor" ? `/${locale}/investor/profile` : `/${locale}/onboarding`;
   const supabase = await serverClient();
   const { data, error } = await supabase.auth.signUp({
     email: email.data,
     password,
-    options: { emailRedirectTo: callback(`/${locale}/onboarding`), data: { locale } },
+    options: { emailRedirectTo: callback(landing), data: { locale } },
   });
   if (error) return { error: mapError(error.code, error.message), email: email.data, canResend: error.code === "over_email_send_rate_limit" ? false : undefined };
   // Supabase hides existing accounts: it returns a user with no identities and sends nothing.
   if (data.user && (data.user.identities?.length ?? 0) === 0) return { error: "auth.errors.exists", email: email.data };
-  if (data.session) redirect(`/${locale}/onboarding`);
+  if (data.session) redirect(landing);
   return { notice: "auth.notices.check_email", email: email.data, canResend: true };
 }
 

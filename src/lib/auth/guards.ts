@@ -30,3 +30,10 @@ export async function requireOrgMember(locale: Locale, orgId?: string | null) {
   const org = viewer.organizations.find((o) => o.id === orgId) ?? viewer.organizations[0];
   return { viewer, org };
 }
+
+/** A signed-in account with an investor profile (any review status). Without one: the investor sign-up form. */
+export async function requireInvestor(locale: Locale) {
+  const viewer = await requireUser(locale, `/${locale}/investor`);
+  if (!viewer.investor) redirect(href(locale, "/investor/profile"));
+  return viewer as Viewer & { investor: NonNullable<Viewer["investor"]> };
+}

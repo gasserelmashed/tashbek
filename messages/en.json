@@ -25,14 +25,18 @@
     "notifications": "Notifications",
     "notifications_unread": "Notifications ({count} unread)",
     "switch_language_label": "التبديل إلى العربية",
-    "accelerator": "Accelerator dashboard"
+    "accelerator": "Accelerator dashboard",
+    "investor": "Investor page",
+    "for_investors": "For investors",
+    "investor_profile": "Investor profile"
   },
   "footer": {
     "tagline": "We connect startups with the competitions, accelerators and grants that actually fit them.",
     "label": "Footer links",
     "privacy": "Privacy",
     "terms": "Terms",
-    "for_accelerators": "For accelerators"
+    "for_accelerators": "For accelerators",
+    "for_investors": "For investors"
   },
   "common": {
     "loading": "Loading…",
@@ -493,7 +497,9 @@
     "number_range": "That number is outside the allowed range.",
     "month": "Choose the month.",
     "total_over_100": "The total is over 100%.",
-    "too_many_rows": "Too many rows."
+    "too_many_rows": "Too many rows.",
+    "ticket_range": "The largest ticket must be at least the smallest.",
+    "investor_consent": "Please agree to the terms and privacy policy."
   },
   "legal": {
     "updated": "Last updated: December 2026",
@@ -762,6 +768,29 @@
       "subject": "New organization application: {org}",
       "heading": "New application: {org}",
       "cta": "Review applications"
+    },
+    "investor": {
+      "new_subject": "New investor waiting for review: {name}",
+      "new_heading": "{name} wants an investor account",
+      "new_body": "Review the profile in the admin area, then approve or reject it.",
+      "new_cta": "Review investors",
+      "request_subject": "An investor wants to see {company}'s data",
+      "request_heading": "{name} asked to see your investor data",
+      "request_body": "An investor reviewed by the Tashbek team asked to see {company}'s investor data. Nobody sees it until you approve.",
+      "request_cta": "See the request",
+      "request_footer": "You can decline or stop sharing at any time from your investor data page.",
+      "approved_access_subject": "{company} approved your request",
+      "approved_access_heading": "{company} said yes",
+      "approved_access_body": "You can now see {company}'s investor data on Tashbek.",
+      "approved_access_cta": "See the data",
+      "verified_subject": "Your Tashbek investor account is live",
+      "verified_heading": "Your account is live",
+      "verified_body": "You can now browse companies and ask to see their investor data.",
+      "verified_cta": "Go to your investor page",
+      "rejected_subject": "About your Tashbek investor account",
+      "rejected_heading": "We could not approve your account yet",
+      "rejected_body": "You can edit your profile and send it again for review.",
+      "rejected_cta": "Edit profile"
     }
   },
   "admin": {
@@ -956,7 +985,8 @@
     "org_pending_invites": "Pending invitations",
     "org_invite_email": "Email to invite",
     "org_invite_hint": "They receive an email link to join (and create an account if they need one).",
-    "org_link_existing": "Or link an existing account without an email"
+    "org_link_existing": "Or link an existing account without an email",
+    "nav_investors": "Investors"
   },
   "org": {
     "title": "Accelerator dashboard",
@@ -1151,7 +1181,7 @@
       "nav": "Company profile sections"
     },
     "private_title": "This data is private",
-    "private_body": "Only you and the Tashbek team can see it. It isn't on your public page or shown to accelerators. We'll ask you before sharing it with any investor.",
+    "private_body": "Only you, the Tashbek team and reviewed investors you approve can see it. It isn't on your public page or shown to accelerators.",
     "progress": "Investor data completeness",
     "progress_count": "{filled} of {total}",
     "section_count": "{filled} of {total}",
@@ -1448,11 +1478,11 @@
     },
     "panel": {
       "title": "Investor data",
-      "private_badge": "Private: you and the Tashbek team only",
+      "private_badge": "Private: you, the Tashbek team and investors you approve",
       "edit": "Edit",
       "summary": "{filled} of {total} fields filled",
       "as_of": "figures as of {date}",
-      "empty": "No investor data yet. Add revenue, growth and funding so you're ready when the investors section opens.",
+      "empty": "No investor data yet. Add revenue, growth and funding so you're ready when an investor asks.",
       "add": "Add investor data",
       "equity": "{pct}% ownership",
       "full_time": "Full time",
@@ -1466,6 +1496,245 @@
       "body_started": "{filled} of {total} fields filled.",
       "start": "Start →",
       "continue": "Continue →"
+    }
+  },
+  "investorAccount": {
+    "eyebrow": "For investors",
+    "signup_title": "Create an investor account",
+    "signup_description": "Sign up with your email, then fill in your investor profile.",
+    "signup_aside_title": "Discover startups ready for investment",
+    "signup_point_1": "Browse startups in Egypt and the region by sector and stage.",
+    "signup_point_2": "Ask to see any company's investor data. The company decides.",
+    "signup_point_3": "The Tashbek team reviews every investor account before it goes live.",
+    "signup_switch_title": "Are you an investor?",
+    "signup_switch_cta": "Create an investor account",
+    "onboarding_hint": "An investor rather than a founder?",
+    "onboarding_cta": "Fill in an investor profile instead",
+    "kinds": {
+      "angel": "Angel investor",
+      "angel_network": "Angel network",
+      "vc": "Venture capital fund",
+      "family_office": "Family office",
+      "corporate_vc": "Corporate VC",
+      "accelerator_fund": "Accelerator fund",
+      "government_fund": "Government or development fund",
+      "other": "Other"
+    },
+    "rounds": {
+      "pre_seed": "Pre-seed",
+      "seed": "Seed",
+      "bridge": "Bridge",
+      "series_a": "Series A",
+      "series_b_plus": "Series B and later"
+    },
+    "instruments": {
+      "equity": "Equity",
+      "safe": "SAFE",
+      "convertible_note": "Convertible note",
+      "revenue_based": "Revenue-based financing",
+      "debt": "Debt",
+      "grant": "Grant"
+    },
+    "fields": {
+      "display_name": "Your name",
+      "kind": "Investor type",
+      "firm_name": "Fund or firm",
+      "title": "Your role",
+      "country": "Country",
+      "city": "City",
+      "website": "Website",
+      "linkedin_url": "LinkedIn",
+      "contact_email": "Contact email",
+      "phone": "Phone",
+      "bio": "About you",
+      "ticket_currency": "Currency",
+      "ticket_min": "Smallest ticket",
+      "ticket_max": "Largest ticket",
+      "ticket": "Ticket size",
+      "rounds": "Stages you invest in",
+      "sectors": "Sectors",
+      "geographies": "Markets you invest in",
+      "instruments": "Instruments",
+      "investments_count": "Investments made so far",
+      "portfolio": "Portfolio companies",
+      "thesis": "What you look for"
+    },
+    "hints": {
+      "contact_email": "Companies that approve your request will see this email.",
+      "sectors": "Pick up to 12.",
+      "portfolio": "Companies you have invested in, if you like.",
+      "thesis": "A couple of sentences on the companies and teams you like to back."
+    },
+    "form": {
+      "section_who": "About you",
+      "section_focus": "What you invest in",
+      "focus_note": "Everything here is optional, but it helps us show you the right companies.",
+      "section_track": "Track record",
+      "consent": "I agree to the terms of use and privacy policy",
+      "consent_hint": "The Tashbek team will review your details before the account goes live.",
+      "submit": "Send for review",
+      "saved": "Changes saved.",
+      "fix_errors": "Some fields need fixing.",
+      "done_title": "We have your profile",
+      "done_body": "The Tashbek team will review it and email you once your account is live.",
+      "done_cta": "Go to your investor page"
+    },
+    "profile": {
+      "title": "Investor profile",
+      "description": "Tell us who you are and what you invest in. Once the Tashbek team approves it, you can ask companies for their data.",
+      "edit_title": "Edit your investor profile",
+      "edit_description": "Companies you ask for data see this profile.",
+      "back": "Back to your investor page",
+      "has_company": "Your account has a registered company. Continuing here adds an investor profile to the same account.",
+      "privacy": "Your profile is not public. Only the Tashbek team and the companies you ask for data can see it."
+    },
+    "status": {
+      "pending_title": "Your account is under review",
+      "pending_body": "The Tashbek team is reviewing your profile. You can browse companies now, and data requests open once your account is live.",
+      "approved_title": "Your account is live",
+      "approved_body": "Open any company's page and ask to see its investor data.",
+      "rejected_title": "We could not approve the account yet",
+      "rejected_body": "Edit your profile and send it again to go back into review."
+    },
+    "home": {
+      "title": "Investor page",
+      "description": "Hi {name}. Your requests and companies you may like are here.",
+      "edit_profile": "Edit profile",
+      "how_label": "How it works",
+      "how_1_title": "Reviewed accounts",
+      "how_1_body": "The Tashbek team reviews every investor before they can ask for data.",
+      "how_2_title": "The company decides",
+      "how_2_body": "Investor data is private. You see it only after the company approves your request.",
+      "how_3_title": "Talk after approval",
+      "how_3_body": "Once a company approves, you see its data and can reach the founder directly.",
+      "requests_title": "Your requests",
+      "no_requests": "No requests yet. Open a company page and ask for its data.",
+      "company_hidden": "A company that is not listed right now",
+      "request_status": {
+        "pending": "Waiting for the company",
+        "approved": "Open to you",
+        "declined": "Declined",
+        "revoked": "The company stopped sharing"
+      },
+      "fits_title": "Companies that fit your focus",
+      "fits_body": "Based on the sectors and markets you picked.",
+      "latest_title": "Latest companies",
+      "latest_body": "Nothing matches your picks yet, so here are the newest companies on Tashbek.",
+      "browse_all": "All companies",
+      "no_companies": "No companies are listed yet.",
+      "my_profile": "Your profile as companies see it"
+    },
+    "landing": {
+      "meta_title": "For investors",
+      "title": "Find the next startups in Egypt and the region",
+      "subtitle": "Tashbek brings startups together in one place. As an investor you can browse them, ask to see their numbers, and the company decides.",
+      "cta_signup": "Create an investor account",
+      "cta_profile": "Fill in your investor profile",
+      "cta_home": "Go to your investor page",
+      "browse": "Browse companies",
+      "have_account": "Already on Tashbek?",
+      "benefit_browse_title": "Browse companies",
+      "benefit_browse_body": "See companies by sector, stage and country, without chasing decks.",
+      "benefit_data_title": "Data the company shares",
+      "benefit_data_body": "Ask for revenue, growth, funding and team. The company approves or declines, and can stop sharing at any time.",
+      "benefit_contact_title": "Talk directly",
+      "benefit_contact_body": "Once approved, you can reach the founder directly.",
+      "how_title": "How to start",
+      "step_1": "Sign up and fill in your profile: your type, ticket size and the sectors you care about.",
+      "step_2": "The Tashbek team reviews the profile and turns the account on.",
+      "step_3": "Open any company page and ask for its data. Once it approves, you see it right away.",
+      "no_money": "Tashbek does not move money or take part in the investment itself. We only make the introduction."
+    },
+    "access": {
+      "title": "Investor data",
+      "badge_private": "Private",
+      "badge_allowed": "Open to you",
+      "intro": "This data belongs to the company. Send a request, and if the company approves, it shows here.",
+      "message_label": "Message to the company",
+      "message_placeholder": "Introduce yourself and say why this company interests you.",
+      "request": "Ask to see the data",
+      "what_they_see": "The company will see your investor profile and contact email.",
+      "pending": "You asked on {date}. We will let you know when the company answers.",
+      "allowed": "The company approved your request.",
+      "shared_with_all": "The company shares its data with every reviewed investor on Tashbek.",
+      "no_data": "The company has not added data here yet.",
+      "declined": "The company did not accept your last request. You can ask again 30 days after its answer.",
+      "wait_review": "You can ask for data once the Tashbek team turns your account on.",
+      "rejected": "Your investor account is not active. Edit your profile and send it again.",
+      "my_account": "Investor page",
+      "panel_badge": "Shared with you by the company",
+      "notice": {
+        "sent": "Your request went to the company.",
+        "approved": "The data is already open to you.",
+        "too_many": "Too many requests in a short time. Try again tomorrow.",
+        "not_verified": "Your investor account needs to be approved first.",
+        "company_missing": "This company is not listed right now.",
+        "own_company": "This is your own company.",
+        "recently_declined": "The company answered your request recently. You can ask again after 30 days.",
+        "failed": "Something went wrong. Try again."
+      }
+    },
+    "summary": {
+      "revenue": "Annual revenue",
+      "funding": "Funding raised",
+      "raising": "Raising now"
+    },
+    "ticket": {
+      "range": "{min} to {max}",
+      "from": "From {min}",
+      "up_to": "Up to {max}"
+    },
+    "company": {
+      "title": "Investor requests",
+      "description": "Investors reviewed by the Tashbek team ask to see the data above. Nobody sees it until you approve.",
+      "sharing_title": "Share with every reviewed investor",
+      "sharing_off": "Off: each investor has to ask, and you approve.",
+      "sharing_on": "On: any reviewed investor on Tashbek can see your data without asking.",
+      "sharing_turn_on": "Open to all",
+      "sharing_turn_off": "Turn it off",
+      "pending": "Waiting for your answer ({count})",
+      "none_pending": "No new requests.",
+      "asked_on": "Asked on {date}",
+      "approve": "Approve",
+      "decline": "Decline",
+      "not_verified_now": "This investor's account is not active right now, so they cannot see anything.",
+      "approved": "Investors you approved ({count})",
+      "since": "since {date}",
+      "revoke": "Stop sharing",
+      "past": "Earlier requests ({count})",
+      "status": {
+        "declined": "Declined",
+        "revoked": "Stopped"
+      },
+      "notice": {
+        "approved": "Approved. The investor can see your data now.",
+        "declined": "Request declined.",
+        "revoked": "You stopped sharing with this investor.",
+        "sharing_on": "Your data is now open to every reviewed investor.",
+        "sharing_off": "Open sharing is off. Only investors you approved can see it.",
+        "failed": "Something went wrong. Try again."
+      }
+    },
+    "admin": {
+      "description": "Review investor accounts before they can ask companies for data.",
+      "pending": "Waiting for review ({count})",
+      "none_pending": "No investors waiting.",
+      "applied_on": "Last edited {date}",
+      "approve": "Approve account",
+      "approve_hint": "They get an email saying the account is live.",
+      "reject": "Reject",
+      "reject_note": "Reason (the investor will see it)",
+      "notify": "Email them",
+      "approved": "Approved ({count})",
+      "suspend": "Back to review",
+      "suspend_hint": "Moving an investor back to review closes their access to every company's data until you approve again.",
+      "rejected": "Rejected ({count})",
+      "notice": {
+        "approved": "Account approved.",
+        "rejected": "Account rejected.",
+        "pending": "Moved back to review.",
+        "failed": "Something went wrong. Try again."
+      }
     }
   }
 }

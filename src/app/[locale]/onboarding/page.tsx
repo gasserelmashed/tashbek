@@ -4,7 +4,8 @@ import { serverClient } from "@/lib/supabase/server";
 import { getSectors } from "@/lib/data";
 import { countryOptions } from "@/lib/i18n";
 import { pageI18n } from "@/lib/page";
-import { Container, PageHeader } from "@/components/ui/card";
+import Link from "next/link";
+import { Alert, Container, PageHeader } from "@/components/ui/card";
 import { CompanyForm } from "@/components/company/company-form";
 
 export async function generateMetadata() {
@@ -24,6 +25,10 @@ export default async function OnboardingPage() {
   return (
     <Container className="max-w-3xl">
       <PageHeader title={t("onboarding.title")} description={t("onboarding.description")} />
+      {viewer.investor ? null : <Alert tone="info" className="mb-6">
+        {t("investorAccount.onboarding_hint")}{" "}
+        <Link href={`/${locale}/investor/profile`} className="font-semibold text-primary underline-offset-4 hover:underline">{t("investorAccount.onboarding_cta")}</Link>
+      </Alert>}
       <CompanyForm
         countries={countryOptions(locale)}
         mode="create"

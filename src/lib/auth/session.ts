@@ -11,6 +11,8 @@ export type Viewer = {
   company: Company | null;
   /** Accelerators this account belongs to (most accounts: none). */
   organizations: (Pick<Organization, "id" | "slug" | "name" | "can_publish"> & { role: "admin" | "member" })[];
+  /** The investor account, when this person signed up as an investor (most accounts: null). */
+  investor: { display_name: string; status: "pending" | "approved" | "rejected" } | null;
 };
 
 /** The signed-in user with their profile and company, once per request. Null when signed out. */
@@ -19,10 +21,11 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const { data: claims } = await supabase.auth.getClaims();
   const uid = claims?.claims?.sub;
   if (!uid) return null;
-  const [{ data: profile }, { data: company }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: company }, { data: memberships }, { data: investor }] = await Promise.all([
     supabase.from("profiles").select("id,email,role,locale").eq("id", uid).maybeSingle(),
     supabase.from("companies").select("*").eq("owner_id", uid).maybeSingle(),
     supabase.from("organization_members").select("role,organization:organizations(id,slug,name,can_publish)").eq("user_id", uid),
+    supabase.from("investor_profiles").select("display_name,status").eq("user_id", uid).maybeSingle(),
   ]);
   type Org = Viewer["organizations"][number];
   const organizations = ((memberships ?? []) as unknown as { role: Org["role"] | null; organization: Omit<Org, "role"> | null }[])
@@ -36,5 +39,6 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     locale: profile?.locale === "en" ? "en" : "ar",
     company: (company as Company | null) ?? null,
     organizations,
+    investor: (investor as Viewer["investor"]) ?? null,
   };
 });

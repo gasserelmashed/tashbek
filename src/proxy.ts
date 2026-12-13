@@ -6,12 +6,14 @@ import { createServerClient } from "@supabase/ssr";
 // 2. Session: refresh the Supabase auth cookies on every page request.
 // 3. Gating: founder pages need a login, then a company; /admin needs the operator role;
 //    /org (the accelerator dashboard) needs a login (membership is checked in the page).
-//    An accelerator account without a company lands on /org instead of company onboarding.
+//    An accelerator account without a company lands on /org instead of company onboarding, and an
+//    investor account without a company lands on /investor. (/investors is the public landing page.)
 //    Pages repeat these checks server-side; this only saves a round trip.
 
 const LOCALES = ["ar", "en"];
-const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin", "/org"];
-const NEEDS_COMPANY = ["/dashboard", "/matches", "/saved", "/notifications", "/settings/company"];
+const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin", "/org", "/investor"];
+// /notifications only needs a login: investors and accelerator members get notifications too.
+const NEEDS_COMPANY = ["/dashboard", "/matches", "/saved", "/settings/company"];
 const AUTH_PAGES = ["/login", "/signup"];
 
 const startsWith = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(`${p}/`));
@@ -57,16 +59,19 @@ export async function proxy(request: NextRequest) {
     return redirect(`/${locale}/login?next=${encodeURIComponent(pathname + search)}`);
   }
   if (uid && (startsWith(rest, NEEDS_COMPANY) || startsWith(rest, AUTH_PAGES) || rest === "/onboarding" || startsWith(rest, ["/admin"]))) {
-    const { data: me } = await supabase.from("profiles").select("role, companies(id), organization_members!organization_members_user_id_fkey(organization_id)").eq("id", uid).maybeSingle();
+    const { data: me } = await supabase.from("profiles").select("role, companies(id), organization_members!organization_members_user_id_fkey(organization_id), investor_profiles(user_id)").eq("id", uid).maybeSingle();
     const companies = me?.companies as unknown as { id: string }[] | { id: string } | null;
     const hasCompany = Array.isArray(companies) ? companies.length > 0 : Boolean(companies);
     const isOperator = me?.role === "operator";
     const isOrgMember = ((me?.organization_members as unknown as unknown[] | null) ?? []).length > 0;
-    const home = isOperator && !hasCompany ? "admin" : hasCompany ? "dashboard" : isOrgMember ? "org" : "onboarding";
+    const inv = me?.investor_profiles as unknown as unknown[] | object | null;
+    const isInvestor = Array.isArray(inv) ? inv.length > 0 : Boolean(inv);
+    const noCompanyHome = isOperator ? "admin" : isOrgMember ? "org" : isInvestor ? "investor" : "onboarding";
+    const home = isOperator && !hasCompany ? "admin" : hasCompany ? "dashboard" : noCompanyHome;
     if (startsWith(rest, ["/admin"]) && !isOperator) return redirect(`/${locale}/dashboard`);
     if (startsWith(rest, AUTH_PAGES)) return redirect(`/${locale}/${home}`);
     if (rest === "/onboarding" && hasCompany) return redirect(`/${locale}/dashboard`);
-    if (startsWith(rest, NEEDS_COMPANY) && !hasCompany) return redirect(`/${locale}/${isOperator ? "admin" : isOrgMember ? "org" : "onboarding"}`);
+    if (startsWith(rest, NEEDS_COMPANY) && !hasCompany) return redirect(`/${locale}/${noCompanyHome}`);
   }
   return response;
 }

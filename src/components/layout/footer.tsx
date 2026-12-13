@@ -17,6 +17,7 @@ export function Footer({ locale }: { locale: Locale }) {
           <Link href={href(locale, "/opportunities")} className={link}>{t("nav.opportunities")}</Link>
           <Link href={href(locale, "/companies")} className={link}>{t("nav.companies")}</Link>
           <Link href={href(locale, "/accelerators")} className={link}>{t("footer.for_accelerators")}</Link>
+          <Link href={href(locale, "/investors")} className={link}>{t("footer.for_investors")}</Link>
           <Link href={href(locale, "/privacy")} className={link}>{t("footer.privacy")}</Link>
           <Link href={href(locale, "/terms")} className={link}>{t("footer.terms")}</Link>
         </nav>

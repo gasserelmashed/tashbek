@@ -173,13 +173,13 @@ function ConfirmResend({ email, justSent = true }: { email: string; justSent?: b
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ intent }: { intent?: "investor" } = {}) {
   // A new key throws away the finished state when the founder wants to use another email.
   const [round, setRound] = useState(0);
-  return <SignUpInner key={round} onRestart={() => setRound((r) => r + 1)} />;
+  return <SignUpInner key={round} intent={intent} onRestart={() => setRound((r) => r + 1)} />;
 }
 
-function SignUpInner({ onRestart }: { onRestart: () => void }) {
+function SignUpInner({ onRestart, intent }: { onRestart: () => void; intent?: "investor" }) {
   const t = useTranslations();
   const locale = useLang();
   const [state, action, pending] = useActionState(signUp, null);
@@ -207,6 +207,7 @@ function SignUpInner({ onRestart }: { onRestart: () => void }) {
     <form action={action} className="space-y-5" noValidate
       onSubmit={guard((f) => passwordProblem(String(f.get("password") ?? "")) ?? (f.get("terms") === "on" ? null : "auth.errors.terms_required"), setLocalError)}>
       <input type="hidden" name="locale" value={locale} />
+      {intent ? <input type="hidden" name="intent" value={intent} /> : null}
       <Messages state={localError ? { error: localError } : state} t={t} />
       {state?.error === "auth.errors.exists" ? (
         <p className="text-sm">

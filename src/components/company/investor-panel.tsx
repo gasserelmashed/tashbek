@@ -41,10 +41,11 @@ function display(f: FieldDef, v: unknown, row: InvestorProfile, locale: Locale, 
 }
 
 /**
- * Read-only investor data on a company page. Shown only to the company's owner and the platform team;
- * the caller decides that, and the database enforces it (row-level security).
+ * Read-only investor data on a company page. Shown to the company's owner, the platform team and
+ * verified investors the company let in; the caller decides that, and the database enforces it
+ * (row-level security, private.investor_can_view).
  */
-export function InvestorPanel({ row, locale, t, isOwner }: { row: InvestorProfile | null; locale: Locale; t: T; isOwner: boolean }) {
+export function InvestorPanel({ row, locale, t, isOwner, badge }: { row: InvestorProfile | null; locale: Locale; t: T; isOwner: boolean; badge?: string }) {
   const editHref = `/${locale}/settings/company/investors`;
   const progress = investorProgress(row);
 
@@ -69,7 +70,7 @@ export function InvestorPanel({ row, locale, t, isOwner }: { row: InvestorProfil
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="investor-data" className="text-xl font-bold">{t("investor.panel.title")}</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="warning"><Lock className="size-3" aria-hidden="true" /> {t("investor.panel.private_badge")}</Badge>
+          <Badge tone="warning"><Lock className="size-3" aria-hidden="true" /> {badge ?? t("investor.panel.private_badge")}</Badge>
           {isOwner ? <Link href={editHref} className="text-sm font-semibold text-primary hover:underline">{t("investor.panel.edit")}</Link> : null}
         </div>
       </div>

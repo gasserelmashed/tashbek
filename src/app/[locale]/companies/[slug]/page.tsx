@@ -3,31 +3,54 @@ import { notFound } from "next/navigation";
 import { getPublicCompany, getSectors, sectorName } from "@/lib/data";
 import { getViewer } from "@/lib/auth/session";
 import { countryName } from "@/lib/i18n";
-import { pageI18n } from "@/lib/page";
+import { one, pageI18n, type SearchParams } from "@/lib/page";
 import { Badge, Card, Container } from "@/components/ui/card";
+import { InvestorAccessBox } from "@/components/investor/access-box";
 import { CompanyLogo } from "@/components/companies/company-card";
 import { ContactReveal } from "@/components/companies/contact-reveal";
 import { InvestorPanel } from "@/components/company/investor-panel";
 import { serverClient } from "@/lib/supabase/server";
 import type { InvestorProfile } from "@/lib/investor";
+import type { AccessStatus } from "@/lib/investor-account";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams?: SearchParams };
 
 export async function generateMetadata({ params }: Props) {
   const c = await getPublicCompany(decodeURIComponent((await params).slug));
   return c ? { title: c.company_name, description: c.one_liner } : {};
 }
 
-export default async function CompanyPage({ params }: Props) {
+export default async function CompanyPage({ params, searchParams }: Props) {
   const { locale, t } = await pageI18n();
   const [c, sectors, viewer] = await Promise.all([getPublicCompany(decodeURIComponent((await params).slug)), getSectors(), getViewer()]);
   if (!c) notFound();
-  // Investor data is private for now: only the company's owner and the platform team see it (RLS enforces this too).
+  // Investor data is private: the company's owner, the platform team, and verified investors the
+  // company let in (one by one, or all at once if it switched sharing on). RLS enforces this too.
   const isOwner = viewer?.company?.id === c.id;
-  const canSeeInvestorData = isOwner || viewer?.role === "operator";
-  const investor = canSeeInvestorData
-    ? ((await (await serverClient()).from("company_investor_profiles").select("*").eq("company_id", c.id).maybeSingle()).data as InvestorProfile | null)
-    : null;
+  const isOperator = viewer?.role === "operator";
+  const asInvestor = Boolean(viewer?.investor) && !isOwner && !isOperator;
+  const supabase = viewer ? await serverClient() : null;
+  let investor: InvestorProfile | null = null;
+  type AccessRow = { status: AccessStatus; created_at: string; decided_at: string | null };
+  type SummaryRow = { revenue_status: string | null; funding_raised: string | null; currently_raising: boolean | null };
+  let request: AccessRow | null = null;
+  let summary: SummaryRow | null = null;
+  if (supabase && (isOwner || isOperator || asInvestor)) {
+    const [{ data: row }, req, sum] = await Promise.all([
+      supabase.from("company_investor_profiles").select("*").eq("company_id", c.id).maybeSingle(),
+      asInvestor
+        ? supabase.from("investor_access_requests").select("status,created_at,decided_at").eq("company_id", c.id).eq("investor_id", viewer!.id).maybeSingle()
+        : Promise.resolve({ data: null }),
+      asInvestor ? supabase.rpc("investor_company_summary", { p_company: c.id }) : Promise.resolve({ data: null }),
+    ]);
+    investor = (row as InvestorProfile | null) ?? null;
+    request = (req.data as AccessRow | null) ?? null;
+    summary = ((sum.data as SummaryRow[] | null) ?? [])[0] ?? null;
+  }
+  // For an investor, a returned summary row means the database let them in.
+  const investorCanView = asInvestor && summary !== null;
+  const canSeeInvestorData = isOwner || isOperator || investorCanView;
+  const notice = one(((await searchParams) ?? {}).access);
   const facts: [string, string][] = [
     [t("company.fields.stage"), t(`enums.stage.${c.stage}`)],
     [t("company.fields.sectors"), c.sectors.map((s) => sectorName(sectors, s, locale)).join("، ")],
@@ -83,7 +106,23 @@ export default async function CompanyPage({ params }: Props) {
           </Card>
         </aside>
       </div>
-      {canSeeInvestorData ? <InvestorPanel row={investor} locale={locale} t={t as unknown as Parameters<typeof InvestorPanel>[0]["t"]} isOwner={isOwner} /> : null}
+      {asInvestor && viewer?.investor ? (
+        <InvestorAccessBox locale={locale} t={t as unknown as Parameters<typeof InvestorAccessBox>[0]["t"]} companyId={c.id} slug={c.slug}
+          investorStatus={viewer.investor.status} request={request} canView={investorCanView} shared={investorCanView && request?.status !== "approved"} notice={notice} hasData={investor !== null} />
+      ) : null}
+      {investorCanView && summary ? (
+        <Card className="text-sm">
+          <dl className="grid gap-3 sm:grid-cols-3">
+            {summary.revenue_status ? <div><dt className="text-muted">{t("investorAccount.summary.revenue")}</dt><dd className="font-semibold">{t(`enums.revenue_band.${summary.revenue_status as "none"}`)}</dd></div> : null}
+            {summary.funding_raised ? <div><dt className="text-muted">{t("investorAccount.summary.funding")}</dt><dd className="font-semibold">{t(`enums.funding_band.${summary.funding_raised as "none"}`)}</dd></div> : null}
+            <div><dt className="text-muted">{t("investorAccount.summary.raising")}</dt><dd className="font-semibold">{summary.currently_raising ? t("common.yes") : t("common.no")}</dd></div>
+          </dl>
+        </Card>
+      ) : null}
+      {canSeeInvestorData ? (
+        <InvestorPanel row={investor} locale={locale} t={t as unknown as Parameters<typeof InvestorPanel>[0]["t"]} isOwner={isOwner}
+          badge={investorCanView ? t("investorAccount.access.panel_badge") : undefined} />
+      ) : null}
     </Container>
   );
 }
