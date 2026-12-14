@@ -103,4 +103,7 @@ jobs:
         run: bash scripts/ios-smoke.sh build/Build/Products/Debug-iphonesimulator/App.app
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: ios-screens-${{ matrix.os }}, path: mobile/screens/, if-no-files-found: ignore }
+        with:
+          name: ios-screens-${{ matrix.os }}
+          path: mobile/screens/
+          if-no-files-found: ignore
