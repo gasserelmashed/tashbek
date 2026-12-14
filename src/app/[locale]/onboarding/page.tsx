@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/guards";
+import { homePath } from "@/lib/auth/home";
 import { serverClient } from "@/lib/supabase/server";
 import { getSectors } from "@/lib/data";
 import { countryOptions } from "@/lib/i18n";
@@ -16,7 +17,9 @@ export async function generateMetadata() {
 export default async function OnboardingPage() {
   const { locale, t } = await pageI18n();
   const viewer = await requireUser(locale, `/${locale}/onboarding`);
-  if (viewer.company) redirect(`/${locale}/dashboard`);
+  // Only founders without a company fill this form; everyone else goes to their own home.
+  const home = homePath(viewer);
+  if (home !== "/onboarding") redirect(`/${locale}${home}`);
   const supabase = await serverClient();
   const [{ data: draft }, sectors] = await Promise.all([
     supabase.from("company_drafts").select("step,data").eq("owner_id", viewer.id).maybeSingle(),

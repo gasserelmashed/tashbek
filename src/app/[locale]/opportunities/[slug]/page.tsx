@@ -4,6 +4,7 @@ import { after } from "next/server";
 import ReactMarkdown from "react-markdown";
 import { getOpportunity, getSectors, oppDescription, oppTitle, sectorName, todayCairo } from "@/lib/data";
 import { getViewer } from "@/lib/auth/session";
+import { needsCompanyForm } from "@/lib/auth/home";
 import { myOpportunityMatches, mySavedIds } from "@/lib/viewer-matches";
 import { serverClient } from "@/lib/supabase/server";
 import { countryName, formatDate } from "@/lib/i18n";
@@ -118,9 +119,11 @@ export default async function OpportunityPage({ params }: Props) {
           <Card><p className="text-sm text-muted">{t("opportunities.eligible_no_match")}</p></Card>
         )
       ) : viewer ? (
-        <Alert tone="info">
-          {t("opportunities.finish_profile_for_fit")} <Link href={`/${locale}/onboarding`} className="font-semibold underline">{t("nav.finish_onboarding")}</Link>
-        </Alert>
+        needsCompanyForm(viewer) ? (
+          <Alert tone="info">
+            {t("opportunities.finish_profile_for_fit")} <Link href={`/${locale}/onboarding`} className="font-semibold underline">{t("nav.finish_onboarding")}</Link>
+          </Alert>
+        ) : null
       ) : (
         <Alert tone="info">
           {t.rich("opportunities.sign_in_for_fit", { link: (c) => <Link className="font-semibold underline" href={`/${locale}/signup`}>{c}</Link> })}

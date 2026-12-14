@@ -70,7 +70,9 @@ export async function proxy(request: NextRequest) {
     const home = isOperator && !hasCompany ? "admin" : hasCompany ? "dashboard" : noCompanyHome;
     if (startsWith(rest, ["/admin"]) && !isOperator) return redirect(`/${locale}/dashboard`);
     if (startsWith(rest, AUTH_PAGES)) return redirect(`/${locale}/${home}`);
-    if (rest === "/onboarding" && hasCompany) return redirect(`/${locale}/dashboard`);
+    // The company form is only for founders: a company owner goes to the dashboard, and the platform
+    // team, accelerator members and investors go to their own home.
+    if (rest === "/onboarding" && home !== "onboarding") return redirect(`/${locale}/${home}`);
     if (startsWith(rest, NEEDS_COMPANY) && !hasCompany) return redirect(`/${locale}/${noCompanyHome}`);
   }
   return response;

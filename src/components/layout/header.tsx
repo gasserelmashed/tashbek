@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Bell, Menu } from "lucide-react";
 import { getViewer } from "@/lib/auth/session";
+import { needsCompanyForm } from "@/lib/auth/home";
 import { serverClient } from "@/lib/supabase/server";
 import { getT, href, type Locale } from "@/lib/i18n";
 import { signOut } from "@/lib/actions/auth";
@@ -60,7 +61,7 @@ export async function Header({ locale }: { locale: Locale }) {
       </summary>
       <div className="absolute end-0 z-40 mt-2 w-56 rounded-lg border border-line bg-surface p-1 shadow-lg">
         {viewer.company ? <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : null}
-        {!viewer.company && !viewer.organizations.length && !viewer.investor ? <Link className={cn(navLink, "w-full")} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
+        {needsCompanyForm(viewer) ? <Link className={cn(navLink, "w-full")} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
         {viewer.investor ? <Link className={cn(navLink, "w-full")} href={href(locale, "/investor/profile")}>{t("nav.investor_profile")}</Link> : null}
         <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/notifications")}>{t("nav.notification_settings")}</Link>
         <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/account")}>{t("nav.account")}</Link>
@@ -107,7 +108,7 @@ export async function Header({ locale }: { locale: Locale }) {
               <hr className="my-1 border-line" />
               {viewer ? (
                 <div className="flex flex-col">
-                  {viewer.company ? <Link className={navLink} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : viewer.investor ? <Link className={navLink} href={href(locale, "/investor/profile")}>{t("nav.investor_profile")}</Link> : !viewer.organizations.length ? <Link className={navLink} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
+                  {viewer.company ? <Link className={navLink} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : viewer.investor ? <Link className={navLink} href={href(locale, "/investor/profile")}>{t("nav.investor_profile")}</Link> : needsCompanyForm(viewer) ? <Link className={navLink} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
                   <Link className={navLink} href={href(locale, "/settings/notifications")}>{t("nav.notification_settings")}</Link>
                   <Link className={navLink} href={href(locale, "/settings/account")}>{t("nav.account")}</Link>
                   <form action={signOut}>
