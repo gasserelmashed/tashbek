@@ -76,7 +76,11 @@ jobs:
         with: { name: android-screens, path: mobile/screens/, if-no-files-found: ignore }
 
   ios:
-    runs-on: macos-latest
+    # GitHub's Apple-silicon Macs are often too busy to pick up a job, so try an Intel Mac as well.
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15-intel, macos-latest] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults: { run: { working-directory: mobile } }
     steps:
@@ -99,4 +103,4 @@ jobs:
         run: bash scripts/ios-smoke.sh build/Build/Products/Debug-iphonesimulator/App.app
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: ios-screens, path: mobile/screens/, if-no-files-found: ignore }
+        with: { name: ios-screens-${{ matrix.os }}, path: mobile/screens/, if-no-files-found: ignore }

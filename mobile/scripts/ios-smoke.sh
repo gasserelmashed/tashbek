@@ -18,4 +18,6 @@ xcrun simctl launch "$udid" com.tashbek.app
 sleep 25
 xcrun simctl io "$udid" screenshot screens/ios-home.png
 xcrun simctl spawn "$udid" launchctl list | grep -q com.tashbek.app || { echo "app is not running"; exit 1; }
+xcrun simctl spawn "$udid" log show --last 2m --style compact --predicate 'process == "App"' 2>/dev/null \
+  | grep -iE "Loading app at|tashbek.vercel.app|offline|error" | grep -v -i "password" | tail -15 || true
 echo "ios smoke ok"
