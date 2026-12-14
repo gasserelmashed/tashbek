@@ -23,11 +23,18 @@ jobs:
         with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v5
       - run: npm ci
       - run: npx cap sync android
       - name: Build debug APK and release bundle
         working-directory: mobile/android
-        run: ./gradlew --no-daemon assembleDebug bundleRelease -PversionCode=${{ github.run_number }}
+        # Maven Central sometimes answers 429 to shared runners: try again after a pause.
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleDebug bundleRelease -PversionCode=${{ github.run_number }} && exit 0
+            echo "build attempt $attempt failed, retrying"; sleep $((attempt * 45))
+          done
+          exit 1
       - uses: actions/upload-artifact@v5
         with:
           name: tashbek-android
