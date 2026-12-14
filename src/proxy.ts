@@ -59,7 +59,11 @@ export async function proxy(request: NextRequest) {
     return redirect(`/${locale}/login?next=${encodeURIComponent(pathname + search)}`);
   }
   if (uid && (startsWith(rest, NEEDS_COMPANY) || startsWith(rest, AUTH_PAGES) || rest === "/onboarding" || startsWith(rest, ["/admin"]))) {
-    const { data: me } = await supabase.from("profiles").select("role, companies(id), organization_members!organization_members_user_id_fkey(organization_id), investor_profiles(user_id)").eq("id", uid).maybeSingle();
+    // investor_profiles points at profiles twice (user_id and reviewed_by), so the embed names its
+    // foreign key; without the hint the whole query fails and every account looks like a new founder.
+    const { data: me, error } = await supabase.from("profiles").select("role, companies(id), organization_members!organization_members_user_id_fkey(organization_id), investor_profiles!investor_profiles_user_id_fkey(user_id)").eq("id", uid).maybeSingle();
+    // If the lookup fails, let the page's own guards decide instead of redirecting on a wrong guess.
+    if (error || !me) return response;
     const companies = me?.companies as unknown as { id: string }[] | { id: string } | null;
     const hasCompany = Array.isArray(companies) ? companies.length > 0 : Boolean(companies);
     const isOperator = me?.role === "operator";
