@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تشبيك</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; height: 100%; background: #F7F6F2; color: #16132D;
+    font-family: -apple-system, "SF Arabic", "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 24px calc(32px + env(safe-area-inset-bottom)); box-sizing: border-box; text-align: center; gap: 12px; }
+  svg { width: 72px; height: 72px; margin-bottom: 8px; }
+  h1 { font-size: 22px; margin: 0; }
+  p { margin: 0; color: #575470; line-height: 1.6; max-width: 320px; }
+  p[lang="en"] { direction: ltr; font-size: 14px; }
+  button { margin-top: 16px; background: #3D2FC4; color: #fff; border: 0; border-radius: 12px;
+    padding: 14px 28px; font-size: 17px; font-weight: 600; font-family: inherit; }
+  button:active { background: #2D2199; }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#3d2fc4"/><path d="M11 23c0 8 5.8 13.5 13 13.5S37 31 37 23" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M18 14h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="14" r="4" fill="#fff"/><circle cx="30" cy="14" r="4" fill="#ff6a3d"/></svg>
+  <h1>مفيش اتصال بالإنترنت</h1>
+  <p>اتأكد إن الواي فاي أو الداتا شغالة وجرّب تاني.</p>
+  <p lang="en">You're offline. Check your connection and try again.</p>
+  <button type="button" id="retry">جرّب تاني · Try again</button>
+</main>
+<script>
+  var home = "https://tashbek.vercel.app";
+  function retry() { window.location.replace(home); }
+  document.getElementById("retry").addEventListener("click", retry);
+  window.addEventListener("online", retry);
+</script>
+</body>
+</html>

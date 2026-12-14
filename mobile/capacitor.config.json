@@ -1,0 +1,39 @@
+{
+  "appId": "com.tashbek.app",
+  "appName": "تشبيك",
+  "webDir": "www",
+  "appendUserAgent": "TashbekApp/1.0",
+  "backgroundColor": "#F7F6F2",
+  "server": {
+    "url": "https://tashbek.vercel.app",
+    "allowNavigation": ["tashbek.vercel.app"],
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#F7F6F2",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#F7F6F2",
+      "overlaysWebView": false
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

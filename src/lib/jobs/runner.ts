@@ -5,6 +5,7 @@ import { deferSeconds, setAiDeadline, setAiPacer } from "../matching/ai";
 import { FatalRunError, matchCompany, matchCompanyPairs, matchOpportunity, releaseCompanyMatches } from "./matching";
 import { sendDeadlineReminders, sendWeeklyDigest, sendWelcome } from "./emails";
 import { sendTestEmail } from "../email/send";
+import { pushNotification } from "./push";
 
 export type JobRow = { id: number; kind: string; payload: Record<string, unknown>; attempts: number };
 
@@ -38,6 +39,8 @@ async function dispatch(job: JobRow): Promise<Record<string, unknown>> {
       return nightly();
     case "test_email":
       return sendTestEmail();
+    case "push_notification":
+      return pushNotification(String(p.notification_id));
     default:
       throw new Error(`unknown job kind ${job.kind}`);
   }
