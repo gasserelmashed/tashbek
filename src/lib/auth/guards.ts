@@ -38,3 +38,10 @@ export async function requireInvestor(locale: Locale) {
   if (!viewer.investor) redirect(href(locale, "/investor/profile"));
   return viewer as Viewer & { investor: NonNullable<Viewer["investor"]> };
 }
+
+/** A signed-in account with a talent profile. Without one: the talent sign-up form. */
+export async function requireTalent(locale: Locale) {
+  const viewer = await requireUser(locale, `/${locale}/talent`);
+  if (!viewer.talent) redirect(href(locale, "/talent/profile"));
+  return viewer as Viewer & { talent: NonNullable<Viewer["talent"]> };
+}

@@ -45,8 +45,9 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (form.get("terms") !== "on") return { error: "auth.errors.terms_required", email: email.data };
   if (!(await allow("signup"))) return { error: "auth.errors.too_many_attempts", email: email.data };
 
-  // Investors sign up from /investors and land on the investor form instead of company onboarding.
-  const landing = form.get("intent") === "investor" ? `/${locale}/investor/profile` : `/${locale}/onboarding`;
+  // Investors and talent sign up from their own pages and land on their own form instead of company onboarding.
+  const intent = form.get("intent");
+  const landing = intent === "investor" ? `/${locale}/investor/profile` : intent === "talent" ? `/${locale}/talent/profile` : `/${locale}/onboarding`;
   const supabase = await serverClient();
   const { data, error } = await supabase.auth.signUp({
     email: email.data,

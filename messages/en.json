@@ -28,7 +28,11 @@
     "accelerator": "Accelerator dashboard",
     "investor": "Investor page",
     "for_investors": "For investors",
-    "investor_profile": "Investor profile"
+    "investor_profile": "Investor profile",
+    "roles": "Work for equity",
+    "talent": "Talent home",
+    "talent_profile": "Talent profile",
+    "company_roles": "Equity roles"
   },
   "footer": {
     "tagline": "We connect startups with the competitions, accelerators and grants that actually fit them.",
@@ -36,7 +40,8 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "for_accelerators": "For accelerators",
-    "for_investors": "For investors"
+    "for_investors": "For investors",
+    "roles": "Work for equity"
   },
   "common": {
     "loading": "Loading…",
@@ -499,7 +504,15 @@
     "total_over_100": "The total is over 100%.",
     "too_many_rows": "Too many rows.",
     "ticket_range": "The largest ticket must be at least the smallest.",
-    "investor_consent": "Please agree to the terms and privacy policy."
+    "investor_consent": "Please agree to the terms and privacy policy.",
+    "percent": "Enter a percentage between 0.01 and 100.",
+    "too_many_skills": "Too many skills. Remove a few.",
+    "role_title": "The role title must be 3 to 120 characters.",
+    "role_description": "Describe the role in at least 10 characters.",
+    "equity_range": "The highest share must be at least the lowest share.",
+    "equity_needed": "Enter the share you're offering.",
+    "revenue_share_needed": "Enter the revenue share you're offering.",
+    "talent_consent": "Please agree so startups can see your profile."
   },
   "legal": {
     "updated": "Last updated: December 2026",
@@ -791,6 +804,21 @@
       "rejected_heading": "We could not approve your account yet",
       "rejected_body": "You can edit your profile and send it again for review.",
       "rejected_cta": "Edit profile"
+    },
+    "talent": {
+      "application_subject": "New application for {role}",
+      "application_heading": "{name} applied to a role at your startup",
+      "application_body": "They applied to \"{role}\". Open the application to see their profile and accept or decline. Their contact details are in the application.",
+      "application_cta": "See the application",
+      "interest_subject": "{company} wants to work with you",
+      "interest_heading": "{company} invited you",
+      "interest_body": "A startup on Tashbek saw your profile and wants to talk about a role for equity. If you accept, contact details are shared with both sides.",
+      "interest_cta": "See the invitation",
+      "accepted_application_subject": "{company} accepted your application",
+      "accepted_application_body": "You can see the founder's email and phone on your page and talk directly.",
+      "accepted_interest_subject": "{name} accepted your invitation",
+      "accepted_interest_body": "You can see their contact details on your startup's roles page and talk directly.",
+      "footer": "Tashbek only connects the two sides; the deal and contract are between you."
     }
   },
   "admin": {
@@ -986,7 +1014,8 @@
     "org_invite_email": "Email to invite",
     "org_invite_hint": "They receive an email link to join (and create an account if they need one).",
     "org_link_existing": "Or link an existing account without an email",
-    "nav_investors": "Investors"
+    "nav_investors": "Investors",
+    "nav_talent": "Talent"
   },
   "org": {
     "title": "Accelerator dashboard",
@@ -1734,6 +1763,310 @@
         "rejected": "Account rejected.",
         "pending": "Moved back to review.",
         "failed": "Something went wrong. Try again."
+      }
+    }
+  },
+  "talent": {
+    "board": {
+      "title": "Work for equity",
+      "description": "Startups that need great people and offer a share of the company, of revenue, or a co-founder seat instead of a salary.",
+      "how": "Apply to a role with a short note. The startup sees your profile, and if they accept, each side sees the other's email and phone so you can talk directly. Tashbek is not a party to the deal and handles no money.",
+      "join": "Join as talent",
+      "post_role": "Add a role",
+      "filters": "Filter roles",
+      "search": "Search",
+      "filter_category": "Field",
+      "filter_comp": "Compensation",
+      "filter_mode": "Work mode",
+      "sorted_by_fit": "Sorted by how well each role fits your profile.",
+      "empty": "No open roles yet",
+      "empty_filtered": "No roles match these filters",
+      "empty_body": "Startups add roles all the time. Create your profile so they can find you too."
+    },
+    "categories": {
+      "engineering": "Engineering",
+      "product": "Product",
+      "design": "Design",
+      "data": "Data & AI",
+      "marketing": "Marketing",
+      "sales": "Sales & business development",
+      "operations": "Operations",
+      "finance": "Finance",
+      "legal": "Legal",
+      "content": "Content",
+      "other": "Other"
+    },
+    "compensation": {
+      "equity": "Equity",
+      "revenue_share": "Revenue share",
+      "cofounder": "Co-founder",
+      "equity_plus_salary": "Equity + small salary"
+    },
+    "work_modes": {
+      "remote": "Remote",
+      "onsite": "On-site",
+      "hybrid": "Hybrid"
+    },
+    "status": {
+      "pending": "Waiting for reply",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "fit": {
+      "strong": "Strong fit",
+      "good": "Good fit"
+    },
+    "actions": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "withdraw": "Withdraw"
+    },
+    "hours_week": "{n} hours a week",
+    "years": "{n, plural, =0 {Under a year of experience} one {1 year of experience} other {# years of experience}}",
+    "sectors_label": "Sectors",
+    "contact": "Contact",
+    "role_posted": "Posted {date}",
+    "legal_note": "Tashbek only connects the two sides. The share, vesting and contract are agreed between you directly, ideally with a lawyer before you start.",
+    "signup": {
+      "title": "Work with a startup for equity",
+      "description": "Create an account, then a short profile of your skills and the share you're looking for.",
+      "eyebrow": "For talent",
+      "aside_title": "Your work can become part of a company",
+      "point_1": "See roles from startups offering equity or revenue share instead of a salary.",
+      "point_2": "Startups can find you and invite you, and you decide whether to accept.",
+      "point_3": "Your contact details are only shown to startups you applied to or accepted.",
+      "switch_title": "Want to work with a startup for equity?",
+      "switch_cta": "Join as talent"
+    },
+    "profile": {
+      "title": "Talent profile",
+      "description": "Tell startups what you do, how many hours you have and the kind of share you want. Most fields are optional.",
+      "edit_title": "Edit your talent profile",
+      "edit_description": "Changes show to startups right away.",
+      "back": "Back",
+      "has_company": "You already have a company registered. You can add a talent profile too, but you can't apply to your own company's roles.",
+      "privacy": "Your profile is shown only to startup owners registered on Tashbek and to the platform team, without your email and phone. Your contact details are shared with a startup when you apply to it or accept its invitation."
+    },
+    "form": {
+      "section_who": "About you",
+      "section_share": "What you're looking for",
+      "share_note": "Pick everything that works for you. Leave it empty if you're not sure.",
+      "section_contact": "Contact and location",
+      "contact_note": "Your email and phone are not shown on your profile. They're shared only with a startup once you agree to talk.",
+      "consent": "I agree that my profile is shown to startup owners registered on Tashbek",
+      "consent_hint": "You can pause or delete it at any time.",
+      "submit": "Publish profile",
+      "saved": "Saved.",
+      "fix_errors": "Some fields below need fixing.",
+      "done_title": "Your profile is live",
+      "done_body": "Registered startups can see it now, and you can apply to open roles.",
+      "done_cta": "Your page",
+      "done_roles": "See open roles"
+    },
+    "fields": {
+      "display_name": "Your name",
+      "primary_role": "Main field",
+      "headline": "One line about you",
+      "skills": "Skills",
+      "experience_years": "Years of experience",
+      "availability_hours": "Hours available per week",
+      "bio": "About you",
+      "compensation_types": "Compensation",
+      "expectations": "Your expectations",
+      "sectors": "Sectors you care about",
+      "work_modes": "Work mode",
+      "country": "Country",
+      "city": "City",
+      "contact_email": "Contact email",
+      "phone": "Phone",
+      "linkedin_url": "LinkedIn",
+      "portfolio_url": "Portfolio",
+      "github_url": "GitHub",
+      "is_open": "Open to new offers"
+    },
+    "hints": {
+      "headline": "For example: React developer with 5 years in fintech",
+      "skills": "Separate with commas, up to 20.",
+      "availability_hours": "From 1 to 80 hours.",
+      "expectations": "For example: 2% to 5% with 4-year vesting",
+      "is_open": "If you turn this off, your profile leaves search and your current applications stay as they are."
+    },
+    "home": {
+      "title": "Talent home",
+      "description": "Hi {name}. Here are invitations from startups, your applications, and roles that fit you.",
+      "edit_profile": "Edit profile",
+      "live_title": "Startups can see your profile",
+      "live_body": "Registered startups can find you and send you an invitation.",
+      "paused_title": "Your profile is paused",
+      "paused_body": "Startups don't see you in search right now. Turn on \"Open to new offers\" in your profile when you want to come back.",
+      "hidden_title": "The platform team hid your profile",
+      "hidden_body": "You can't apply to new roles until this is resolved. Contact the Tashbek team if you need details.",
+      "invitations": "Invitations from startups",
+      "no_invitations": "No invitations yet.",
+      "applications": "Your applications and contacts",
+      "no_applications": "You haven't applied to any role yet.",
+      "you_applied": "You applied {date}",
+      "they_invited": "The startup invited you {date}",
+      "founder": "Founder: {name}",
+      "fitting": "Roles that fit you",
+      "all_roles": "All roles",
+      "no_fitting": "No fitting roles right now",
+      "no_fitting_body": "New roles close to your field and skills will show here.",
+      "notice": {
+        "accepted": "Accepted. Contact details are now shared with both sides.",
+        "declined": "Declined.",
+        "withdrawn": "Withdrawn.",
+        "failed": "That didn't work. Please try again."
+      }
+    },
+    "apply": {
+      "title": "Apply",
+      "anon": "Create a talent account to apply to this role.",
+      "signup": "Join as talent",
+      "login": "I have an account",
+      "own_role": "This is your company's role.",
+      "manage": "Manage roles and applicants",
+      "need_profile": "Create a talent profile first. It takes two minutes.",
+      "make_profile": "Create profile",
+      "already_applied": "You applied to this role {date}.",
+      "company_invited": "The startup invited you to this role {date}.",
+      "see_mine": "See your applications",
+      "message": "Message to the startup",
+      "message_hint": "Why are you a good fit? Up to 1,000 characters.",
+      "what_they_see": "The startup will see your profile, your message and your contact details.",
+      "submit": "Apply",
+      "notice": {
+        "sent": "Your application was sent. You'll be notified when the startup replies.",
+        "accepted": "The startup had already invited you to this role, so you're connected. Contact details are on your page.",
+        "no_profile": "Create a talent profile first.",
+        "hidden": "Your profile is hidden, so you can't apply right now.",
+        "role_missing": "This role isn't available.",
+        "own_company": "You can't apply to a role at your own company.",
+        "recently_declined": "The startup declined this recently. You can apply again 30 days after the decline.",
+        "too_many": "You reached the daily limit (20 applications). Try again tomorrow.",
+        "failed": "That didn't work. Please try again."
+      }
+    },
+    "directory": {
+      "title": "Talent working for equity",
+      "description": "People who want to work with a startup for equity or revenue share instead of a salary.",
+      "only_companies_title": "This page is for startup owners",
+      "only_companies_body": "Talent profiles are shown only to startups registered on Tashbek. If you run a startup, register it first.",
+      "register_company": "Register your startup",
+      "see_roles": "See open roles",
+      "my_roles": "Your roles",
+      "no_roles": "You haven't added roles yet. Add one and talent can apply, and we'll sort people by how well they fit it.",
+      "add_role": "Add a role",
+      "search": "Search by name or skill",
+      "count": "{count, plural, =0 {No one} one {1 person} other {# people}}",
+      "empty": "No talent registered yet",
+      "empty_filtered": "No one matches these filters",
+      "empty_body": "Add an open role and talent can apply to it.",
+      "joined": "Joined {date}",
+      "with_you": "Your contact with them",
+      "no_specific_role": "No specific role",
+      "you_reached_out": "You invited them {date}",
+      "they_applied": "Applied {date}"
+    },
+    "interest": {
+      "title": "Send an invitation",
+      "role": "For which role",
+      "no_role": "No specific role",
+      "message": "Message",
+      "message_hint": "Introduce your startup and the role you have in mind. Up to 1,000 characters.",
+      "what_they_see": "They'll see your startup's name and your message. Contact details are shared with both sides once they accept.",
+      "submit": "Send invitation",
+      "all_sent": "You've invited them to all your open roles.",
+      "notice": {
+        "sent": "Invitation sent. You'll be notified when they reply.",
+        "accepted": "They had already applied to this role, so you're connected. Contact details are below.",
+        "no_company": "You need an active startup to send invitations.",
+        "talent_missing": "This profile isn't available right now.",
+        "role_missing": "This role isn't available.",
+        "recently_declined": "They declined this recently. You can invite again after 30 days.",
+        "too_many": "You reached the daily limit (20 invitations). Try again tomorrow.",
+        "failed": "That didn't work. Please try again."
+      }
+    },
+    "roles": {
+      "tab": "Equity roles",
+      "title": "Roles for equity",
+      "description": "Offer roles for equity or revenue share instead of a salary, and see who applied.",
+      "add": "Add a role",
+      "new_title": "New role for equity",
+      "new_description": "The role appears on the \"Work for equity\" page right away if your startup is public.",
+      "edit_title": "Edit role",
+      "back": "Back to roles",
+      "submit": "Publish role",
+      "saved": "Saved.",
+      "done_title": "Your role is live",
+      "done_body": "Talent can see it and apply now. You can also search for people and invite them.",
+      "view_public": "View role",
+      "browse_people": "Find talent",
+      "people": "People",
+      "waiting": "{count, plural, one {1 application waiting for you} other {# applications waiting for you}}",
+      "no_people": "No one has applied and you haven't invited anyone yet.",
+      "your_roles": "Your roles",
+      "open": "Open",
+      "closed": "Closed",
+      "hidden": "Hidden",
+      "applicants": "{count, plural, =0 {No applicants} one {1 applicant} other {# applicants}}",
+      "edit": "Edit",
+      "close": "Close role",
+      "reopen": "Reopen",
+      "empty": "No roles yet",
+      "empty_body": "Add your first role and interested talent can apply.",
+      "not_listed": "Your startup isn't public, so your roles won't show on the roles page until you make it public in your company profile.",
+      "legal_note": "Give an approximate share. The final terms and contract are agreed between you and the person directly.",
+      "need_company": "You need a registered startup to add roles.",
+      "notice": {
+        "role_closed": "The role is closed and no longer public.",
+        "role_opened": "The role is open again.",
+        "accepted": "Accepted. Contact details are now shared with both sides.",
+        "declined": "Declined.",
+        "withdrawn": "Withdrawn.",
+        "failed": "That didn't work. Please try again."
+      }
+    },
+    "role_fields": {
+      "title": "Role title",
+      "category": "Field",
+      "description": "About the role",
+      "skills": "Skills needed",
+      "share_section": "Compensation",
+      "compensation_type": "Compensation type",
+      "equity_min": "Lowest share (%)",
+      "equity_max": "Highest share (%)",
+      "revenue_share_pct": "Revenue share (%)",
+      "vesting_note": "Vesting and terms",
+      "hours_per_week": "Hours per week",
+      "work_mode": "Work mode",
+      "city": "City"
+    },
+    "role_hints": {
+      "title": "For example: Co-founder CTO, or Marketing lead",
+      "description": "What they'll work on and what you expect in the first 3 months.",
+      "equity": "For a single number, fill one or both boxes.",
+      "revenue_share": "For example 10 means 10% of revenue.",
+      "vesting_note": "For example: 4-year vesting with a 1-year cliff"
+    },
+    "admin": {
+      "description": "Talent and roles go live without review. You can hide any profile or role with a reason its owner sees.",
+      "counts": "{people} talent · {roles} roles · {connections} contacts",
+      "people": "Talent",
+      "roles": "Roles",
+      "no_people": "No talent yet.",
+      "no_roles": "No roles yet.",
+      "paused": "Paused",
+      "reason": "Reason (the owner sees it)",
+      "hide": "Hide",
+      "show": "Show",
+      "private_company": "Non-public startup",
+      "notice": {
+        "hidden": "Hidden.",
+        "shown": "Shown again.",
+        "failed": "That didn't work. Please try again."
       }
     }
   }

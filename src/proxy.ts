@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { homePath, noCompanyHome as homeWithoutCompany, viewerFromLookup } from "./lib/auth/home";
 
 // 1. Locale: every page lives under /ar or /en; anything else redirects (Arabic by default,
 //    or the language the visitor last chose).
@@ -7,11 +8,12 @@ import { createServerClient } from "@supabase/ssr";
 // 3. Gating: founder pages need a login, then a company; /admin needs the operator role;
 //    /org (the accelerator dashboard) needs a login (membership is checked in the page).
 //    An accelerator account without a company lands on /org instead of company onboarding, and an
-//    investor account without a company lands on /investor. (/investors is the public landing page.)
+//    investor account without a company lands on /investor, and a talent account on /talent.
+//    (/investors and /roles are public pages.)
 //    Pages repeat these checks server-side; this only saves a round trip.
 
 const LOCALES = ["ar", "en"];
-const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin", "/org", "/investor"];
+const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin", "/org", "/investor", "/talent", "/talents"];
 // /notifications only needs a login: investors and accelerator members get notifications too.
 const NEEDS_COMPANY = ["/dashboard", "/matches", "/saved", "/settings/company"];
 const AUTH_PAGES = ["/login", "/signup"];
@@ -59,23 +61,22 @@ export async function proxy(request: NextRequest) {
     return redirect(`/${locale}/login?next=${encodeURIComponent(pathname + search)}`);
   }
   if (uid && (startsWith(rest, NEEDS_COMPANY) || startsWith(rest, AUTH_PAGES) || rest === "/onboarding" || startsWith(rest, ["/admin"]))) {
-    // investor_profiles points at profiles twice (user_id and reviewed_by), so the embed names its
+    // investor_profiles points at profiles twice (user_id and reviewed_by), so each embed names its
     // foreign key; without the hint the whole query fails and every account looks like a new founder.
-    const { data: me, error } = await supabase.from("profiles").select("role, companies(id), organization_members!organization_members_user_id_fkey(organization_id), investor_profiles!investor_profiles_user_id_fkey(user_id)").eq("id", uid).maybeSingle();
+    const { data: me, error } = await supabase.from("profiles")
+      .select("role, companies(id), organization_members!organization_members_user_id_fkey(organization_id), investor_profiles!investor_profiles_user_id_fkey(user_id), talent_profiles!talent_profiles_user_id_fkey(user_id)")
+      .eq("id", uid).maybeSingle();
     // If the lookup fails, let the page's own guards decide instead of redirecting on a wrong guess.
     if (error || !me) return response;
-    const companies = me?.companies as unknown as { id: string }[] | { id: string } | null;
-    const hasCompany = Array.isArray(companies) ? companies.length > 0 : Boolean(companies);
-    const isOperator = me?.role === "operator";
-    const isOrgMember = ((me?.organization_members as unknown as unknown[] | null) ?? []).length > 0;
-    const inv = me?.investor_profiles as unknown as unknown[] | object | null;
-    const isInvestor = Array.isArray(inv) ? inv.length > 0 : Boolean(inv);
-    const noCompanyHome = isOperator ? "admin" : isOrgMember ? "org" : isInvestor ? "investor" : "onboarding";
-    const home = isOperator && !hasCompany ? "admin" : hasCompany ? "dashboard" : noCompanyHome;
-    if (startsWith(rest, ["/admin"]) && !isOperator) return redirect(`/${locale}/dashboard`);
+    const viewer = viewerFromLookup(me);
+    const hasCompany = Boolean(viewer.company);
+    const isOperator = viewer.role === "operator";
+    const noCompanyHome = homeWithoutCompany(viewer).slice(1);
+    const home = homePath(viewer).slice(1);
+    if (startsWith(rest, ["/admin"]) && !isOperator) return redirect(`/${locale}/${home}`);
     if (startsWith(rest, AUTH_PAGES)) return redirect(`/${locale}/${home}`);
     // The company form is only for founders: a company owner goes to the dashboard, and the platform
-    // team, accelerator members and investors go to their own home.
+    // team, accelerator members, investors and talent go to their own home.
     if (rest === "/onboarding" && home !== "onboarding") return redirect(`/${locale}/${home}`);
     if (startsWith(rest, NEEDS_COMPANY) && !hasCompany) return redirect(`/${locale}/${noCompanyHome}`);
   }

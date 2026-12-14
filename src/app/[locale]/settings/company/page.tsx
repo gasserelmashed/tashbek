@@ -25,7 +25,7 @@ export default async function CompanySettingsPage() {
         description={t("settings.company.description")}
         actions={viewer.company.is_public ? <Link href={`/${locale}/companies/${viewer.company.slug}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>{t("settings.company.view_public")}</Link> : null}
       />
-      <CompanyTabs locale={locale} current="profile" labels={{ profile: t("investor.tabs.profile"), investors: t("investor.tabs.investors"), nav: t("investor.tabs.nav") }} />
+      <CompanyTabs locale={locale} current="profile" labels={{ profile: t("investor.tabs.profile"), investors: t("investor.tabs.investors"), roles: t("talent.roles.tab"), nav: t("investor.tabs.nav") }} />
       <CompanyForm mode="update" userId={viewer.id} sectors={sectors} countries={countryOptions(locale)} initial={companyToValues(viewer.company)} />
     </Container>
   );

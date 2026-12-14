@@ -173,13 +173,13 @@ function ConfirmResend({ email, justSent = true }: { email: string; justSent?: b
   );
 }
 
-export function SignUpForm({ intent }: { intent?: "investor" } = {}) {
+export function SignUpForm({ intent }: { intent?: "investor" | "talent" } = {}) {
   // A new key throws away the finished state when the founder wants to use another email.
   const [round, setRound] = useState(0);
   return <SignUpInner key={round} intent={intent} onRestart={() => setRound((r) => r + 1)} />;
 }
 
-function SignUpInner({ onRestart, intent }: { onRestart: () => void; intent?: "investor" }) {
+function SignUpInner({ onRestart, intent }: { onRestart: () => void; intent?: "investor" | "talent" }) {
   const t = useTranslations();
   const locale = useLang();
   const [state, action, pending] = useActionState(signUp, null);

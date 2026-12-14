@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getT, type Locale } from "@/lib/i18n";
 
-export function AdminNav({ locale, current }: { locale: Locale; current: "home" | "opportunities" | "companies" | "matches" | "organizations" | "investors" }) {
+export function AdminNav({ locale, current }: { locale: Locale; current: "home" | "opportunities" | "companies" | "matches" | "organizations" | "investors" | "talent" }) {
   const t = getT(locale);
   const items = [
     { id: "home", href: "/admin", label: t("admin.nav_overview") },
@@ -9,6 +9,7 @@ export function AdminNav({ locale, current }: { locale: Locale; current: "home" 
     { id: "organizations", href: "/admin/organizations", label: t("admin.nav_organizations") },
     { id: "companies", href: "/admin/companies", label: t("admin.nav_companies") },
     { id: "investors", href: "/admin/investors", label: t("admin.nav_investors") },
+    { id: "talent", href: "/admin/talent", label: t("admin.nav_talent") },
     { id: "matches", href: "/admin/matches", label: t("admin.nav_matches") },
   ] as const;
   return (

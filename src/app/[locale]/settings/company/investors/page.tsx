@@ -35,7 +35,7 @@ export default async function InvestorDataPage({ searchParams }: { searchParams:
         description={t("investor.description")}
         actions={viewer.company.is_public ? <Link href={`/${locale}/companies/${viewer.company.slug}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>{t("settings.company.view_public")}</Link> : null}
       />
-      <CompanyTabs locale={locale} current="investors" labels={{ profile: t("investor.tabs.profile"), investors: t("investor.tabs.investors"), nav: t("investor.tabs.nav") }} />
+      <CompanyTabs locale={locale} current="investors" labels={{ profile: t("investor.tabs.profile"), investors: t("investor.tabs.investors"), roles: t("talent.roles.tab"), nav: t("investor.tabs.nav") }} />
       <InvestorForm initial={investorToValues(row as Record<string, unknown> | null)} countries={countryOptions(locale)} />
       <AccessRequestsSection locale={locale} t={t as unknown as Parameters<typeof AccessRequestsSection>[0]["t"]}
         requests={(reqRows ?? []) as AccessRequestForCompany[]} sharing={sharing} notice={one(sp.access)} sectors={sectors} />

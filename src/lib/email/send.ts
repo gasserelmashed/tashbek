@@ -141,7 +141,8 @@ export async function sendTestEmail(): Promise<SendResult> {
 export async function sendTransactional(args: {
   to: string;
   template: "org_invite" | "org_application_received" | "org_application_rejected" | "org_application_new"
-    | "investor_application_new" | "investor_approved" | "investor_rejected" | "investor_access_request" | "investor_access_approved";
+    | "investor_application_new" | "investor_approved" | "investor_rejected" | "investor_access_request" | "investor_access_approved"
+    | "talent_application" | "talent_interest" | "talent_accepted";
   subject: string;
   email: ReactElement;
   userId?: string | null;

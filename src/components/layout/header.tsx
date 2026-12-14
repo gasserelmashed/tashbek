@@ -50,6 +50,8 @@ export async function Header({ locale }: { locale: Locale }) {
     links.splice(2, 0, { href: "/matches", label: t("nav.matches") }, { href: "/saved", label: t("nav.saved") });
   }
   if (viewer?.organizations.length) links.push({ href: "/org", label: t("nav.accelerator") });
+  links.push({ href: "/roles", label: t("nav.roles") });
+  if (viewer?.talent) links.push({ href: "/talent", label: t("nav.talent") });
   if (viewer?.investor) links.push({ href: "/investor", label: t("nav.investor") });
   else if (!viewer) links.push({ href: "/investors", label: t("nav.for_investors") });
   if (viewer?.role === "operator") links.push({ href: "/admin", label: t("nav.admin") });
@@ -63,6 +65,8 @@ export async function Header({ locale }: { locale: Locale }) {
         {viewer.company ? <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : null}
         {needsCompanyForm(viewer) ? <Link className={cn(navLink, "w-full")} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
         {viewer.investor ? <Link className={cn(navLink, "w-full")} href={href(locale, "/investor/profile")}>{t("nav.investor_profile")}</Link> : null}
+        {viewer.talent ? <Link className={cn(navLink, "w-full")} href={href(locale, "/talent/profile")}>{t("nav.talent_profile")}</Link> : null}
+        {viewer.company ? <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/company/roles")}>{t("nav.company_roles")}</Link> : null}
         <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/notifications")}>{t("nav.notification_settings")}</Link>
         <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/account")}>{t("nav.account")}</Link>
         <form action={signOut}>
@@ -108,7 +112,7 @@ export async function Header({ locale }: { locale: Locale }) {
               <hr className="my-1 border-line" />
               {viewer ? (
                 <div className="flex flex-col">
-                  {viewer.company ? <Link className={navLink} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : viewer.investor ? <Link className={navLink} href={href(locale, "/investor/profile")}>{t("nav.investor_profile")}</Link> : needsCompanyForm(viewer) ? <Link className={navLink} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
+                  {viewer.company ? <Link className={navLink} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : viewer.investor ? <Link className={navLink} href={href(locale, "/investor/profile")}>{t("nav.investor_profile")}</Link> : viewer.talent ? <Link className={navLink} href={href(locale, "/talent/profile")}>{t("nav.talent_profile")}</Link> : needsCompanyForm(viewer) ? <Link className={navLink} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
                   <Link className={navLink} href={href(locale, "/settings/notifications")}>{t("nav.notification_settings")}</Link>
                   <Link className={navLink} href={href(locale, "/settings/account")}>{t("nav.account")}</Link>
                   <form action={signOut}>
