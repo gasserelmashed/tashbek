@@ -26,6 +26,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: npm ci
       - run: npx cap sync android
+      - name: Use Google's copy of Maven Central first
+        # Maven Central often answers 429 to shared runners; this mirror serves the same files.
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'GRADLE'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { s -> s.pluginManagement.repositories { maven { url mirror } } }
+          allprojects {
+            buildscript.repositories { maven { url mirror } }
+            repositories { maven { url mirror } }
+          }
+          GRADLE
       - name: Build debug APK and release bundle
         working-directory: mobile/android
         # Maven Central sometimes answers 429 to shared runners: try again after a pause.
