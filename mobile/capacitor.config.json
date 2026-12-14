@@ -6,13 +6,14 @@
   "backgroundColor": "#F7F6F2",
   "server": {
     "url": "https://tashbek.vercel.app",
-    "allowNavigation": ["tashbek.vercel.app"],
+    "allowNavigation": [
+      "tashbek.vercel.app"
+    ],
     "errorPath": "offline.html"
   },
   "android": {
     "allowMixedContent": false,
-    "captureInput": false,
-    "webContentsDebuggingEnabled": false
+    "captureInput": false
   },
   "ios": {
     "contentInset": "automatic",
@@ -33,7 +34,11 @@
       "overlaysWebView": false
     },
     "PushNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     }
   }
 }

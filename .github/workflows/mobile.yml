@@ -41,6 +41,8 @@ jobs:
           path: |
             mobile/android/app/build/outputs/apk/debug/*.apk
             mobile/android/app/build/outputs/bundle/release/*.aab
+      - name: Test driver for in-app sign-in checks
+        run: npm install --no-save playwright-core@1
       - name: Enable KVM for the emulator
         working-directory: .
         run: |
@@ -55,6 +57,8 @@ jobs:
           disable-animations: true
           working-directory: mobile
           script: bash scripts/android-smoke.sh
+        env:
+          TEST_PASSWORD: ${{ secrets.TASHBEK_APPTEST_PASSWORD }}
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: android-screens, path: mobile/screens/, if-no-files-found: ignore }

@@ -25,3 +25,10 @@ adb exec-out screencap -p > screens/android-offline.png
 adb shell cmd connectivity airplane-mode disable || true
 grep -q 'مفيش اتصال' screens/android-offline.xml || echo "warning: offline screen text not found"
 echo "android smoke ok"
+# Sign in inside the app with each temporary account (only when the test password is provided).
+if [ -n "${TEST_PASSWORD:-}" ]; then
+  adb shell am force-stop com.tashbek.app
+  adb shell monkey -p com.tashbek.app -c android.intent.category.LAUNCHER 1 >/dev/null
+  sleep 12
+  node scripts/android-roles.mjs
+fi
