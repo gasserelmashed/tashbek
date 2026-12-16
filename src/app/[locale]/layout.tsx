@@ -7,6 +7,7 @@ import "../globals.css";
 import { IntlProvider } from "@/components/intl-provider";
 import { Header, HeaderFallback } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { MobileTabs } from "@/components/layout/mobile-tabs";
 import { NativeApp } from "@/components/native/native-app";
 import { dir, getT, isLocale, messages } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/supabase/env";
@@ -53,6 +54,7 @@ export default async function LocaleLayout({ children }: { children: React.React
             <Suspense fallback={<div className="mx-auto max-w-6xl px-4 text-muted" role="status">{t("common.loading")}</div>}>{children}</Suspense>
           </main>
           <Footer locale={locale} />
+          <Suspense fallback={null}><MobileTabs locale={locale} /></Suspense>
           <Suspense fallback={null}><NativeApp /></Suspense>
         </IntlProvider>
       </body>

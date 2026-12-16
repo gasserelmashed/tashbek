@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, Menu } from "lucide-react";
+import { Bell, Menu, MessageSquare } from "lucide-react";
 import { getViewer } from "@/lib/auth/session";
 import { needsCompanyForm } from "@/lib/auth/home";
 import { serverClient } from "@/lib/supabase/server";
@@ -35,19 +35,25 @@ export async function Header({ locale }: { locale: Locale }) {
   const t = getT(locale);
   const viewer = await getViewer();
   let unread = 0;
+  let unreadMessages = 0;
   if (viewer) {
     const supabase = await serverClient();
-    const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", viewer.id).is("read_at", null);
+    const [{ count }, { data: m }] = await Promise.all([
+      supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", viewer.id).is("read_at", null),
+      supabase.rpc("unread_message_count"),
+    ]);
     unread = count ?? 0;
+    unreadMessages = typeof m === "number" ? m : 0;
   }
 
   const links: { href: string; label: string }[] = [
+    { href: "/feed", label: t("nav.feed") },
     { href: "/opportunities", label: t("nav.opportunities") },
     { href: "/companies", label: t("nav.companies") },
   ];
   if (viewer?.company) {
     links.unshift({ href: "/dashboard", label: t("nav.dashboard") });
-    links.splice(2, 0, { href: "/matches", label: t("nav.matches") }, { href: "/saved", label: t("nav.saved") });
+    links.splice(3, 0, { href: "/matches", label: t("nav.matches") }, { href: "/saved", label: t("nav.saved") });
   }
   if (viewer?.organizations.length) links.push({ href: "/org", label: t("nav.accelerator") });
   links.push({ href: "/roles", label: t("nav.roles") });
@@ -87,6 +93,12 @@ export async function Header({ locale }: { locale: Locale }) {
         </nav>
         <div className="ms-auto flex items-center gap-1">
           <Suspense><LanguageSwitcher /></Suspense>
+          {viewer ? (
+            <Link href={href(locale, "/messages")} className={cn(navLink, "relative hidden lg:inline-flex")} aria-label={unreadMessages ? t("nav.messages_unread", { count: unreadMessages }) : t("nav.messages")}>
+              <MessageSquare className="size-5" aria-hidden="true" />
+              {unreadMessages ? <span className="absolute end-1 top-1.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-white" aria-hidden="true">{unreadMessages > 9 ? "9+" : unreadMessages}</span> : null}
+            </Link>
+          ) : null}
           {viewer ? (
             <Link href={href(locale, "/notifications")} className={cn(navLink, "relative")} aria-label={unread ? t("nav.notifications_unread", { count: unread }) : t("nav.notifications")}>
               <Bell className="size-5" aria-hidden="true" />

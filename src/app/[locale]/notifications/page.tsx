@@ -8,6 +8,10 @@ import { Card, Container, EmptyState, PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
+
+const KINDS = ["company_match", "deadline_reminder", "opportunity_match", "social_post", "social_follow", "social_collab", "social_comment", "social_message_request"] as const;
+type KnownKind = (typeof KINDS)[number];
+const KNOWN_KINDS = new Set<string>(KINDS);
 export async function generateMetadata() {
   const { t } = await pageI18n();
   return { title: t("notifications.title") };
@@ -43,7 +47,7 @@ export default async function NotificationsPage() {
               <li key={n.id}>
                 <Card className={cn("flex items-start justify-between gap-3", !n.read_at && "border-primary/40 bg-primary-soft/40")}>
                   <div className="space-y-1">
-                    <p className="text-xs text-muted">{t(`notifications.kind.${n.kind === "company_match" ? "company_match" : n.kind === "deadline_reminder" ? "deadline_reminder" : "opportunity_match"}`)} · {formatDate(locale, n.created_at)}</p>
+                    <p className="text-xs text-muted">{t(`notifications.kind.${KNOWN_KINDS.has(n.kind) ? (n.kind as KnownKind) : "opportunity_match"}`)} · {formatDate(locale, n.created_at)}</p>
                     <p className="font-semibold">{n.link ? <Link href={`/${locale}${n.link}`} className="hover:underline">{title}</Link> : title}</p>
                     {body ? <p className="text-sm">{body}</p> : null}
                   </div>

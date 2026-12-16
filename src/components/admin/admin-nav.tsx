@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getT, type Locale } from "@/lib/i18n";
 
-export function AdminNav({ locale, current }: { locale: Locale; current: "home" | "opportunities" | "companies" | "matches" | "organizations" | "investors" | "talent" }) {
+export function AdminNav({ locale, current }: { locale: Locale; current: "home" | "opportunities" | "companies" | "matches" | "organizations" | "investors" | "talent" | "social" }) {
   const t = getT(locale);
   const items = [
     { id: "home", href: "/admin", label: t("admin.nav_overview") },
@@ -11,6 +11,7 @@ export function AdminNav({ locale, current }: { locale: Locale; current: "home" 
     { id: "investors", href: "/admin/investors", label: t("admin.nav_investors") },
     { id: "talent", href: "/admin/talent", label: t("admin.nav_talent") },
     { id: "matches", href: "/admin/matches", label: t("admin.nav_matches") },
+    { id: "social", href: "/admin/social", label: t("admin.nav_social") },
   ] as const;
   return (
     <nav aria-label={t("admin.nav_label")} className="mb-6 flex flex-wrap gap-1 border-b border-line">

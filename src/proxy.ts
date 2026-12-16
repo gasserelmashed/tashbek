@@ -13,7 +13,7 @@ import { homePath, noCompanyHome as homeWithoutCompany, viewerFromLookup } from 
 //    Pages repeat these checks server-side; this only saves a round trip.
 
 const LOCALES = ["ar", "en"];
-const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin", "/org", "/investor", "/talent", "/talents"];
+const NEEDS_LOGIN = ["/dashboard", "/matches", "/saved", "/notifications", "/settings", "/onboarding", "/admin", "/org", "/investor", "/talent", "/talents", "/messages"];
 // /notifications only needs a login: investors and accelerator members get notifications too.
 const NEEDS_COMPANY = ["/dashboard", "/matches", "/saved", "/settings/company"];
 const AUTH_PAGES = ["/login", "/signup"];

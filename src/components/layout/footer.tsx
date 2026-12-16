@@ -14,6 +14,8 @@ export function Footer({ locale }: { locale: Locale }) {
           <p>{t("footer.tagline")}</p>
         </div>
         <nav aria-label={t("footer.label")} className="flex flex-wrap gap-x-5">
+          <Link href={href(locale, "/feed")} className={link}>{t("nav.feed")}</Link>
+          <Link href={href(locale, "/communities")} className={link}>{t("social.communities")}</Link>
           <Link href={href(locale, "/opportunities")} className={link}>{t("nav.opportunities")}</Link>
           <Link href={href(locale, "/companies")} className={link}>{t("nav.companies")}</Link>
           <Link href={href(locale, "/accelerators")} className={link}>{t("footer.for_accelerators")}</Link>

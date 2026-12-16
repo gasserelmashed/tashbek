@@ -12,6 +12,12 @@ import { InvestorPanel } from "@/components/company/investor-panel";
 import { serverClient } from "@/lib/supabase/server";
 import type { InvestorProfile } from "@/lib/investor";
 import type { AccessStatus } from "@/lib/investor-account";
+import { href } from "@/lib/i18n";
+import { getFeed, getStats } from "@/lib/social-data";
+import { PostCard } from "@/components/social/post-card";
+import { FollowButton } from "@/components/social/interactive";
+import { StartConversation } from "@/components/social/messages";
+import { VerifiedMark } from "@/components/social/avatar";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: SearchParams };
 
@@ -51,6 +57,10 @@ export default async function CompanyPage({ params, searchParams }: Props) {
   const investorCanView = asInvestor && summary !== null;
   const canSeeInvestorData = isOwner || isOperator || investorCanView;
   const notice = one(((await searchParams) ?? {}).access);
+  const [posts, stats] = await Promise.all([getFeed({ company: c.id, limit: 20 }), getStats("company", c.id)]);
+  const verified = posts[0]?.actor.verified ?? (await supabaseVerified(c.id));
+  const companyPath = href(locale, `/companies/${encodeURIComponent(c.slug)}`);
+  const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(companyPath)}`;
   const facts: [string, string][] = [
     [t("company.fields.stage"), t(`enums.stage.${c.stage}`)],
     [t("company.fields.sectors"), c.sectors.map((s) => sectorName(sectors, s, locale)).join("، ")],
@@ -68,12 +78,23 @@ export default async function CompanyPage({ params, searchParams }: Props) {
       <header className="flex flex-wrap items-center gap-4">
         <CompanyLogo name={c.company_name} url={c.logo_url} size={72} />
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold sm:text-3xl">{c.company_name}</h1>
+          <h1 className="flex items-center gap-1.5 text-2xl font-bold sm:text-3xl">{c.company_name}{verified ? <VerifiedMark label={t("social.verified.company")} /> : null}</h1>
           <p className="text-muted">{[c.city, countryName(locale, c.country)].filter(Boolean).join("، ")}</p>
           {c.website ? <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="text-sm text-primary underline" dir="ltr">{c.website.replace(/^https?:\/\//, "")}</a> : null}
         </div>
       </header>
       <p className="text-lg">{c.one_liner}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {!isOwner ? (
+          <>
+            <FollowButton kind="company" id={c.id} following={stats.following} signedIn={Boolean(viewer)} loginHref={loginHref} size="md" />
+            <StartConversation locale={locale} kind="company" id={c.id} name={c.company_name} signedIn={Boolean(viewer)} loginHref={loginHref} />
+          </>
+        ) : (
+          <Link href={href(locale, "/feed")} className="text-sm font-semibold text-primary hover:underline">{t("social.post_as_company")}</Link>
+        )}
+        <span className="text-sm text-muted">{t("social.profile_stats", { followers: stats.followers, posts: stats.posts })}</span>
+      </div>
       <div className="grid gap-6 md:grid-cols-[1fr_18rem]">
         <div className="space-y-4">
           <Card>
@@ -123,6 +144,17 @@ export default async function CompanyPage({ params, searchParams }: Props) {
         <InvestorPanel row={investor} locale={locale} t={t as unknown as Parameters<typeof InvestorPanel>[0]["t"]} isOwner={isOwner}
           badge={investorCanView ? t("investorAccount.access.panel_badge") : undefined} />
       ) : null}
+      <section aria-labelledby="company-posts" className="space-y-4">
+        <h2 id="company-posts" className="text-xl font-bold">{t("social.company_posts")}</h2>
+        {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} locale={locale} t={t} signedIn={Boolean(viewer)} sectors={sectors} showFollow={false} />)
+          : <p className="text-sm text-muted">{isOwner ? t("social.company_no_posts_owner") : t("social.no_posts_yet")}</p>}
+      </section>
     </Container>
   );
+}
+
+async function supabaseVerified(id: string) {
+  const supabase = await serverClient();
+  const { data } = await supabase.from("company_verifications").select("company_id").eq("company_id", id).maybeSingle();
+  return Boolean(data);
 }
