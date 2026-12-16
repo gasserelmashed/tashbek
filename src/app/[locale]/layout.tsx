@@ -50,8 +50,8 @@ export default async function LocaleLayout({ children }: { children: React.React
           <Suspense fallback={<HeaderFallback locale={locale} />}>
             <Header locale={locale} />
           </Suspense>
-          <main id="main" className="flex-1 py-8 sm:py-10">
-            <Suspense fallback={<div className="mx-auto max-w-6xl px-4 text-muted" role="status">{t("common.loading")}</div>}>{children}</Suspense>
+          <main id="main" className="flex-1 py-5">
+            <Suspense fallback={<div className="px-4 text-muted" role="status">{t("common.loading")}</div>}>{children}</Suspense>
           </main>
           <Footer locale={locale} />
           <Suspense fallback={null}><MobileTabs locale={locale} /></Suspense>

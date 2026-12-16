@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, CircleUserRound, MessageSquare, Newspaper, Target } from "lucide-react";
+import { Bell, Building2, CircleUserRound, LogIn, MessageSquare, Newspaper, Target } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-const ICONS = { feed: Newspaper, opportunities: Target, messages: MessageSquare, notifications: Bell, me: CircleUserRound } as const;
+const ICONS = { feed: Newspaper, opportunities: Target, companies: Building2, messages: MessageSquare, notifications: Bell, me: CircleUserRound, login: LogIn } as const;
 type Tab = { href: string; label: string; icon: keyof typeof ICONS; badge?: number };
 
 export function TabBar({ tabs, label }: { tabs: Tab[]; label: string }) {
   const path = usePathname();
   return (
     <>
-      <div className="h-16 lg:hidden" aria-hidden="true" />
-      <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-        <ul className="mx-auto flex max-w-lg">
+      <div className="h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0" aria-hidden="true" />
+      <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[var(--app-width)] border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+        <ul className="flex">
           {tabs.map((tab) => {
             const Icon = ICONS[tab.icon];
             const active = path === tab.href || path.startsWith(`${tab.href}/`);

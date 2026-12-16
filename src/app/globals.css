@@ -29,6 +29,16 @@
   --color-warning: #8a5a00;
   --color-warning-soft: #fff6dd;
   --radius-card: 0.875rem;
+  /*
+   * Mobile first, everywhere: Tashbek always uses its phone layout, like an app. The responsive
+   * breakpoints are pushed out of reach, so sm:/md:/lg: never switch to a wide desktop layout, and
+   * on a big screen the app sits in a centred phone-width column (see body below).
+   */
+  --breakpoint-sm: 200rem;
+  --breakpoint-md: 210rem;
+  --breakpoint-lg: 220rem;
+  --breakpoint-xl: 230rem;
+  --breakpoint-2xl: 240rem;
 }
 
 html {
@@ -53,6 +63,26 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: var(--app-width);
+  margin-inline: auto;
+  background: var(--color-bg);
+}
+
+:root {
+  /* The width of the app column on screens wider than a phone. */
+  --app-width: 30rem;
+}
+
+/* Wider than a phone: the app column stands on a quiet grey page, edged by hairlines. */
+@media (min-width: 30.0625rem) {
+  html {
+    background: #ececec;
+  }
+  body {
+    border-inline: 1px solid var(--color-line);
+    box-shadow: 0 0 48px -24px rgb(0 0 0 / 0.18);
+  }
 }
 
 /* Visible focus for keyboard users everywhere (WCAG 2.4.7 / 2.4.11). */

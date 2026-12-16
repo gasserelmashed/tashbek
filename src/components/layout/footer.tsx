@@ -2,18 +2,18 @@ import Link from "next/link";
 import { getT, href, type Locale } from "@/lib/i18n";
 import { Logo } from "../brand/logo";
 
-const link = "inline-flex min-h-11 items-center hover:text-white hover:underline";
+const link = "inline-flex min-h-10 items-center hover:text-white hover:underline";
 
 export function Footer({ locale }: { locale: Locale }) {
   const t = getT(locale);
   return (
     <footer className="bg-night text-sm text-white/75">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-8 sm:px-6">
-        <div className="max-w-md space-y-2">
-          <Logo name={t("brand.name")} tone="inverse" />
+      <div className="space-y-4 px-4 py-6">
+        <div className="space-y-1.5">
+          <Logo name={t("brand.name")} tone="inverse" className="text-lg [&_svg]:size-7" />
           <p>{t("footer.tagline")}</p>
         </div>
-        <nav aria-label={t("footer.label")} className="flex flex-wrap gap-x-5">
+        <nav aria-label={t("footer.label")} className="flex flex-wrap gap-x-4">
           <Link href={href(locale, "/feed")} className={link}>{t("nav.feed")}</Link>
           <Link href={href(locale, "/communities")} className={link}>{t("social.communities")}</Link>
           <Link href={href(locale, "/opportunities")} className={link}>{t("nav.opportunities")}</Link>

@@ -69,5 +69,5 @@ export function EmptyState({ title, body, action }: { title: React.ReactNode; bo
 }
 
 export function Container({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", className)} {...props} />;
+  return <div className={cn("mx-auto w-full px-4", className)} {...props} />;
 }
