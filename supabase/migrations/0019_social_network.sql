@@ -1196,3 +1196,14 @@ returns jsonb language sql stable security definer set search_path = '' as $$
        from public.messages m where m.sender_id = auth.uid())
   );
 $$;
+
+-- Supabase grants execute on new functions to anon directly, so revoking from public is not enough.
+-- These all need a signed-in person (they also check auth.uid() themselves).
+revoke execute on function
+  public.my_social_identities(), public.suggested_follows(int), public.toggle_follow(text, text), public.react_to_post(uuid, text),
+  public.vote_in_poll(uuid, int), public.add_post_comment(uuid, text, text, uuid, uuid), public.delete_post_comment(uuid),
+  public.report_content(uuid, uuid, text, text), public.operator_moderate(text, uuid, boolean, text),
+  public.operator_social_reports(), public.operator_set_company_verified(uuid, boolean, text),
+  public.start_conversation(text, text, text), public.send_message(uuid, text), public.decline_conversation(uuid),
+  public.mark_conversation_read(uuid), public.my_conversations(), public.unread_message_count()
+from anon;
