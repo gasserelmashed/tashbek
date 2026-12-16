@@ -122,7 +122,7 @@ export async function sendTestEmail(): Promise<SendResult> {
   if (!provider) return { status: "skipped", error: "no email provider configured" };
   const to = provider === "gmail" ? process.env.GMAIL_USER! : (process.env.EMAIL_FROM!.match(/<([^>]+)>/)?.[1] ?? process.env.EMAIL_FROM!);
   const subject = "Tashbek test email · رسالة تجريبية من تشبيك";
-  const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;color:#16132D"><p>وصلت. تشبيك يقدر يبعت إيميلات دلوقتي عن طريق ${provider === "gmail" ? "Gmail" : "Resend"}.</p><p dir="ltr" style="text-align:left">It works. Tashbek can now send email through ${provider === "gmail" ? "Gmail" : "Resend"}.</p></div>`;
+  const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;color:#0A0A0A"><p>وصلت. تشبيك يقدر يبعت إيميلات دلوقتي عن طريق ${provider === "gmail" ? "Gmail" : "Resend"}.</p><p dir="ltr" style="text-align:left">It works. Tashbek can now send email through ${provider === "gmail" ? "Gmail" : "Resend"}.</p></div>`;
   const db = adminClient();
   const sent = await deliver(provider, { to, subject, html, headers: {} });
   const ok = "id" in sent && Boolean(sent.id);

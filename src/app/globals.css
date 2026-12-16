@@ -1,40 +1,50 @@
 @import "tailwindcss";
 
 /*
- * Tashbek brand tokens (see docs/brand.md). Contrast is WCAG 2.2 AA or better:
- * ink on bg 16.7:1, muted on surface 7.2:1, primary on white 8.7:1, white on primary 8.7:1,
- * accent on white 5.2:1, ink on spark 6.3:1. Spark (coral) is for the logo, illustrations and
- * fills under ink text — never for text on light backgrounds (2.9:1).
+ * Tashbek brand tokens (see docs/brand.md): a monochrome, black-and-white system.
+ * Contrast is WCAG 2.2 AA or better: ink on bg 19:1, muted on bg 7.5:1, white on primary 19:1.
+ * Colour is kept only for status (success, warning, danger). "spark" is the light accent used on
+ * the black night surfaces (hero, footer), always with ink text on it.
  */
 @theme {
   --font-sans: var(--font-plex), "Segoe UI", Tahoma, Arial, sans-serif;
   --font-display: var(--font-readex), var(--font-plex), "Segoe UI", Tahoma, Arial, sans-serif;
-  --color-bg: #f7f6f2;
+  --color-bg: #fafafa;
   --color-surface: #ffffff;
-  --color-ink: #16132d;
-  --color-night: #16132d;
-  --color-muted: #575470;
-  --color-line: #e4e2ec;
-  --color-primary: #3d2fc4;
-  --color-primary-strong: #2d2199;
-  --color-primary-soft: #eeecfb;
-  --color-spark: #ff6a3d;
-  --color-spark-strong: #ff8560;
-  --color-accent: #c2410c;
-  --color-accent-soft: #fff0e9;
+  --color-ink: #0a0a0a;
+  --color-night: #0a0a0a;
+  --color-muted: #525252;
+  --color-line: #e5e5e5;
+  --color-primary: #0a0a0a;
+  --color-primary-strong: #262626;
+  --color-primary-soft: #f4f4f5;
+  --color-spark: #ffffff;
+  --color-spark-strong: #e5e5e5;
+  --color-accent: #0a0a0a;
+  --color-accent-soft: #f4f4f5;
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
   --color-success: #1f7a3a;
-  --color-success-soft: #e6f4ea;
+  --color-success-soft: #e9f5ec;
   --color-warning: #8a5a00;
-  --color-warning-soft: #fff4d6;
-  --radius-card: 1rem;
+  --color-warning-soft: #fff6dd;
+  --radius-card: 0.875rem;
 }
 
 html {
   background: var(--color-bg);
   color: var(--color-ink);
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  /* The header is sticky, so jump links and focused fields land below it. */
+  scroll-padding-top: 5rem;
+}
+
+/* Native checkboxes, radios and range inputs follow the monochrome palette. */
+:root {
+  accent-color: var(--color-ink);
 }
 
 body {
@@ -52,9 +62,24 @@ body {
   border-radius: 4px;
 }
 
-/* On the night background the indigo ring would be too faint; switch to coral. */
+/* On the black night background a black ring would vanish; switch to white. */
 .bg-night :focus-visible {
   outline-color: var(--color-spark);
+}
+
+::selection {
+  background: var(--color-ink);
+  color: #ffffff;
+}
+
+/* In a monochrome system a link inside running text needs more than colour to stand out (WCAG 1.4.1). */
+:where(p, li) > a.text-primary {
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+:where(p, li) > a.text-primary:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* Headings speak in the display face; body text stays in Plex for long-form reading. */
@@ -82,7 +107,7 @@ h1, h2, h3 {
 .prose-opportunity p { margin-block: 0 0.75rem; }
 .prose-opportunity ul { list-style: disc; padding-inline-start: 1.25rem; margin-block: 0 0.75rem; }
 .prose-opportunity ol { list-style: decimal; padding-inline-start: 1.25rem; margin-block: 0 0.75rem; }
-.prose-opportunity a { color: var(--color-primary); text-decoration: underline; }
+.prose-opportunity a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

@@ -20,17 +20,17 @@ export function Layout({ locale, unsubscribeUrl, pixelUrl, preview, children }: 
     <Html lang={locale} dir={rtl ? "rtl" : "ltr"}>
       <Head />
       <Preview>{preview}</Preview>
-      <Body style={{ backgroundColor: "#f6f7f9", margin: 0, padding: "24px 0", fontFamily: font }}>
+      <Body style={{ backgroundColor: "#fafafa", margin: 0, padding: "24px 0", fontFamily: font }}>
         <Container dir={rtl ? "rtl" : "ltr"} style={{ backgroundColor: "#ffffff", maxWidth: 560, padding: 24, borderRadius: 8, textAlign: align, direction: rtl ? "rtl" : "ltr" }}>
-          <Text style={{ fontSize: 15, fontWeight: 700, color: "#3d2fc4", margin: "0 0 16px", textAlign: align }}>{t("brand.name")}</Text>
+          <Text style={{ fontSize: 15, fontWeight: 700, color: "#0a0a0a", margin: "0 0 16px", textAlign: align }}>{t("brand.name")}</Text>
           {children}
-          <Hr style={{ borderColor: "#e3e5ea", margin: "24px 0 12px" }} />
-          <Text style={{ fontSize: 12, color: "#5b6170", margin: 0, textAlign: align }}>
+          <Hr style={{ borderColor: "#e5e5e5", margin: "24px 0 12px" }} />
+          <Text style={{ fontSize: 12, color: "#525252", margin: 0, textAlign: align }}>
             {unsubscribeUrl ? (
               <>
-                <Link href={unsubscribeUrl} style={{ color: "#5b6170" }}>{t("email.unsubscribe")}</Link>
+                <Link href={unsubscribeUrl} style={{ color: "#525252" }}>{t("email.unsubscribe")}</Link>
                 {" · "}
-                <Link href={`${SITE_URL}/${locale}/settings/notifications`} style={{ color: "#5b6170" }}>{t("email.settings")}</Link>
+                <Link href={`${SITE_URL}/${locale}/settings/notifications`} style={{ color: "#525252" }}>{t("email.settings")}</Link>
               </>
             ) : t("email.account_footer")}
           </Text>
@@ -41,11 +41,11 @@ export function Layout({ locale, unsubscribeUrl, pixelUrl, preview, children }: 
   );
 }
 
-export const h1 = { fontSize: 20, fontWeight: 700, color: "#16181d", margin: "0 0 8px" } as const;
-export const p = { fontSize: 15, lineHeight: "24px", color: "#16181d", margin: "0 0 12px" } as const;
-export const muted = { fontSize: 13, color: "#5b6170", margin: "0 0 4px" } as const;
-export const button = { backgroundColor: "#3d2fc4", color: "#ffffff", padding: "12px 20px", borderRadius: 6, fontSize: 15, fontWeight: 600, textDecoration: "none" } as const;
-export const card = { border: "1px solid #e3e5ea", borderRadius: 8, padding: 16, margin: "0 0 12px" } as const;
+export const h1 = { fontSize: 20, fontWeight: 700, color: "#0a0a0a", margin: "0 0 8px" } as const;
+export const p = { fontSize: 15, lineHeight: "24px", color: "#0a0a0a", margin: "0 0 12px" } as const;
+export const muted = { fontSize: 13, color: "#525252", margin: "0 0 4px" } as const;
+export const button = { backgroundColor: "#0a0a0a", color: "#ffffff", padding: "12px 20px", borderRadius: 999, fontSize: 15, fontWeight: 600, textDecoration: "none" } as const;
+export const card = { border: "1px solid #e5e5e5", borderRadius: 8, padding: 16, margin: "0 0 12px" } as const;
 
 export type DigestItem = { title: string; type: string; reason: string; deadline: string; daysLeft: number; url: string };
 
@@ -71,19 +71,19 @@ export function DigestEmail(props: Base & {
       {props.matches.map((m) => (
         <Section key={m.url} style={card}>
           <Text style={muted}>{m.type} · {t("email.deadline", { date: formatDate(props.locale, m.deadline), days: m.daysLeft })}</Text>
-          <Text style={{ ...p, fontWeight: 700, margin: "0 0 6px" }}><Link href={m.url} style={{ color: "#16181d" }}>{m.title}</Link></Text>
+          <Text style={{ ...p, fontWeight: 700, margin: "0 0 6px" }}><Link href={m.url} style={{ color: "#0a0a0a" }}>{m.title}</Link></Text>
           <Text style={{ ...p, margin: 0 }}>{m.reason}</Text>
         </Section>
       ))}
       {props.moreCount > 0 ? (
-        <Text style={p}><Link href={`${SITE_URL}/${props.locale}/matches`} style={{ color: "#3d2fc4" }}>{t("email.digest.more", { count: props.moreCount })}</Link></Text>
+        <Text style={p}><Link href={`${SITE_URL}/${props.locale}/matches`} style={{ color: "#0a0a0a" }}>{t("email.digest.more", { count: props.moreCount })}</Link></Text>
       ) : null}
       {props.closingSaved.length ? (
         <>
           <Text style={{ ...h1, fontSize: 16, marginTop: 16 }}>{t("email.digest.closing")}</Text>
           {props.closingSaved.map((s) => (
             <Text key={s.url} style={p}>
-              <Link href={s.url} style={{ color: "#16181d" }}>{s.title}</Link> — {t("email.days_left", { days: s.daysLeft })}
+              <Link href={s.url} style={{ color: "#0a0a0a" }}>{s.title}</Link> — {t("email.days_left", { days: s.daysLeft })}
             </Text>
           ))}
         </>
@@ -117,7 +117,7 @@ export function CompanyMatchEmail(props: Base & { name: string; suggestion: stri
     <Layout {...props} preview={props.suggestion}>
       <Text style={h1}>{t("email.company_match.heading", { name: props.name })}</Text>
       <Text style={p}>{props.suggestion}</Text>
-      <Text style={{ ...p, color: "#5b6170" }}>{t("email.company_match.first_step", { step: props.firstStep })}</Text>
+      <Text style={{ ...p, color: "#525252" }}>{t("email.company_match.first_step", { step: props.firstStep })}</Text>
       <Button href={props.url} style={button}>{t("email.company_match.cta")}</Button>
     </Layout>
   );

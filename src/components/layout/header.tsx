@@ -23,13 +23,13 @@ function Brand({ locale }: { locale: Locale }) {
 
 export function HeaderFallback({ locale }: { locale: Locale }) {
   return (
-    <header className="border-b border-line bg-surface">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6"><Brand locale={locale} /></div>
     </header>
   );
 }
 
-const navLink = "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-bg";
+const navLink = "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-ink transition-colors hover:bg-primary-soft";
 
 export async function Header({ locale }: { locale: Locale }) {
   const t = getT(locale);
@@ -67,7 +67,7 @@ export async function Header({ locale }: { locale: Locale }) {
       <summary className={cn(navLink, "cursor-pointer list-none")} aria-label={t("nav.account_menu")}>
         <span className="max-w-40 truncate">{viewer.company?.company_name ?? viewer.organizations[0]?.name ?? viewer.email}</span>
       </summary>
-      <div className="absolute end-0 z-40 mt-2 w-56 rounded-lg border border-line bg-surface p-1 shadow-lg">
+      <div className="absolute end-0 z-40 mt-2 w-56 rounded-2xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]">
         {viewer.company ? <Link className={cn(navLink, "w-full")} href={href(locale, "/settings/company")}>{t("nav.company_profile")}</Link> : null}
         {needsCompanyForm(viewer) ? <Link className={cn(navLink, "w-full")} href={href(locale, "/onboarding")}>{t("nav.finish_onboarding")}</Link> : null}
         {viewer.investor ? <Link className={cn(navLink, "w-full")} href={href(locale, "/investor/profile")}>{t("nav.investor_profile")}</Link> : null}
@@ -84,7 +84,7 @@ export async function Header({ locale }: { locale: Locale }) {
   ) : null;
 
   return (
-    <header className="border-b border-line bg-surface">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
       <AnalyticsInit userId={viewer?.id} />
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
         <Brand locale={locale} />
@@ -96,13 +96,13 @@ export async function Header({ locale }: { locale: Locale }) {
           {viewer ? (
             <Link href={href(locale, "/messages")} className={cn(navLink, "relative hidden lg:inline-flex")} aria-label={unreadMessages ? t("nav.messages_unread", { count: unreadMessages }) : t("nav.messages")}>
               <MessageSquare className="size-5" aria-hidden="true" />
-              {unreadMessages ? <span className="absolute end-1 top-1.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-white" aria-hidden="true">{unreadMessages > 9 ? "9+" : unreadMessages}</span> : null}
+              {unreadMessages ? <span className="absolute end-1 top-1.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-white ring-2 ring-surface" aria-hidden="true">{unreadMessages > 9 ? "9+" : unreadMessages}</span> : null}
             </Link>
           ) : null}
           {viewer ? (
             <Link href={href(locale, "/notifications")} className={cn(navLink, "relative")} aria-label={unread ? t("nav.notifications_unread", { count: unread }) : t("nav.notifications")}>
               <Bell className="size-5" aria-hidden="true" />
-              {unread ? <span className="absolute end-1 top-1.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-white" aria-hidden="true">{unread > 9 ? "9+" : unread}</span> : null}
+              {unread ? <span className="absolute end-1 top-1.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-white ring-2 ring-surface" aria-hidden="true">{unread > 9 ? "9+" : unread}</span> : null}
             </Link>
           ) : null}
           <div className="hidden lg:block">
@@ -117,7 +117,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <summary className={cn(navLink, "cursor-pointer list-none")} aria-label={t("nav.menu")}>
               <Menu className="size-5" aria-hidden="true" />
             </summary>
-            <div className="absolute end-0 z-40 mt-2 w-64 rounded-lg border border-line bg-surface p-1 shadow-lg">
+            <div className="absolute end-0 z-40 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]">
               <nav aria-label={t("nav.main")} className="flex flex-col">
                 {links.map((l) => <Link key={l.href} href={href(locale, l.href)} className={navLink}>{l.label}</Link>)}
               </nav>

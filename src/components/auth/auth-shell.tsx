@@ -18,7 +18,7 @@ export function AuthShell({ title, description, children, panel, footer, brandNa
 }) {
   return (
     <div className="mx-auto grid max-w-6xl items-stretch gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-10">
-      <aside className="relative isolate hidden min-h-[36rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-night p-10 text-white lg:flex">
+      <aside className="relative isolate hidden min-h-[36rem] flex-col justify-between overflow-hidden rounded-3xl bg-night p-10 text-white lg:flex">
         <BrandWeave className="absolute inset-x-0 bottom-0 -z-10 h-2/5 w-full text-white opacity-40" />
         <Logo name={brandName} tone="inverse" />
         <div className="space-y-6">{panel}</div>

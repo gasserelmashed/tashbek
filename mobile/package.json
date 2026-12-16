@@ -5,7 +5,7 @@
   "description": "Tashbek iOS and Android apps: a Capacitor shell around the live site with native push, deep links and an offline screen.",
   "scripts": {
     "sync": "cap sync",
-    "assets": "capacitor-assets generate --iconBackgroundColor '#3D2FC4' --iconBackgroundColorDark '#16132D' --splashBackgroundColor '#F7F6F2' --splashBackgroundColorDark '#16132D'",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#0A0A0A' --iconBackgroundColorDark '#0A0A0A' --splashBackgroundColor '#FFFFFF' --splashBackgroundColorDark '#0A0A0A'",
     "android:debug": "cd android && ./gradlew assembleDebug",
     "android:release": "cd android && ./gradlew bundleRelease"
   },

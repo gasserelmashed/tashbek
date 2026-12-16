@@ -56,7 +56,7 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
     <Container className="max-w-6xl">
       <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)_18rem]">
         {/* Filters: scope and kind. A row of tabs on phones, a side list on wide screens. */}
-        <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-label={t("social.filters")}>
+        <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start" aria-label={t("social.filters")}>
           <h1 className="text-2xl font-bold">{t("social.feed_title")}</h1>
           <nav aria-label={t("social.scopes")} className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:flex-col">
             {SCOPES.map((s) => {

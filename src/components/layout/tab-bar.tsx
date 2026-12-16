@@ -13,7 +13,7 @@ export function TabBar({ tabs, label }: { tabs: Tab[]; label: string }) {
   return (
     <>
       <div className="h-16 lg:hidden" aria-hidden="true" />
-      <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
         <ul className="mx-auto flex max-w-lg">
           {tabs.map((tab) => {
             const Icon = ICONS[tab.icon];
@@ -21,11 +21,12 @@ export function TabBar({ tabs, label }: { tabs: Tab[]; label: string }) {
             return (
               <li key={tab.href} className="flex-1">
                 <Link href={tab.href} aria-current={active ? "page" : undefined}
-                  className={cn("relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold", active ? "text-primary" : "text-muted")}>
-                  <Icon className="size-5" aria-hidden="true" />
+                  className={cn("relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] transition-colors", active ? "font-bold text-ink" : "font-medium text-muted")}>
+                  {active ? <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-ink" aria-hidden="true" /> : null}
+                  <Icon className="size-[1.4rem]" strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />
                   <span>{tab.label}</span>
                   {tab.badge ? (
-                    <span className="absolute top-1.5 start-1/2 ms-1.5 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.65rem] font-bold text-white">
+                    <span className="absolute top-1.5 start-1/2 ms-1.5 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.65rem] font-bold text-white ring-2 ring-surface">
                       {tab.badge > 9 ? "9+" : tab.badge}<span className="sr-only"> {label}</span>
                     </span>
                   ) : null}

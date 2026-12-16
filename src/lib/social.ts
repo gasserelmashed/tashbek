@@ -132,7 +132,8 @@ export function initials(name: string) {
   return letters.map((p) => Array.from(p)[0] ?? "").join("").toUpperCase();
 }
 
-const AVATAR_TONES = ["bg-primary-soft text-primary-strong", "bg-accent-soft text-accent", "bg-success-soft text-success", "bg-warning-soft text-warning", "bg-danger-soft text-danger"];
+// Grey steps only, so avatars stay inside the black-and-white palette. Every pair keeps AA contrast.
+const AVATAR_TONES = ["bg-neutral-900 text-white", "bg-neutral-200 text-neutral-900", "bg-neutral-700 text-white", "bg-neutral-100 text-neutral-800", "bg-neutral-500 text-white"];
 export function avatarTone(seed: string) {
   let h = 0;
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

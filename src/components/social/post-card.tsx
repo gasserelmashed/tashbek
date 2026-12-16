@@ -11,10 +11,11 @@ import { FollowButton, PollBox, PostMenu, ReactionBar } from "./interactive";
 
 type T = ReturnType<typeof getT>;
 
+// Monochrome chips: the big moments (launch, fundraising, hiring, win) are solid ink, the rest outlined.
 const KIND_TONE: Partial<Record<FeedPost["kind"], string>> = {
-  launch: "bg-accent-soft text-accent", milestone: "bg-success-soft text-success", fundraising: "bg-warning-soft text-warning",
-  hiring: "bg-primary-soft text-primary-strong", win: "bg-success-soft text-success", ask: "bg-accent-soft text-accent",
-  event: "bg-primary-soft text-primary-strong", opportunity: "bg-primary-soft text-primary-strong",
+  launch: "bg-ink text-white", milestone: "border border-line bg-surface text-ink", fundraising: "bg-ink text-white",
+  hiring: "bg-ink text-white", win: "bg-ink text-white", ask: "border border-line bg-surface text-ink",
+  event: "border border-line bg-surface text-ink", opportunity: "border border-line bg-surface text-ink",
 };
 
 /** The post's text, with links and #tags clickable and long text folded in the feed. */

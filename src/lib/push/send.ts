@@ -67,7 +67,7 @@ async function sendAndroid(token: string, msg: PushMessage): Promise<PushResult>
         token,
         notification: { title: msg.title, body: msg.body },
         data: msg.link ? { link: msg.link } : {},
-        android: { priority: "high", notification: { color: "#3D2FC4", default_sound: true } },
+        android: { priority: "high", notification: { color: "#0A0A0A", default_sound: true } },
       },
     }),
     signal: AbortSignal.timeout(10_000),

@@ -11,33 +11,35 @@
 
 The letter **ت**, the first letter of تشبيك, drawn as a connection:
 
-- The **two dots** are the startup (indigo) and the opportunity (coral).
+- The **solid dot** is the startup, the **open ring** is the opportunity.
 - The **thread** between them is the match.
 - The **bowl** is the platform that holds both.
 
-Files: `public/brand/tashbek-mark.svg`, `tashbek-mark-inverse.svg` (on dark), `tashbek-app-icon.svg` (favicon/app icon). In code: `LogoMark` and `Logo` in `src/components/brand/logo.tsx`.
+Files: `public/brand/tashbek-mark.svg`, `tashbek-mark-inverse.svg` (on dark), `tashbek-app-icon.svg` (favicon/app icon). In code: `LogoMark` and `Logo` in `src/components/brand/logo.tsx`. App icons and splash screens are drawn by `mobile/scripts/make-assets.mjs`.
 
 Rules:
-- The coral dot is always the opportunity. Never recolor it, and never swap it with the indigo dot.
-- On dark backgrounds use the inverse mark (white with coral).
+- The mark is always one colour: ink on light backgrounds, white on dark ones. Never colour it.
+- The open ring is always the opportunity. Never fill it, and never swap it with the solid dot.
 - Clear space around the mark is at least one dot's diameter. Minimum size is 16 px.
 - The wordmark is live text in Readex Pro Bold, not an image. Don't stretch it, outline it or letter-space it.
 
 ## Colour
 
+Tashbek is black and white, like a professional tool: content and people carry the colour, the interface stays out of the way. Colour appears only to report status.
+
 | Token | Hex | Use |
 |---|---|---|
-| Indigo · `primary` | `#3D2FC4` | Brand, primary buttons, links. White on it is 8.7:1. |
-| Indigo strong | `#2D2199` | Hover, text on indigo-soft. |
-| Indigo soft | `#EEECFB` | Tints, selected states. |
-| Coral · `spark` | `#FF6A3D` | The opportunity dot, illustrations, the main CTA on night. Put **ink** text on it (6.3:1), never white. Never use it as text on light backgrounds. |
-| Coral text · `accent` | `#C2410C` | Coral when it must be text or an icon on white (5.2:1). |
-| Night · `ink` | `#16132D` | Body text, the hero and the footer. |
-| Muted | `#575470` | Secondary text (7.2:1 on white). |
-| Paper · `bg` | `#F7F6F2` | Page background: warm, not clinical. |
-| Line | `#E4E2EC` | Borders. |
+| Ink · `ink`, `primary`, `night` | `#0A0A0A` | Text, primary buttons, links, the hero and the footer. White on it is 19:1. |
+| Ink strong · `primary-strong` | `#262626` | Hover on ink buttons. |
+| Soft · `primary-soft`, `accent-soft` | `#F4F4F5` | Tints, selected states, hover. |
+| White · `surface`, `spark` | `#FFFFFF` | Cards, and the main button on black surfaces (with ink text). |
+| Muted | `#525252` | Secondary text (7.5:1 on the page). |
+| Page · `bg` | `#FAFAFA` | Page background. |
+| Line | `#E5E5E5` | Borders and dividers. |
 
-Status colours (success, warning, danger) are unchanged and used only for status.
+Status colours (success, warning, danger) are used only for status. Links inside running text are underlined, because colour alone no longer sets them apart.
+
+Shape: buttons are pills (fully rounded), cards and fields have soft corners, and there are no heavy shadows: borders do the work.
 
 ## Type
 
@@ -48,7 +50,7 @@ Status colours (success, warning, danger) are unchanged and used only for status
 
 ## Pattern: the weave
 
-A grid of dots where a few are joined: one indigo path (startups) and one coral path (opportunities). It goes behind brand moments only: the home hero, social images and the footer. Never put it behind body text. `BrandWeave` in `src/components/brand/logo.tsx`.
+A grid of dots where a few are joined: one solid path (startups) and one dotted path ending in open rings (opportunities), drawn in the current text colour. It goes behind brand moments only: the home hero, sign-in and the footer. Never put it behind body text. `BrandWeave` in `src/components/brand/logo.tsx`.
 
 ## Voice
 

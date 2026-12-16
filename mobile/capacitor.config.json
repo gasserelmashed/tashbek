@@ -3,7 +3,7 @@
   "appName": "تشبيك",
   "webDir": "www",
   "appendUserAgent": "TashbekApp/1.0",
-  "backgroundColor": "#F7F6F2",
+  "backgroundColor": "#FFFFFF",
   "server": {
     "url": "https://tashbek.vercel.app",
     "allowNavigation": [
@@ -24,13 +24,13 @@
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": true,
-      "backgroundColor": "#F7F6F2",
+      "backgroundColor": "#FFFFFF",
       "androidScaleType": "CENTER_INSIDE",
       "showSpinner": false
     },
     "StatusBar": {
       "style": "LIGHT",
-      "backgroundColor": "#F7F6F2",
+      "backgroundColor": "#FFFFFF",
       "overlaysWebView": false
     },
     "PushNotifications": {

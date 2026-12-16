@@ -6,9 +6,9 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 
 export function Badge({ className, tone = "neutral", ...props }: React.HTMLAttributes<HTMLSpanElement> & { tone?: "neutral" | "primary" | "accent" | "danger" | "success" | "warning" }) {
   const tones = {
-    neutral: "bg-bg text-muted border-line",
-    primary: "bg-primary-soft text-primary-strong border-primary/20",
-    accent: "bg-accent-soft text-accent border-accent/20",
+    neutral: "bg-surface text-muted border-line",
+    primary: "bg-ink text-white border-ink",
+    accent: "bg-primary-soft text-ink border-line",
     danger: "bg-danger-soft text-danger border-danger/20",
     success: "bg-success-soft text-success border-success/20",
     warning: "bg-warning-soft text-warning border-warning/20",
@@ -20,7 +20,7 @@ export function Alert({ className, tone = "info", title, children, role }: {
   className?: string; tone?: "info" | "success" | "warning" | "danger"; title?: React.ReactNode; children?: React.ReactNode; role?: "alert" | "status";
 }) {
   const tones = {
-    info: "border-primary/30 bg-primary-soft text-ink",
+    info: "border-line bg-primary-soft text-ink",
     success: "border-success/30 bg-success-soft text-ink",
     warning: "border-warning/30 bg-warning-soft text-ink",
     danger: "border-danger/30 bg-danger-soft text-ink",

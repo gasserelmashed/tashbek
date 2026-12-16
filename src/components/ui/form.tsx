@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 // control with aria-describedby so screen readers announce them (WCAG 1.3.1, 3.3.1, 3.3.2).
 
 const control =
-  "w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted/80 aria-[invalid=true]:border-danger";
+  "w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base text-ink transition-colors placeholder:text-muted/80 hover:border-muted/60 focus:border-ink aria-[invalid=true]:border-danger";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(control, "min-h-11", className)} {...props} />;

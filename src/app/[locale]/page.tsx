@@ -20,7 +20,7 @@ export default async function HomePage() {
   ];
   return (
     <Container className="space-y-14">
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-night px-6 py-10 text-white sm:px-10 sm:py-14">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-night px-6 py-10 text-white sm:px-10 sm:py-14">
         <BrandWeave className="absolute inset-y-0 end-0 -z-10 hidden h-full w-full text-white opacity-60 md:block lg:w-3/5" />
         <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
           <div className="space-y-5">
