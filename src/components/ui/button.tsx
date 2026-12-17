@@ -15,7 +15,7 @@ export const buttonVariants = cva(
         spark: "bg-spark text-ink hover:bg-spark-strong",
         inverse: "border border-white/30 text-white hover:bg-white/10",
       },
-      size: { sm: "min-h-9 px-4 text-sm", md: "", lg: "min-h-12 px-7 text-base" },
+      size: { sm: "min-h-10 px-4 text-sm", md: "", lg: "min-h-12 px-7 text-base" },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },

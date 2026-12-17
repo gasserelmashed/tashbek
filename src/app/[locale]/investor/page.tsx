@@ -42,7 +42,7 @@ export default async function InvestorHomePage() {
   const tt = t as unknown as Parameters<typeof InvestorFacts>[0]["t"];
 
   return (
-    <Container className="space-y-8">
+    <Container className="space-y-6">
       <PageHeader
         title={t("investorAccount.home.title")}
         description={t("investorAccount.home.description", { name: inv.display_name })}
@@ -104,7 +104,7 @@ export default async function InvestorHomePage() {
           <Link href={`/${locale}/companies`} className={buttonVariants({ variant: "secondary", size: "sm" })}>{t("investorAccount.home.browse_all")}</Link>
         </div>
         {shown.length ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="app-bleed grid gap-2">
             {shown.map((c) => <CompanyCard key={c.id} c={c} locale={locale} sectors={sectors} />)}
           </div>
         ) : <EmptyState title={t("investorAccount.home.no_companies")} />}

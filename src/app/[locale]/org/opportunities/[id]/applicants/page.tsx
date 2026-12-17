@@ -47,7 +47,7 @@ export default async function ApplicantsPage({ params, searchParams }: { params:
 
   return (
     <Container className="space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="flex flex-wrap gap-2 text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden flex flex-wrap gap-2 text-sm">
         <Link href={`/${locale}/org`} className="text-primary hover:underline">{org.name}</Link>
         <span aria-hidden="true">/</span>
         <Link href={`/${locale}/org/opportunities/${o.id}`} className="text-primary hover:underline">{oppTitle(o, locale)}</Link>
@@ -81,7 +81,7 @@ export default async function ApplicantsPage({ params, searchParams }: { params:
       </form>
 
       {shown.length ? (
-        <ul className="space-y-4">
+        <ul className="app-bleed space-y-2">
           {shown.map((a) => (
             <li key={a.application_id}>
               <Card className="space-y-3">

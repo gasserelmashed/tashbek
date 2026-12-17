@@ -44,13 +44,13 @@ export default async function CommunityPage({ params, searchParams }: Props) {
 
   return (
     <Container className="max-w-5xl space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={href(locale, "/communities")} className="text-primary hover:underline">{t("social.communities")}</Link>
       </nav>
       <header className="flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] bg-night p-6 text-white">
         <span className="grid size-14 place-items-center rounded-2xl bg-white/10" aria-hidden="true"><UsersRound className="size-7" /></span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold sm:text-3xl">{t("social.community_title", { name })}</h1>
+          <h1 className="text-2xl font-bold sm:text-2xl">{t("social.community_title", { name })}</h1>
           <p className="text-sm text-white/80">{t("social.community_stats", { members: community.members, companies: community.companies, posts: community.posts_30d })}</p>
         </div>
         <FollowButton kind="sector" id={slug} following={community.joined} signedIn={Boolean(viewer)} loginHref={loginHref} size="md" />

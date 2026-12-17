@@ -12,7 +12,7 @@ export default async function NewOrgProgramPage({ searchParams }: { searchParams
   const sectors = await getSectors();
   return (
     <Container className="max-w-4xl">
-      <nav aria-label={t("common.breadcrumb")} className="mb-2 text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden mb-2 text-sm">
         <Link href={`/${locale}/org`} className="text-primary hover:underline">{org.name}</Link>
       </nav>
       <PageHeader title={t("org.new_program")} description={t("org.new_description")} />

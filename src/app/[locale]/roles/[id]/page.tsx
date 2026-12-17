@@ -100,11 +100,11 @@ export default async function RolePage({ params, searchParams }: Props) {
 
   return (
     <Container className="max-w-3xl space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={`/${locale}/roles`} className="text-primary underline-offset-4 hover:underline">{t("talent.board.title")}</Link>
       </nav>
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold">{role.title}</h1>
+        <h1 className="text-2xl font-bold">{role.title}</h1>
         {role.company ? (
           <p className="text-muted">
             <Link href={`/${locale}/companies/${role.company.slug}`} className="font-semibold text-ink hover:text-primary hover:underline">{role.company.name}</Link>

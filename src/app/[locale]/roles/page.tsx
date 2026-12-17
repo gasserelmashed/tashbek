@@ -1,3 +1,4 @@
+import { FilterSheet } from "@/components/ui/filter-sheet";
 import Link from "next/link";
 import { getSectors } from "@/lib/data";
 import { getOpenRoles } from "@/lib/talent-data";
@@ -51,7 +52,8 @@ export default async function RolesPage({ searchParams }: { searchParams: Search
           : !viewer?.talent ? <Link href={viewer ? `/${locale}/talent/profile` : `/${locale}/signup?as=talent`} className={buttonVariants({ size: "sm" })}>{t("talent.board.join")}</Link> : null}
       />
       <Alert tone="info" className="mb-6">{t("talent.board.how")}</Alert>
-      <form method="get" className="mb-6 grid gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6" aria-label={t("talent.board.filters")}>
+      <FilterSheet label={t("common.filters")} active={filtered}>
+        <form method="get" className="grid gap-3" aria-label={t("talent.board.filters")}>
         <div className="space-y-1 lg:col-span-2">
           <Label htmlFor="f-q">{t("talent.board.search")}</Label>
           <Input id="f-q" name="q" type="search" defaultValue={one(sp.q) ?? ""} />
@@ -89,6 +91,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Search
           {filtered ? <Link href={`/${locale}/roles`} className={buttonVariants({ variant: "ghost", size: "sm" })}>{t("common.clear")}</Link> : null}
         </div>
       </form>
+      </FilterSheet>
       {sorted.length ? (
         <div className="space-y-4">
           {me ? <p className="text-sm text-muted">{t("talent.board.sorted_by_fit")}</p> : null}

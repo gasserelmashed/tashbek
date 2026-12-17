@@ -64,7 +64,8 @@
     "back": "Back",
     "next": "Next",
     "save_changes": "Save changes",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "filters": "Filters"
   },
   "home": {
     "meta_description": "Register your startup once and get only the competitions, accelerators and grants that actually fit, each with a clear reason.",

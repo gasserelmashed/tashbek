@@ -39,7 +39,7 @@ export default async function NotificationsPage() {
         ) : null}
       />
       {rows.length ? (
-        <ul className="space-y-3">
+        <ul className="app-bleed space-y-2">
           {rows.map((n) => {
             const title = locale === "en" ? n.title_en || n.title_ar : n.title_ar;
             const body = locale === "en" ? n.body_en || n.body_ar : n.body_ar;

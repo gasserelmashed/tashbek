@@ -32,7 +32,7 @@ export default async function SavedPage() {
     <Container>
       <PageHeader title={t("saved.title")} description={t("saved.description")} />
       {open.length ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{open.map((o) => <OpportunityCard key={o.id} o={o} locale={locale} today={today} fit={fit(o.id)} />)}</div>
+        <div className="app-bleed grid gap-2">{open.map((o) => <OpportunityCard key={o.id} o={o} locale={locale} today={today} fit={fit(o.id)} />)}</div>
       ) : (
         <EmptyState title={t("saved.empty_title")} body={t("saved.empty_body")} />
       )}

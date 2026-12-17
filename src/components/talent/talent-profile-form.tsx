@@ -52,7 +52,7 @@ export function TalentProfileForm({ initial, countries, sectors, defaultEmail, d
     return Array.isArray(x) ? x.join("، ") : String(x);
   };
   return (
-    <form action={action} className="space-y-8" noValidate>
+    <form action={action} className="space-y-6" noValidate>
       <input type="hidden" name="locale" value={locale} />
       {initial ? <input type="hidden" name="existing" value="1" /> : null}
       {state?.ok ? <Alert tone="success">{t("talent.form.saved")}</Alert> : null}

@@ -64,7 +64,7 @@ export default async function TalentHomePage({ searchParams }: { searchParams: S
   );
 
   return (
-    <Container className="space-y-8">
+    <Container className="space-y-6">
       <PageHeader
         title={t("talent.home.title")}
         description={t("talent.home.description", { name: me.display_name })}

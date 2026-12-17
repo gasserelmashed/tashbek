@@ -6,6 +6,7 @@ import { needsCompanyForm } from "@/lib/auth/home";
 import { getT, href, type Locale } from "@/lib/i18n";
 import { signOut } from "@/lib/actions/auth";
 import { LanguageSwitcher } from "./language-switcher";
+import { BackButton } from "./back-button";
 import { AnalyticsInit } from "../analytics-init";
 import { buttonVariants } from "../ui/button";
 import { cn } from "@/lib/cn";
@@ -53,6 +54,7 @@ export async function Header({ locale }: { locale: Locale }) {
     <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
       <AnalyticsInit userId={viewer?.id} />
       <div className="flex h-14 items-center gap-1 px-4">
+        <BackButton />
         <Brand locale={locale} />
         <div className="ms-auto flex items-center gap-1">
           <Suspense><LanguageSwitcher /></Suspense>
@@ -64,6 +66,13 @@ export async function Header({ locale }: { locale: Locale }) {
             <div className="absolute end-0 z-40 mt-2 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]">
               <nav aria-label={t("nav.main")} className="flex flex-col">
                 {links.map((l) => <Link key={l.href} href={href(locale, l.href)} className={navLink}>{l.label}</Link>)}
+              </nav>
+              <hr className="my-1 border-line" />
+              <nav aria-label={t("footer.label")} className="flex flex-wrap gap-x-1 px-1 py-1 text-xs">
+                <Link href={href(locale, "/communities")} className={cn(navLink, "min-h-9 px-2 text-xs font-medium text-muted")}>{t("social.communities")}</Link>
+                <Link href={href(locale, "/accelerators")} className={cn(navLink, "min-h-9 px-2 text-xs font-medium text-muted")}>{t("footer.for_accelerators")}</Link>
+                <Link href={href(locale, "/privacy")} className={cn(navLink, "min-h-9 px-2 text-xs font-medium text-muted")}>{t("footer.privacy")}</Link>
+                <Link href={href(locale, "/terms")} className={cn(navLink, "min-h-9 px-2 text-xs font-medium text-muted")}>{t("footer.terms")}</Link>
               </nav>
               <hr className="my-1 border-line" />
               {viewer ? (

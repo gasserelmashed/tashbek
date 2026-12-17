@@ -44,7 +44,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Sear
     const rows = ((data ?? []) as (Match & { opportunity: Opportunity | null })[]).filter((m) => m.opportunity);
     const open = rows.filter((m) => m.opportunity!.deadline >= today && m.opportunity!.status === "published");
     body = open.length ? (
-      <ul className="space-y-4">
+      <ul className="app-bleed space-y-2">
         {open.map((m) => {
           const o = m.opportunity!;
           return (
@@ -76,7 +76,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Sear
     const { data } = await supabase.rpc("my_company_matches");
     const rows = ((data ?? []) as CompanyMatchRow[]).filter((r) => r.state !== "dismissed");
     body = rows.length ? (
-      <ul className="space-y-4">
+      <ul className="app-bleed space-y-2">
         {rows.map((r) => (
           <li key={r.match_id}>
             <Card className="space-y-3">

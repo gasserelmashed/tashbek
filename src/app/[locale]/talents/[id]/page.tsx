@@ -54,11 +54,11 @@ export default async function TalentPage({ params, searchParams }: Props) {
 
   return (
     <Container className="max-w-3xl space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={`/${locale}/talents`} className="text-primary underline-offset-4 hover:underline">{t("talent.directory.title")}</Link>
       </nav>
       <header className="flex flex-wrap items-start justify-between gap-2">
-        <h1 className="text-3xl font-bold">{person.display_name}</h1>
+        <h1 className="text-2xl font-bold">{person.display_name}</h1>
         {best !== null ? fitBadge(tt, best) : null}
       </header>
       <Card className="space-y-4">

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-[var(--radius-card)] border border-line bg-surface p-5", className)} {...props} />;
+  return <div className={cn("card rounded-[var(--radius-card)] border border-line bg-surface p-4", className)} {...props} />;
 }
 
 export function Badge({ className, tone = "neutral", ...props }: React.HTMLAttributes<HTMLSpanElement> & { tone?: "neutral" | "primary" | "accent" | "danger" | "success" | "warning" }) {
@@ -48,10 +48,10 @@ export function Stars({ score, label }: { score: number; label: string }) {
 
 export function PageHeader({ title, description, actions }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
-        {description ? <p className="max-w-2xl text-muted">{description}</p> : null}
+        <h1 className="text-2xl font-bold text-ink">{title}</h1>
+        {description ? <p className="text-sm text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>

@@ -1,3 +1,4 @@
+import { FilterSheet } from "@/components/ui/filter-sheet";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/guards";
 import { serverClient } from "@/lib/supabase/server";
@@ -76,7 +77,8 @@ export default async function TalentDirectoryPage({ searchParams }: { searchPara
           <Link href={`/${locale}/settings/company/roles/new`} className="font-semibold text-primary underline-offset-4 hover:underline">{t("talent.directory.add_role")}</Link>
         </Alert>
       ) : null}
-      <form method="get" className="mb-6 grid gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6" aria-label={t("talent.board.filters")}>
+      <FilterSheet label={t("common.filters")} active={filtered}>
+        <form method="get" className="grid gap-3" aria-label={t("talent.board.filters")}>
         <div className="space-y-1 lg:col-span-2">
           <Label htmlFor="f-q">{t("talent.directory.search")}</Label>
           <Input id="f-q" name="q" type="search" defaultValue={one(sp.q) ?? ""} />
@@ -114,9 +116,10 @@ export default async function TalentDirectoryPage({ searchParams }: { searchPara
           {filtered ? <Link href={`/${locale}/talents`} className={buttonVariants({ variant: "ghost", size: "sm" })}>{t("common.clear")}</Link> : null}
         </div>
       </form>
+      </FilterSheet>
       <p className="mb-4 text-sm text-muted" role="status">{t("talent.directory.count", { count: sorted.length })}</p>
       {sorted.length ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="app-bleed grid gap-2">
           {sorted.map((p) => {
             const status = statusOf.get(p.user_id);
             return (

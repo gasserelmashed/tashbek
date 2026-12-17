@@ -21,7 +21,7 @@ export default async function CommunitiesPage() {
   return (
     <Container className="max-w-5xl">
       <PageHeader title={t("social.communities")} description={t("social.communities_description")} />
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="app-bleed grid gap-2">
         {sorted.map((c) => {
           const name = locale === "ar" ? c.name_ar : c.name_en;
           return (

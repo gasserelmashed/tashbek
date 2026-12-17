@@ -26,10 +26,10 @@ export default async function InvestorsLandingPage() {
   ];
   const steps = [t("investorAccount.landing.step_1"), t("investorAccount.landing.step_2"), t("investorAccount.landing.step_3")];
   return (
-    <Container className="space-y-10 py-8">
+    <Container className="space-y-6">
       <section className="space-y-4 text-center">
         <p className="text-sm font-semibold text-primary">{t("investorAccount.eyebrow")}</p>
-        <h1 className="text-3xl font-bold sm:text-4xl">{t("investorAccount.landing.title")}</h1>
+        <h1 className="text-2xl font-bold sm:text-4xl">{t("investorAccount.landing.title")}</h1>
         <p className="mx-auto max-w-2xl text-lg text-muted">{t("investorAccount.landing.subtitle")}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href={cta.href} className={buttonVariants({ size: "lg" })}>{cta.label}</Link>

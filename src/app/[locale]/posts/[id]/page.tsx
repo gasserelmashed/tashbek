@@ -43,7 +43,7 @@ export default async function PostPage({ params, searchParams }: Props) {
 
   return (
     <Container className="max-w-2xl space-y-4">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={href(locale, "/feed")} className="text-primary hover:underline">{t("social.feed_title")}</Link>
       </nav>
       {editing ? <EditPostForm locale={locale} id={post.id} body={post.body} link={post.link_url} /> : null}

@@ -95,7 +95,7 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
           </div>
         </aside>
 
-        <section className="min-w-0 space-y-4" aria-label={t("social.posts")}>
+        <section className="app-bleed min-w-0 space-y-2" aria-label={t("social.posts")}>
           {viewer && composer ? (
             <Composer locale={locale} uid={viewer.id} identities={identities} roles={composer.roles} opportunities={composer.opportunities} sectors={composer.sectors} compact />
           ) : viewer ? (

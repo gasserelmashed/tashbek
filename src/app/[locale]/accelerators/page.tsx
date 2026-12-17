@@ -21,10 +21,10 @@ export default async function JoinAsOrganizationPage() {
   ];
   const steps = [t("join.step_1"), t("join.step_2"), t("join.step_3")];
   return (
-    <Container className="space-y-10 py-8">
+    <Container className="space-y-6">
       <section className="space-y-3 text-center">
         <p className="text-sm font-semibold text-primary">{t("join.eyebrow")}</p>
-        <h1 className="text-3xl font-bold sm:text-4xl">{t("join.title")}</h1>
+        <h1 className="text-2xl font-bold sm:text-4xl">{t("join.title")}</h1>
         <p className="mx-auto max-w-2xl text-lg text-muted">{t("join.subtitle")}</p>
       </section>
 

@@ -70,7 +70,7 @@ export default async function OpportunityPage({ params }: Props) {
 
   return (
     <Container className="max-w-4xl space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={`/${locale}/opportunities`} className="text-primary hover:underline">{t("opportunities.title")}</Link>
       </nav>
 
@@ -81,7 +81,7 @@ export default async function OpportunityPage({ params }: Props) {
           <Badge tone="primary">{t(`enums.opportunity_type.${o.type}`)}</Badge>
           {o.cost_to_apply === "free" ? <Badge tone="success">{t("opportunities.free_to_apply")}</Badge> : <Badge tone="warning">{t("opportunities.paid_to_apply")}</Badge>}
         </div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{oppTitle(o, locale)}</h1>
+        <h1 className="text-2xl font-bold sm:text-2xl">{oppTitle(o, locale)}</h1>
         <p className="text-muted">
           {o.organizer_url ? <a href={o.organizer_url} target="_blank" rel="noopener noreferrer" className="underline">{o.organizer_name}</a> : o.organizer_name}
         </p>

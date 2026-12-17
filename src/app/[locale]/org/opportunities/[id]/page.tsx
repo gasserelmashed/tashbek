@@ -40,7 +40,7 @@ export default async function OrgProgramPage({ params, searchParams }: { params:
 
   return (
     <Container className="max-w-4xl space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={`/${locale}/org`} className="text-primary hover:underline">{org.name}</Link>
       </nav>
       <PageHeader

@@ -57,6 +57,8 @@ export async function proxy(request: NextRequest) {
     return r;
   };
 
+  // Like a social app: a signed-in member opening the site lands on the feed, not the welcome page.
+  if (uid && rest === "/") return redirect(`/${locale}/feed`);
   if (!uid && startsWith(rest, NEEDS_LOGIN)) {
     return redirect(`/${locale}/login?next=${encodeURIComponent(pathname + search)}`);
   }

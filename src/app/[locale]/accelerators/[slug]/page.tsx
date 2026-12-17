@@ -40,7 +40,7 @@ export default async function AcceleratorPage({ params }: Props) {
   const actor = { kind: "organization" as const, id: o.id, name: o.name };
   return (
     <Container className="max-w-4xl space-y-5">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={href(locale, "/feed")} className="text-primary hover:underline">{t("social.feed_title")}</Link>
       </nav>
       <Card className="space-y-4">

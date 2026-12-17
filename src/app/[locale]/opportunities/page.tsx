@@ -6,6 +6,7 @@ import { countryName } from "@/lib/i18n";
 import { daysBetween } from "@/lib/matching/filters";
 import { COUNTRIES, OPPORTUNITY_TYPES, STAGES, isOneOf } from "@/lib/taxonomy";
 import { one, pageI18n, type SearchParams } from "@/lib/page";
+import { FilterSheet } from "@/components/ui/filter-sheet";
 import { Container, EmptyState, PageHeader } from "@/components/ui/card";
 import { Label, Select } from "@/components/ui/form";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -43,7 +44,8 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   return (
     <Container>
       <PageHeader title={t("opportunities.title")} description={t("opportunities.description")} />
-      <form method="get" className="mb-6 grid gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6" aria-label={t("opportunities.filters")}>
+      <FilterSheet label={t("common.filters")} active={filtered}>
+        <form method="get" className="grid gap-3" aria-label={t("opportunities.filters")}>
         <div className="space-y-1">
           <Label htmlFor="f-type">{t("opportunities.filter_type")}</Label>
           <Select id="f-type" name="type" defaultValue={type ?? ""}>
@@ -84,6 +86,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           {filtered ? <Link href={`/${locale}/opportunities`} className={buttonVariants({ variant: "ghost" })}>{t("common.clear")}</Link> : null}
         </div>
       </form>
+      </FilterSheet>
 
       <p className="mb-4 text-sm text-muted" role="status">{t("opportunities.result_count", { count: list.length })}</p>
       {!viewer ? (
@@ -93,7 +96,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       ) : null}
 
       {list.length ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="app-bleed grid gap-2">
           {list.map((o) => {
             const m = fits?.get(o.id);
             const reason = m ? (locale === "en" ? m.ai_reason_en : m.ai_reason_ar) : null;

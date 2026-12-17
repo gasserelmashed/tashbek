@@ -43,7 +43,7 @@ export default async function ConversationPage({ params }: Props) {
   return (
     <Container className="flex max-w-2xl flex-col gap-4">
       <LiveRefresh />
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={href(locale, "/messages")} className="text-primary hover:underline">{t("social.messages")}</Link>
       </nav>
       <header className="flex items-center gap-3 border-b border-line pb-3">

@@ -27,7 +27,7 @@ export function AuthShell({ title, description, children, panel, footer, brandNa
       <div className="flex items-center justify-center">
         <Card className="w-full max-w-md p-6 shadow-[0_1px_2px_rgba(22,19,45,0.04),0_12px_32px_-12px_rgba(22,19,45,0.12)] sm:p-8">
           <LogoMark className="mb-5 size-10" />
-          <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+          <h1 className="text-2xl font-bold sm:text-2xl">{title}</h1>
           {description ? <p className="mt-2 text-muted">{description}</p> : null}
           <div className="mt-6">{children}</div>
           {footer ? <div className="mt-6 border-t border-line pt-5 text-center text-sm">{footer}</div> : null}

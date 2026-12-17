@@ -72,13 +72,13 @@ export default async function CompanyPage({ params, searchParams }: Props) {
   ];
   return (
     <Container className="max-w-4xl space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm">
+      <nav aria-label={t("common.breadcrumb")} className="hidden text-sm">
         <Link href={`/${locale}/companies`} className="text-primary hover:underline">{t("companies.title")}</Link>
       </nav>
       <header className="flex flex-wrap items-center gap-4">
         <CompanyLogo name={c.company_name} url={c.logo_url} size={72} />
         <div className="space-y-1">
-          <h1 className="flex items-center gap-1.5 text-2xl font-bold sm:text-3xl">{c.company_name}{verified ? <VerifiedMark label={t("social.verified.company")} /> : null}</h1>
+          <h1 className="flex items-center gap-1.5 text-2xl font-bold sm:text-2xl">{c.company_name}{verified ? <VerifiedMark label={t("social.verified.company")} /> : null}</h1>
           <p className="text-muted">{[c.city, countryName(locale, c.country)].filter(Boolean).join("، ")}</p>
           {c.website ? <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="text-sm text-primary underline" dir="ltr">{c.website.replace(/^https?:\/\//, "")}</a> : null}
         </div>
