@@ -29,7 +29,7 @@ function Body({ locale, text, clamp, more }: { locale: Locale; text: string; cla
   return (
     <details className="group">
       <summary className="cursor-pointer list-none">
-        <p className="line-clamp-5 whitespace-pre-line break-words leading-relaxed group-open:line-clamp-none">{content}</p>
+        <p className="line-clamp-5 whitespace-pre-line break-words text-[0.9375rem] leading-relaxed group-open:line-clamp-none">{content}</p>
         <span className="text-sm font-semibold text-primary group-open:hidden">{more}</span>
       </summary>
     </details>
@@ -56,7 +56,7 @@ export function PostCard({ post, locale, t, signedIn, sectors, detail = false, s
           <EyeOff className="size-4" aria-hidden="true" />{t("social.hidden_notice")}
         </p>
       ) : null}
-      <div className="space-y-3 p-4 sm:p-5">
+      <div className="space-y-2.5 p-3.5">
         <header className="flex items-start gap-3">
           {profile ? <Link href={profile} tabIndex={-1} aria-hidden="true"><Avatar actor={a} name={name} /></Link> : <Avatar actor={a} name={name} />}
           <div className="min-w-0 flex-1">
@@ -95,14 +95,14 @@ export function PostCard({ post, locale, t, signedIn, sectors, detail = false, s
         <Body locale={locale} text={post.body} clamp={!detail} more={t("social.read_more")} />
 
         {post.kind === "hiring" && post.role_id && post.role_title ? (
-          <Link href={href(locale, `/roles/${post.role_id}`)} className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary-soft px-4 py-3 hover:border-primary">
+          <Link href={href(locale, `/roles/${post.role_id}`)} className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary-soft px-3 py-2.5 text-sm hover:border-primary">
             <span><span className="block text-xs text-muted">{t("social.open_role")}</span><span className="font-bold">{post.role_title}</span></span>
             <span className="text-sm font-semibold text-primary">{t("social.see_role")}</span>
           </Link>
         ) : null}
 
         {post.kind === "opportunity" && post.opportunity_slug ? (
-          <Link href={href(locale, `/opportunities/${encodeURIComponent(post.opportunity_slug)}`)} className="flex items-center gap-3 rounded-xl border border-line bg-bg px-4 py-3 hover:border-primary">
+          <Link href={href(locale, `/opportunities/${encodeURIComponent(post.opportunity_slug)}`)} className="flex items-center gap-3 rounded-xl border border-line bg-bg px-3 py-2.5 text-sm hover:border-primary">
             <Target className="size-5 shrink-0 text-primary" aria-hidden="true" />
             <span className="min-w-0 flex-1"><span className="block text-xs text-muted">{t("social.opportunity_label")}</span><span className="line-clamp-2 font-bold">{oppTitle}</span></span>
             <span className="text-sm font-semibold text-primary">{t("social.see_opportunity")}</span>
@@ -110,7 +110,7 @@ export function PostCard({ post, locale, t, signedIn, sectors, detail = false, s
         ) : null}
 
         {post.kind === "event" && post.event_at ? (
-          <div className="flex flex-wrap gap-x-5 gap-y-1 rounded-xl border border-line bg-bg px-4 py-3 text-sm">
+          <div className="flex flex-wrap gap-x-5 gap-y-1 rounded-xl border border-line bg-bg px-3 py-2.5 text-sm">
             <span className="inline-flex items-center gap-1.5 font-semibold"><CalendarDays className="size-4 text-primary" aria-hidden="true" />
               {formatDate(locale, post.event_at, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</span>
             {post.event_place ? <span className="inline-flex items-center gap-1.5"><MapPin className="size-4 text-primary" aria-hidden="true" />{post.event_place}</span> : null}
@@ -119,7 +119,7 @@ export function PostCard({ post, locale, t, signedIn, sectors, detail = false, s
 
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- user pictures from storage, any aspect ratio
-          <img src={image} alt={t("social.image_alt", { name })} loading="lazy" className="max-h-[32rem] w-full rounded-xl border border-line bg-bg object-contain" />
+          <img src={image} alt={t("social.image_alt", { name })} loading="lazy" className="max-h-[22rem] w-full rounded-xl border border-line bg-bg object-contain" />
         ) : null}
 
         {post.link_url && !post.body.includes(post.link_url) ? (

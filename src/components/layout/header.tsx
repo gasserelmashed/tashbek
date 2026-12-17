@@ -16,7 +16,7 @@ function Brand({ locale }: { locale: Locale }) {
   const t = getT(locale);
   return (
     <Link href={href(locale, "/")} className="flex min-h-11 items-center rounded-lg" aria-label={t("brand.home_label")}>
-      <Logo name={t("brand.name")} className="text-lg [&_svg]:size-7" />
+      <Logo name={t("brand.name")} className="text-base [&_svg]:size-6" />
     </Link>
   );
 }
@@ -24,7 +24,7 @@ function Brand({ locale }: { locale: Locale }) {
 export function HeaderFallback({ locale }: { locale: Locale }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
-      <div className="flex h-14 items-center px-4"><Brand locale={locale} /></div>
+      <div className="flex h-12 items-center px-4"><Brand locale={locale} /></div>
     </header>
   );
 }
@@ -53,7 +53,7 @@ export async function Header({ locale }: { locale: Locale }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
       <AnalyticsInit userId={viewer?.id} />
-      <div className="flex h-14 items-center gap-1 px-4">
+      <div className="flex h-12 items-center gap-1 px-4">
         <BackButton />
         <Brand locale={locale} />
         <div className="ms-auto flex items-center gap-1">

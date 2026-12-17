@@ -57,7 +57,7 @@ export function ReactionBar({ postId, mine, counts, comments, commentsHref, logi
             return (
               <button key={r} type="button" onClick={() => react(r)} aria-pressed={on}
                 aria-label={`${t(`reaction.${r}`)}${n ? ` (${n})` : ""}`} title={t(`reaction_hint.${r}`)}
-                className={cn("inline-flex min-h-9 items-center gap-1 rounded-full border px-2.5 text-sm transition-colors",
+                className={cn("inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-xs transition-colors",
                   on ? "border-primary bg-primary-soft font-semibold text-primary-strong" : "border-line bg-surface text-ink hover:bg-bg")}>
                 <span aria-hidden="true">{REACTION_EMOJI[r]}</span>
                 <span className="hidden sm:inline">{t(`reaction.${r}`)}</span>
@@ -66,7 +66,7 @@ export function ReactionBar({ postId, mine, counts, comments, commentsHref, logi
             );
           })}
         </div>
-        <a href={commentsHref} className="ms-auto inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-sm text-muted hover:bg-bg hover:text-ink">
+        <a href={commentsHref} className="ms-auto inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-xs text-muted hover:bg-bg hover:text-ink">
           <MessageCircle className="size-4" aria-hidden="true" />
           <span>{comments ? t("comments_count", { count: comments }) : t("comment")}</span>
         </a>

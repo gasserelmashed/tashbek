@@ -42,6 +42,8 @@
 }
 
 html {
+  /* A compact app scale: 15px base, like native apps on a ~375px phone. Every rem size follows. */
+  font-size: 93.75%;
   background: var(--color-bg);
   color: var(--color-ink);
   -webkit-text-size-adjust: 100%;
@@ -71,7 +73,7 @@ body {
 
 :root {
   /* The width of the app column on screens wider than a phone. */
-  --app-width: 30rem;
+  --app-width: 480px; /* matches the 30.0625rem (481px) media query below */
 }
 
 /* Wider than a phone: the app column stands on a quiet grey page, edged by hairlines. */
@@ -123,7 +125,7 @@ h1, h2, h3 {
 
 /* Arabic needs a little more line height and no letter-spacing tricks. */
 [dir="rtl"] body {
-  line-height: 1.75;
+  line-height: 1.65;
 }
 
 /* Numbers, URLs and emails inside Arabic text stay left-to-right. */
@@ -201,3 +203,6 @@ main td[data-label]::before {
 main td:empty { display: none; }
 /* Wide tables no longer need sideways scrolling. */
 main .overflow-x-auto:has(> table) { overflow: visible; }
+
+/* Grid items may shrink below their content (a scrolling row of chips must not widen the page). */
+main .grid > * { min-width: 0; }

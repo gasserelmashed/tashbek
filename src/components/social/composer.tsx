@@ -97,9 +97,9 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-start hover:border-primary/40">
+      <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 text-start hover:border-primary/40">
         <Avatar actor={current.card} name={name} size={40} />
-        <span className="flex-1 rounded-full border border-line bg-bg px-4 py-2.5 text-muted">{t("composer.prompt")}</span>
+        <span className="flex-1 rounded-full border border-line bg-bg px-4 py-2 text-sm text-muted">{t("composer.prompt")}</span>
       </button>
     );
   }
@@ -107,7 +107,7 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
   const left = 3000 - body.length;
   const placeholder = t(`composer.placeholder.${kind}`);
   return (
-    <form ref={formRef} action={action} className="space-y-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-5" aria-label={t("composer.label")}>
+    <form ref={formRef} action={action} className="space-y-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5" aria-label={t("composer.label")}>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="image_path" value={image?.path ?? ""} />

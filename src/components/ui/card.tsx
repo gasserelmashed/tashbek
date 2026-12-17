@@ -50,7 +50,7 @@ export function PageHeader({ title, description, actions }: { title: React.React
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-ink">{title}</h1>
+        <h1 className="text-xl font-bold text-ink">{title}</h1>
         {description ? <p className="text-sm text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}

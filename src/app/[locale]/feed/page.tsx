@@ -54,18 +54,18 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
 
   return (
     <Container className="max-w-6xl">
-      <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)_18rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {/* Filters: scope and kind. A row of tabs on phones, a side list on wide screens. */}
-        <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start" aria-label={t("social.filters")}>
-          <h1 className="text-2xl font-bold">{t("social.feed_title")}</h1>
+        <aside className="min-w-0 space-y-2.5" aria-label={t("social.filters")}>
+          <h1 className="text-lg font-bold">{t("social.feed_title")}</h1>
           <nav aria-label={t("social.scopes")} className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:flex-col">
             {SCOPES.map((s) => {
               const Icon = SCOPE_ICON[s];
               const active = effectiveScope === s;
               return (
                 <Link key={s} href={s === "following" && !viewer ? loginHref : link({ scope: s === "all" ? null : s, before: null })} aria-current={active ? "page" : undefined}
-                  className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold",
-                    active ? "bg-primary text-white" : "text-ink hover:bg-surface")}>
+                  className={cn("inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-semibold",
+                    active ? "bg-primary text-white" : "border border-line bg-surface text-ink")}>
                   <Icon className="size-4" aria-hidden="true" />{t(`social.scope.${s}`)}
                 </Link>
               );
@@ -74,20 +74,20 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
           <form action={feedPath} role="search" className="relative">
             {scope !== "all" ? <input type="hidden" name="scope" value={scope} /> : null}
             <label htmlFor="feed-q" className="sr-only">{t("social.search")}</label>
-            <Search className="pointer-events-none absolute start-3 top-3 size-4 text-muted" aria-hidden="true" />
+            <Search className="pointer-events-none absolute start-3 top-2.5 size-4 text-muted" aria-hidden="true" />
             <input id="feed-q" name="q" defaultValue={q ?? ""} maxLength={100} placeholder={t("social.search_placeholder")}
-              className="min-h-10 w-full rounded-xl border border-line bg-surface ps-9 pe-3 text-sm" />
+              className="min-h-9 w-full rounded-full border border-line bg-surface ps-9 pe-3 text-sm" />
           </form>
           <div>
             <p className="mb-1 hidden text-xs font-semibold text-muted lg:block">{t("social.kinds")}</p>
             <nav aria-label={t("social.kinds")} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col">
               <Link href={link({ kind: null, before: null })} aria-current={!kind ? "page" : undefined}
-                className={cn("inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm lg:rounded-lg", !kind ? "bg-primary-soft font-semibold text-primary-strong" : "text-muted hover:bg-surface")}>
+                className={cn("inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs", !kind ? "bg-primary-soft font-semibold text-primary-strong" : "text-muted hover:bg-surface")}>
                 {t("social.all_kinds")}
               </Link>
               {POST_KINDS.map((k) => (
                 <Link key={k} href={link({ kind: k, before: null })} aria-current={kind === k ? "page" : undefined}
-                  className={cn("inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm lg:rounded-lg", kind === k ? "bg-primary-soft font-semibold text-primary-strong" : "text-muted hover:bg-surface")}>
+                  className={cn("inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs", kind === k ? "bg-primary-soft font-semibold text-primary-strong" : "text-muted hover:bg-surface")}>
                   <span aria-hidden="true">{KIND_EMOJI[k]}</span>{t(`social.kind_plural.${k}`)}
                 </Link>
               ))}

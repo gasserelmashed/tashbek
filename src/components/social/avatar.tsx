@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import { avatarTone, initials, type Actor } from "@/lib/social";
 
 /** A picture for whoever spoke: the startup's logo, or initials in a stable colour. */
-export function Avatar({ actor, name, size = 44, className }: { actor: Actor | null | undefined; name: string; size?: number; className?: string }) {
+export function Avatar({ actor, name, size = 40, className }: { actor: Actor | null | undefined; name: string; size?: number; className?: string }) {
   const style = { width: size, height: size };
   if (actor?.avatar) {
     // eslint-disable-next-line @next/next/no-img-element -- logos come from the storage bucket at any size

@@ -318,7 +318,7 @@ export function InvestorForm({ initial, countries }: { initial: Values; countrie
         );
       })}
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 lg:bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
+      <div className="sticky bottom-[calc(3.25rem+env(safe-area-inset-bottom))] z-10 -mx-4 lg:bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
         <p className="text-sm text-muted" role="status">{saved ? <span className="font-semibold text-success">{t("company.saved")}</span> : t("investor.save_note")}</p>
         <Button type="submit" disabled={pending}>{pending ? t("common.saving") : t("common.save_changes")}</Button>
       </div>
