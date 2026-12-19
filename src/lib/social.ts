@@ -11,9 +11,6 @@ export const COMPANY_ONLY_KINDS: PostKind[] = ["launch", "milestone", "hiring", 
 export const REACTIONS = ["clap", "insight", "support", "collab"] as const;
 export type Reaction = (typeof REACTIONS)[number];
 export const REACTION_EMOJI: Record<Reaction, string> = { clap: "👏", insight: "💡", support: "🤝", collab: "🚀" };
-export const KIND_EMOJI: Record<PostKind, string> = {
-  update: "📝", launch: "🚀", milestone: "🏆", hiring: "🧑‍💻", fundraising: "💰", win: "🎉", ask: "🙋", event: "📅", insight: "💡", opportunity: "🎯",
-};
 export const ACTOR_KINDS = ["company", "organization", "investor", "talent", "team"] as const;
 export type ActorKind = (typeof ACTOR_KINDS)[number] | "member";
 export const REPORT_REASONS = ["spam", "abuse", "fake", "other"] as const;

@@ -29,7 +29,7 @@ export function HeaderFallback({ locale }: { locale: Locale }) {
   );
 }
 
-const navLink = "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-ink transition-colors hover:bg-primary-soft";
+const navLink = "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink transition-colors hover:bg-bg active:bg-bg";
 
 export async function Header({ locale }: { locale: Locale }) {
   const t = getT(locale);
@@ -63,7 +63,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <summary className={cn(navLink, "cursor-pointer list-none")} aria-label={t("nav.menu")}>
               <Menu className="size-5" aria-hidden="true" />
             </summary>
-            <div className="absolute end-0 z-40 mt-2 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]">
+            <div className="absolute end-0 z-40 mt-2 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)]">
               <nav aria-label={t("nav.main")} className="flex flex-col">
                 {links.map((l) => <Link key={l.href} href={href(locale, l.href)} className={navLink}>{l.label}</Link>)}
               </nav>

@@ -5,7 +5,8 @@ import { getOpenOpportunities, getSectors, todayCairo } from "@/lib/data";
 import { href } from "@/lib/i18n";
 import { one, pageI18n, type SearchParams } from "@/lib/page";
 import { cn } from "@/lib/cn";
-import { POST_KINDS, SCOPES, KIND_EMOJI, type PostKind, type Scope } from "@/lib/social";
+import { POST_KINDS, SCOPES, type PostKind, type Scope } from "@/lib/social";
+import { KindIcon } from "@/components/social/kind-icon";
 import { composerData, getCommunities, getFeed, getIdentities, getSuggestions } from "@/lib/social-data";
 import { Card, Container } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
@@ -56,17 +57,18 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
     <Container className="max-w-6xl">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {/* Filters: scope and kind. A row of tabs on phones, a side list on wide screens. */}
-        <aside className="min-w-0 space-y-2.5" aria-label={t("social.filters")}>
-          <h1 className="text-lg font-bold">{t("social.feed_title")}</h1>
-          <nav aria-label={t("social.scopes")} className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:flex-col">
+        <aside className="min-w-0 space-y-3" aria-label={t("social.filters")}>
+          <h1 className="sr-only">{t("social.feed_title")}</h1>
+          <nav aria-label={t("social.scopes")} className="-mx-4 -mt-4 flex overflow-x-auto border-b border-line bg-surface px-2">
             {SCOPES.map((s) => {
               const Icon = SCOPE_ICON[s];
               const active = effectiveScope === s;
               return (
                 <Link key={s} href={s === "following" && !viewer ? loginHref : link({ scope: s === "all" ? null : s, before: null })} aria-current={active ? "page" : undefined}
-                  className={cn("inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-semibold",
-                    active ? "bg-primary text-white" : "border border-line bg-surface text-ink")}>
-                  <Icon className="size-4" aria-hidden="true" />{t(`social.scope.${s}`)}
+                  className={cn("relative inline-flex min-h-11 flex-1 shrink-0 items-center justify-center gap-1.5 px-3 text-[0.8125rem] transition-colors",
+                    active ? "font-semibold text-ink" : "font-medium text-muted hover:text-ink")}>
+                  <Icon className="size-4" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />{t(`social.scope.${s}`)}
+                  {active ? <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ink" aria-hidden="true" /> : null}
                 </Link>
               );
             })}
@@ -74,21 +76,20 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
           <form action={feedPath} role="search" className="relative">
             {scope !== "all" ? <input type="hidden" name="scope" value={scope} /> : null}
             <label htmlFor="feed-q" className="sr-only">{t("social.search")}</label>
-            <Search className="pointer-events-none absolute start-3 top-2.5 size-4 text-muted" aria-hidden="true" />
+            <Search className="pointer-events-none absolute start-3 top-3 size-4 text-muted" aria-hidden="true" />
             <input id="feed-q" name="q" defaultValue={q ?? ""} maxLength={100} placeholder={t("social.search_placeholder")}
-              className="min-h-9 w-full rounded-full border border-line bg-surface ps-9 pe-3 text-sm" />
+              className="min-h-10 w-full rounded-lg border border-transparent bg-line/50 ps-9 pe-3 text-sm placeholder:text-muted focus:border-ink focus:bg-surface" />
           </form>
           <div>
-            <p className="mb-1 hidden text-xs font-semibold text-muted lg:block">{t("social.kinds")}</p>
-            <nav aria-label={t("social.kinds")} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col">
+                        <nav aria-label={t("social.kinds")} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
               <Link href={link({ kind: null, before: null })} aria-current={!kind ? "page" : undefined}
-                className={cn("inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs", !kind ? "bg-primary-soft font-semibold text-primary-strong" : "text-muted hover:bg-surface")}>
+                className={cn("inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-medium transition-colors", !kind ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink")}>
                 {t("social.all_kinds")}
               </Link>
               {POST_KINDS.map((k) => (
                 <Link key={k} href={link({ kind: k, before: null })} aria-current={kind === k ? "page" : undefined}
-                  className={cn("inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs", kind === k ? "bg-primary-soft font-semibold text-primary-strong" : "text-muted hover:bg-surface")}>
-                  <span aria-hidden="true">{KIND_EMOJI[k]}</span>{t(`social.kind_plural.${k}`)}
+                  className={cn("inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-medium transition-colors", kind === k ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink")}>
+                  <KindIcon kind={k} className="size-3.5" />{t(`social.kind_plural.${k}`)}
                 </Link>
               ))}
             </nav>
@@ -124,9 +125,9 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
           {q ? <p className="text-sm text-muted" role="status">{t("social.results_for", { q })} · <Link href={link({ q: null, before: null })} className="font-semibold text-primary hover:underline">{t("social.clear_search")}</Link></p> : null}
 
           {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} locale={locale} t={t} signedIn={Boolean(viewer)} sectors={sectors} />) : (
-            <Card className="space-y-2 p-8 text-center">
-              <p className="text-3xl" aria-hidden="true">🌱</p>
-              <p className="font-bold">{effectiveScope === "following" ? t("social.empty_following_title") : t("social.empty_title")}</p>
+            <Card className="space-y-2 px-6 py-10 text-center">
+              <Newspaper className="mx-auto size-6 text-muted" strokeWidth={1.75} aria-hidden="true" />
+              <p className="font-semibold">{effectiveScope === "following" ? t("social.empty_following_title") : t("social.empty_title")}</p>
               <p className="text-sm text-muted">{effectiveScope === "following" ? t("social.empty_following_body") : t("social.empty_body")}</p>
               {effectiveScope === "following" ? <Link href={href(locale, "/communities")} className={buttonVariants({ size: "sm" })}>{t("social.find_communities")}</Link> : null}
             </Card>

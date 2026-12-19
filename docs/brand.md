@@ -62,3 +62,14 @@ A grid of dots where a few are joined: one solid path (startups) and one dotted 
 ## Shape
 
 Card radius is 16 px, buttons 12 px, and the hero panel 32 px. Soft, rounded and friendly, with no hard shadows.
+
+## Product UI rules (Dec 2026)
+
+- **Type:** one family in the product, IBM Plex Sans Arabic. Readex Pro is kept for the wordmark only.
+  Scale on a 15px base: 20 page title, 16 section title, 15 body, 13 secondary, 12 meta.
+- **Shapes:** buttons and inputs 8px radius; cards 12px; tags 6px; only selectable filter chips and
+  avatars of people are fully round.
+- **Icons:** lucide line icons only, 1.75 stroke (2.25 when active). No emoji in the interface;
+  emoji appear only as post reactions, which are content.
+- **Press states:** opacity, not scale. Loading shows a skeleton shaped like the page, not a word.
+- **Lists:** feeds and lists run edge to edge with hairline borders, no floating cards.

@@ -1,4 +1,4 @@
-import { BadgeCheck, ClipboardList, Mail, Sparkles, Users } from "lucide-react";
+import { BadgeCheck, ClipboardList, Mail, Target, Users } from "lucide-react";
 import { getViewer } from "@/lib/auth/session";
 import { countryOptions } from "@/lib/i18n";
 import { pageI18n } from "@/lib/page";
@@ -15,7 +15,7 @@ export default async function JoinAsOrganizationPage() {
   const { locale, t } = await pageI18n();
   const viewer = await getViewer();
   const benefits = [
-    { icon: Sparkles, title: t("join.benefit_match_title"), body: t("join.benefit_match_body") },
+    { icon: Target, title: t("join.benefit_match_title"), body: t("join.benefit_match_body") },
     { icon: ClipboardList, title: t("join.benefit_apply_title"), body: t("join.benefit_apply_body") },
     { icon: Users, title: t("join.benefit_team_title"), body: t("join.benefit_team_body") },
   ];

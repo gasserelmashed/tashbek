@@ -4,7 +4,7 @@ import { SlidersHorizontal } from "lucide-react";
 export function FilterSheet({ label, active, children }: { label: string; active?: boolean; children: React.ReactNode }) {
   return (
     <details className="group mb-4" open={active || undefined}>
-      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink group-open:border-ink [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink group-open:border-ink [&::-webkit-details-marker]:hidden">
         <SlidersHorizontal className="size-4" aria-hidden="true" />
         {label}
         {active ? <span className="size-2 rounded-full bg-ink" aria-hidden="true" /> : null}

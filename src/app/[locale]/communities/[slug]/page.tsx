@@ -55,15 +55,15 @@ export default async function CommunityPage({ params, searchParams }: Props) {
         </div>
         <FollowButton kind="sector" id={slug} following={community.joined} signedIn={Boolean(viewer)} loginHref={loginHref} size="md" />
       </header>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <section className="min-w-0 space-y-4" aria-label={t("social.posts")}>
+      <div className="grid gap-4">
+        <section className="app-bleed min-w-0 space-y-2" aria-label={t("social.posts")}>
           {viewer && composer ? (
             <Composer locale={locale} uid={viewer.id} identities={identities} roles={composer.roles} opportunities={composer.opportunities} sectors={composer.sectors} defaultSector={slug} compact />
           ) : null}
           {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} locale={locale} t={t} signedIn={Boolean(viewer)} sectors={sectors} />) : (
-            <Card className="space-y-2 p-8 text-center">
-              <p className="text-3xl" aria-hidden="true">🌱</p>
-              <p className="font-bold">{t("social.community_empty_title")}</p>
+            <Card className="space-y-2 px-6 py-10 text-center">
+              <UsersRound className="mx-auto size-6 text-muted" strokeWidth={1.75} aria-hidden="true" />
+              <p className="font-semibold">{t("social.community_empty_title")}</p>
               <p className="text-sm text-muted">{t("social.community_empty_body")}</p>
             </Card>
           )}

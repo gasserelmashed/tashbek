@@ -73,7 +73,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </ul>
           ) : (
             <EmptyState title={t("dashboard.no_matches_title")} body={stored >= MATCHING_THRESHOLD ? t("dashboard.no_matches_body") : t("dashboard.no_matches_incomplete")}
-              action={<Link href={`/${locale}/opportunities`} className={buttonVariants({ variant: "secondary" })}>{t("home.cta_browse")}</Link>} />
+              action={<Link href={`/${locale}/opportunities`} className={buttonVariants({ variant: "secondary" })}>{t("home.see_all")}</Link>} />
           )}
         </section>
 

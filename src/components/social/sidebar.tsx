@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, Sparkles, UsersRound } from "lucide-react";
+import { CalendarClock, UserPlus, UsersRound } from "lucide-react";
 import { href, type Locale, type getT } from "@/lib/i18n";
 import { oppTitle } from "@/lib/data";
 import { actorHref, actorName, type Community, type Suggestion } from "@/lib/social";
@@ -14,7 +14,7 @@ export function WhoToFollow({ locale, t, items, loginHref }: { locale: Locale; t
   if (!items.length) return null;
   return (
     <Card className="space-y-3 p-4">
-      <h2 className="flex items-center gap-2 font-bold"><Sparkles className="size-4 text-primary" aria-hidden="true" />{t("social.who_to_follow")}</h2>
+      <h2 className="flex items-center gap-2 font-bold"><UserPlus className="size-4" aria-hidden="true" />{t("social.who_to_follow")}</h2>
       <ul className="space-y-3">
         {items.map((s) => {
           const name = actorName(s.card, t);

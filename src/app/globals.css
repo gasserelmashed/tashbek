@@ -28,7 +28,7 @@
   --color-success-soft: #e9f5ec;
   --color-warning: #8a5a00;
   --color-warning-soft: #fff6dd;
-  --radius-card: 0.875rem;
+  --radius-card: 0.75rem;
   /*
    * Mobile first, everywhere: Tashbek always uses its phone layout, like an app. The responsive
    * breakpoints are pushed out of reach, so sm:/md:/lg: never switch to a wide desktop layout, and
@@ -114,9 +114,12 @@ body {
   text-decoration-thickness: 2px;
 }
 
-/* Headings speak in the display face; body text stays in Plex for long-form reading. */
+/* One type family for the product (Plex); the display face is kept for the wordmark only.
+   Type scale (15px base): 20 page title, 16 section title, 15 body, 13 secondary, 12 meta. */
 h1, h2, h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.3;
 }
 /* Tighter tracking for Latin only: letter-spacing breaks the joins of Arabic script. */
 [dir="ltr"] :is(h1, h2, h3) {

@@ -6,14 +6,14 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 
 export function Badge({ className, tone = "neutral", ...props }: React.HTMLAttributes<HTMLSpanElement> & { tone?: "neutral" | "primary" | "accent" | "danger" | "success" | "warning" }) {
   const tones = {
-    neutral: "bg-surface text-muted border-line",
+    neutral: "bg-bg text-muted border-transparent",
     primary: "bg-ink text-white border-ink",
     accent: "bg-primary-soft text-ink border-line",
     danger: "bg-danger-soft text-danger border-danger/20",
     success: "bg-success-soft text-success border-success/20",
     warning: "bg-warning-soft text-warning border-warning/20",
   };
-  return <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold", tones[tone], className)} {...props} />;
+  return <span className={cn("inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-4", tones[tone], className)} {...props} />;
 }
 
 export function Alert({ className, tone = "info", title, children, role }: {
@@ -60,7 +60,7 @@ export function PageHeader({ title, description, actions }: { title: React.React
 
 export function EmptyState({ title, body, action }: { title: React.ReactNode; body?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-dashed border-line bg-surface px-6 py-10 text-center">
+    <div className="rounded-[var(--radius-card)] border border-line bg-surface px-6 py-10 text-center">
       <p className="font-semibold text-ink">{title}</p>
       {body ? <p className="mx-auto mt-1 max-w-md text-sm text-muted">{body}</p> : null}
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}

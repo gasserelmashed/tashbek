@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BarChart3, CalendarDays, ImagePlus, Link2, Lock, Globe, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { KindIcon } from "./kind-icon";
 import { browserClient } from "@/lib/supabase/browser";
 import { createPost, type PostState } from "@/lib/actions/social";
-import { COMPANY_ONLY_KINDS, KIND_EMOJI, POST_KINDS, actorName, type Identity, type PostKind } from "@/lib/social";
+import { COMPANY_ONLY_KINDS, POST_KINDS, actorName, type Identity, type PostKind } from "@/lib/social";
 import { Avatar } from "./avatar";
 import { Button } from "../ui/button";
 
@@ -150,7 +151,7 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
             <label key={k} className={cn("inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-3 text-sm",
               kind === k ? "border-primary bg-primary-soft font-semibold text-primary-strong" : "border-line text-ink hover:bg-bg")}>
               <input type="radio" className="sr-only" checked={kind === k} onChange={() => setKind(k)} />
-              <span aria-hidden="true">{KIND_EMOJI[k]}</span>{t(`kind.${k}`)}
+              <KindIcon kind={k} />{t(`kind.${k}`)}
             </label>
           ))}
         </div>

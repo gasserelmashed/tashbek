@@ -7,6 +7,7 @@ import "../globals.css";
 import { IntlProvider } from "@/components/intl-provider";
 import { Header, HeaderFallback } from "@/components/layout/header";
 import { AppTables } from "@/components/layout/app-tables";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { MobileTabs } from "@/components/layout/mobile-tabs";
 import { NativeApp } from "@/components/native/native-app";
 import { dir, getT, isLocale, messages } from "@/lib/i18n";
@@ -14,7 +15,7 @@ import { SITE_URL } from "@/lib/supabase/env";
 
 const plex = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
 // Brand display face: headings and the wordmark.
-const readex = Readex_Pro({ subsets: ["arabic", "latin"], weight: ["500", "600", "700"], variable: "--font-readex", display: "swap" });
+const readex = Readex_Pro({ subsets: ["arabic", "latin"], weight: ["700"], variable: "--font-readex", display: "swap" });
 
 export async function generateStaticParams() {
   return [{ locale: "ar" }, { locale: "en" }];
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = getT(locale);
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: `${t("brand.name")} — ${t("brand.tagline")}`, template: `%s · ${t("brand.name")}` },
+    title: { default: `${t("brand.name")} · ${t("brand.tagline")}`, template: `%s · ${t("brand.name")}` },
     description: t("home.meta_description"),
     alternates: { languages: { ar: "/ar", en: "/en" } },
     openGraph: { siteName: t("brand.name"), locale: locale === "ar" ? "ar_EG" : "en_US", type: "website" },
@@ -51,7 +52,7 @@ export default async function LocaleLayout({ children }: { children: React.React
             <Header locale={locale} />
           </Suspense>
           <main id="main" className="flex-1 pb-6 pt-4">
-            <Suspense fallback={<div className="px-4 text-muted" role="status">{t("common.loading")}</div>}>{children}</Suspense>
+            <Suspense fallback={<PageSkeleton label={t("common.loading")} />}>{children}</Suspense>
           </main>
           <Suspense fallback={null}><AppTables /></Suspense>
           <Suspense fallback={null}><MobileTabs locale={locale} /></Suspense>

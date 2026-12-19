@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, TrendingUp, Rocket, Sparkles, UserRound } from "lucide-react";
+import { BadgeCheck, Building2, TrendingUp, Rocket, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { avatarTone, initials, type Actor } from "@/lib/social";
 
@@ -10,7 +10,7 @@ export function Avatar({ actor, name, size = 40, className }: { actor: Actor | n
     return <img src={actor.avatar} alt="" width={size} height={size} style={style} className={cn("shrink-0 rounded-xl border border-line bg-surface object-contain", className)} />;
   }
   if (actor?.kind === "team") {
-    return <span style={style} className={cn("grid shrink-0 place-items-center rounded-xl bg-primary text-white", className)} aria-hidden="true"><Sparkles className="size-1/2" /></span>;
+    return <span style={style} className={cn("grid shrink-0 place-items-center rounded-xl bg-primary text-white", className)} aria-hidden="true"><span className="text-[0.55em] font-bold">T</span></span>;
   }
   const round = actor?.kind === "investor" || actor?.kind === "talent" || actor?.kind === "member";
   return (

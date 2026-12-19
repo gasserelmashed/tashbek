@@ -4,7 +4,8 @@ import { formatDate, href, type Locale, type getT } from "@/lib/i18n";
 import { sectorName } from "@/lib/data";
 import { SITE_URL } from "@/lib/supabase/env";
 import { cn } from "@/lib/cn";
-import { KIND_EMOJI, actorHref, actorName, followTarget, postImageUrl, splitBody, timeAgo, type FeedPost } from "@/lib/social";
+import { KindIcon } from "./kind-icon";
+import { actorHref, actorName, followTarget, postImageUrl, splitBody, timeAgo, type FeedPost } from "@/lib/social";
 import type { Sector } from "@/lib/types";
 import { Avatar, VerifiedMark } from "./avatar";
 import { FollowButton, PollBox, PostMenu, ReactionBar } from "./interactive";
@@ -12,12 +13,6 @@ import { FollowButton, PollBox, PostMenu, ReactionBar } from "./interactive";
 type T = ReturnType<typeof getT>;
 
 // Monochrome chips: the big moments (launch, fundraising, hiring, win) are solid ink, the rest outlined.
-const KIND_TONE: Partial<Record<FeedPost["kind"], string>> = {
-  launch: "bg-ink text-white", milestone: "border border-line bg-surface text-ink", fundraising: "bg-ink text-white",
-  hiring: "bg-ink text-white", win: "bg-ink text-white", ask: "border border-line bg-surface text-ink",
-  event: "border border-line bg-surface text-ink", opportunity: "border border-line bg-surface text-ink",
-};
-
 /** The post's text, with links and #tags clickable and long text folded in the feed. */
 function Body({ locale, text, clamp, more }: { locale: Locale; text: string; clamp: boolean; more: string }) {
   const parts = splitBody(text);
@@ -62,8 +57,8 @@ export function PostCard({ post, locale, t, signedIn, sectors, detail = false, s
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
               {profile
-                ? <Link id={`post-${post.id}-by`} href={profile} className="truncate font-bold text-ink hover:underline">{name}</Link>
-                : <span id={`post-${post.id}-by`} className="truncate font-bold text-ink">{name}</span>}
+                ? <Link id={`post-${post.id}-by`} href={profile} className="truncate font-semibold text-ink hover:underline">{name}</Link>
+                : <span id={`post-${post.id}-by`} className="truncate font-semibold text-ink">{name}</span>}
               {a.verified ? <VerifiedMark label={t(`social.verified.${a.kind === "company" ? "company" : a.kind === "investor" ? "investor" : a.kind === "organization" ? "organization" : "team"}`)} /> : null}
               <span className="text-xs text-muted">· {t(`social.actor_kind.${a.kind}`)}</span>
             </p>
@@ -87,8 +82,8 @@ export function PostCard({ post, locale, t, signedIn, sectors, detail = false, s
         </header>
 
         {post.kind !== "update" ? (
-          <p><span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold", KIND_TONE[post.kind] ?? "bg-bg text-muted")}>
-            <span aria-hidden="true">{KIND_EMOJI[post.kind]}</span>{t(`social.kind.${post.kind}`)}
+          <p><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+            <KindIcon kind={post.kind} />{t(`social.kind.${post.kind}`)}
           </span></p>
         ) : null}
 
