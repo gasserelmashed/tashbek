@@ -3,6 +3,7 @@ import { serverClient } from "./supabase/server";
 import { getOpenOpportunities, getSectors, oppTitle } from "./data";
 import type { Locale } from "./i18n";
 import type { Community, FeedPost, Identity, PostKind, Scope, Suggestion } from "./social";
+import { POST_KINDS_BY_ACTOR } from "./social";
 
 // Reads for the social pages. Everything goes through the database functions of migration 0019,
 // which decide what this viewer may see.
@@ -25,8 +26,14 @@ export async function getFeed(q: FeedQuery): Promise<FeedPost[]> {
 
 export async function getIdentities(): Promise<Identity[]> {
   const supabase = await serverClient();
-  const { data } = await supabase.rpc("my_social_identities");
-  return (data ?? []) as Identity[];
+  const [{ data }, { data: rules }] = await Promise.all([supabase.rpc("my_social_identities"), supabase.rpc("my_posting_rules")]);
+  type Rule = { actor_kind: string; company_id: string | null; organization_id: string | null; kinds: PostKind[]; sectors: string[] | null; review_first: boolean };
+  const key = (r: { actor_kind: string; company_id: string | null; organization_id: string | null }) => `${r.actor_kind}:${r.company_id ?? ""}:${r.organization_id ?? ""}`;
+  const byKey = new Map(((rules ?? []) as Rule[]).map((r) => [key(r), r]));
+  return ((data ?? []) as Identity[]).map((i) => {
+    const r = byKey.get(key(i));
+    return { ...i, kinds: r?.kinds ?? [...POST_KINDS_BY_ACTOR[i.actor_kind]], sectors: r ? r.sectors : undefined, review_first: r?.review_first ?? false };
+  });
 }
 
 export async function getCommunities(): Promise<Community[]> {

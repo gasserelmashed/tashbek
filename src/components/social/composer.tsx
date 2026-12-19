@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { KindIcon } from "./kind-icon";
 import { browserClient } from "@/lib/supabase/browser";
 import { createPost, type PostState } from "@/lib/actions/social";
-import { COMPANY_ONLY_KINDS, POST_KINDS, actorName, type Identity, type PostKind } from "@/lib/social";
+import { POST_KINDS_BY_ACTOR, actorName, type Identity, type PostKind } from "@/lib/social";
 import { Avatar } from "./avatar";
 import { Button } from "../ui/button";
 
@@ -42,28 +42,31 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
   const [open, setOpen] = useState(!compact);
   const [identity, setIdentity] = useState(identities[0] ? identityValue(identities[0]) : "");
   const current = identities.find((i) => identityValue(i) === identity) ?? identities[0];
-  const canCompanyKinds = current?.actor_kind === "company" || current?.actor_kind === "team";
-  const kinds = useMemo(() => POST_KINDS.filter((k) => canCompanyKinds || !COMPANY_ONLY_KINDS.includes(k)), [canCompanyKinds]);
+  // Only what this account may post, and only into its own communities (the database enforces both).
+  const kinds = useMemo<readonly PostKind[]>(() => (current ? current.kinds ?? POST_KINDS_BY_ACTOR[current.actor_kind] : []), [current]);
+  const allowedSectors = current?.sectors;
+  const sectorOptions = useMemo(() => (allowedSectors ? sectors.filter((s) => allowedSectors.includes(s.value)) : sectors), [allowedSectors, sectors]);
   const [body, setBody] = useState("");
   const [poll, setPoll] = useState<string[] | null>(null);
   const [showLink, setShowLink] = useState(false);
-  const [picked, setPicked] = useState<string[]>(defaultSector ? [defaultSector] : []);
+  const [pickedRaw, setPicked] = useState<string[]>(defaultSector ? [defaultSector] : []);
+  const picked = pickedRaw.filter((s) => sectorOptions.some((o) => o.value === s));
   const [image, setImage] = useState<{ path: string; url: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<"public" | "members">("public");
 
   const [kindRaw, setKind] = useState<PostKind>("update");
-  const kind: PostKind = kinds.includes(kindRaw) ? kindRaw : "update";
+  const kind: PostKind = kinds.includes(kindRaw) ? kindRaw : kinds[0] ?? "update";
 
   // Clear the form once a post goes through (state is new each time the action returns).
   const [handled, setHandled] = useState<PostState>(null);
   if (state !== handled) {
     setHandled(state);
     if (state?.ok) {
-      setBody(""); setPoll(null); setImage(null); setShowLink(false); setKind("update");
+      setBody(""); setPoll(null); setImage(null); setShowLink(false); setKind(kinds[0] ?? "update");
       setPicked(defaultSector ? [defaultSector] : []);
-      if (compact) setOpen(false);
+      if (compact && !state.held) setOpen(false);
     }
   }
   useEffect(() => {
@@ -229,9 +232,10 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
       {uploadError ? <p role="alert" className="text-sm text-danger">{uploadError}</p> : null}
 
       <fieldset>
-        <legend className="mb-1 text-xs font-semibold text-muted">{t("composer.sectors")}</legend>
+        <legend className="mb-1 text-xs font-semibold text-muted">{allowedSectors ? t("composer.sectors_own") : t("composer.sectors")}</legend>
+        {allowedSectors && !sectorOptions.length ? <p className="text-xs text-muted">{t("composer.sectors_none")}</p> : null}
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-          {sectors.map((s) => {
+          {sectorOptions.map((s) => {
             const on = picked.includes(s.value);
             return (
               <button key={s.value} type="button" aria-pressed={on} disabled={!on && picked.length >= 3}
@@ -257,7 +261,9 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
         </div>
       </div>
       {state?.message ? <p role="alert" className="text-sm text-danger">{t(state.message.replace(/^social\./, "") as "errors.generic")}</p> : null}
-      {state?.ok ? <p role="status" className="sr-only">{t("composer.posted")}</p> : null}
+      {state?.ok && state.held ? <p role="status" className="rounded-lg bg-bg px-3 py-2 text-sm text-ink">{t("composer.held")}</p> : null}
+      {state?.ok && !state.held ? <p role="status" className="sr-only">{t("composer.posted")}</p> : null}
+      {current.review_first && !state?.ok ? <p className="text-xs text-muted">{t("composer.review_first")}</p> : null}
     </form>
   );
 }

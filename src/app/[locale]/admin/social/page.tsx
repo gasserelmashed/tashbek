@@ -15,6 +15,7 @@ export async function generateMetadata() {
   return { title: t("admin.nav_social") };
 }
 
+type HeldRow = { post_id: string; kind: string; body: string; sectors: string[]; actor: Actor; created_at: string };
 type ReportRow = { post_id: string | null; comment_id: string | null; reports: number; reasons: string[]; notes: string[]; body: string; actor: Actor; hidden: boolean; first_reported_at: string };
 type CompanyRow = { id: string; company_name: string; slug: string; created_at: string };
 
@@ -24,8 +25,9 @@ export default async function AdminSocialPage({ searchParams }: { searchParams: 
   await requireOperator(locale);
   const sp = await searchParams;
   const supabase = await serverClient();
-  const [{ data: reports }, { data: companies }, { data: verified }, { count: postCount }, { count: weekCount }, { count: convCount }] = await Promise.all([
+  const [{ data: reports }, { data: queue }, { data: companies }, { data: verified }, { count: postCount }, { count: weekCount }, { count: convCount }] = await Promise.all([
     supabase.rpc("operator_social_reports"),
+    supabase.rpc("operator_review_queue"),
     supabase.from("companies").select("id,company_name,slug,created_at").eq("is_public", true).eq("status", "active").order("created_at", { ascending: false }).limit(300),
     supabase.from("company_verifications").select("company_id"),
     supabase.from("posts").select("id", { count: "exact", head: true }),
@@ -33,6 +35,7 @@ export default async function AdminSocialPage({ searchParams }: { searchParams: 
     supabase.from("conversations").select("id", { count: "exact", head: true }),
   ]);
   const rows = (reports ?? []) as ReportRow[];
+  const held = (queue ?? []) as HeldRow[];
   const verifiedIds = new Set(((verified ?? []) as { company_id: string }[]).map((v) => v.company_id));
   const list = (companies ?? []) as CompanyRow[];
   const done = one(sp.done) || one(sp.verified);
@@ -47,6 +50,40 @@ export default async function AdminSocialPage({ searchParams }: { searchParams: 
         <Card className="p-4"><p className="text-sm text-muted">{t("admin.social.posts_week")}</p><p className="text-2xl font-bold">{weekCount ?? 0}</p></Card>
         <Card className="p-4"><p className="text-sm text-muted">{t("admin.social.conversations")}</p><p className="text-2xl font-bold">{convCount ?? 0}</p></Card>
       </div>
+
+      <section aria-labelledby="review" className="mb-8 space-y-3">
+        <h2 id="review" className="text-base">{t("admin.social.review_title", { count: held.length })}</h2>
+        <p className="text-sm text-muted">{t("admin.social.review_hint")}</p>
+        {held.length ? held.map((h) => (
+          <Card key={h.post_id} className="space-y-2">
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-semibold">{actorName(h.actor, t)}</span>
+              <Badge>{t(`social.actor_kind.${h.actor.kind}`)}</Badge>
+              <Badge>{t(`social.kind.${h.kind as "update"}`)}</Badge>
+              <span className="text-muted">{formatDate(locale, h.created_at)}</span>
+            </p>
+            <p className="whitespace-pre-line rounded-lg bg-bg p-3 text-sm">{h.body}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href={href(locale, `/posts/${h.post_id}`)} className="text-sm font-semibold text-primary hover:underline">{t("admin.social.open_post")}</Link>
+              <form action={operatorModerate} className="ms-auto">
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="kind" value="post" />
+                <input type="hidden" name="id" value={h.post_id} />
+                <input type="hidden" name="hidden" value="0" />
+                <Button type="submit" size="sm">{t("admin.social.show")}</Button>
+              </form>
+              <form action={operatorModerate}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="kind" value="post" />
+                <input type="hidden" name="id" value={h.post_id} />
+                <input type="hidden" name="hidden" value="1" />
+                <input type="hidden" name="reason" value="rejected_in_review" />
+                <Button type="submit" size="sm" variant="secondary">{t("admin.social.keep_hidden")}</Button>
+              </form>
+            </div>
+          </Card>
+        )) : <p className="text-sm text-muted">{t("admin.social.review_empty")}</p>}
+      </section>
 
       <section aria-labelledby="reports" className="mb-8 space-y-3">
         <h2 id="reports" className="text-xl font-bold">{t("admin.social.reports", { count: rows.length })}</h2>

@@ -79,8 +79,10 @@ begin
   values (inv, 'Test Investor', 'angel', 'EG', 'investor-secret@example.invalid', 'approved', 'Test Capital', 'Partner');
   insert into public.investor_profiles (user_id, display_name, kind, country, contact_email)
   values (inv_pending, 'Pending Investor', 'angel', 'EG', 'pending-secret@example.invalid');
-  insert into public.talent_profiles (user_id, display_name, primary_role, country, contact_email, headline)
-  values (tal, 'Test Talent', 'engineering', 'EG', 'talent-secret@example.invalid', 'Full-stack engineer');
+  insert into public.talent_profiles (user_id, display_name, primary_role, country, contact_email, headline, sectors)
+  values (tal, 'Test Talent', 'engineering', 'EG', 'talent-secret@example.invalid', 'Full-stack engineer', array[sector]);
+  -- Both startups are verified so their posts go straight out (first-post review is checked in post_governance.sql).
+  insert into public.company_verifications (company_id) values (cid), (cid2);
   insert into public.equity_roles (company_id, title, description, category, compensation_type)
   values (cid, 'CTO co-founder', 'Build the product with us from day one.', 'engineering', 'cofounder') returning id into rid;
   select id into oid from public.opportunities where status = 'published' limit 1;
@@ -143,6 +145,9 @@ begin
 
   perform pg_temp.as_uid(tal);
   insert into public.posts (author_id, actor_kind, kind, body, sectors) values (tal, 'talent', 'update', 'Open to join a fintech for equity', array[sector]) returning id into p_tal;
+  -- A talent's first post waits for the team (0020); the team shows it.
+  perform pg_temp.as_uid(op);
+  perform public.operator_moderate('post', p_tal, false);
 
   perform pg_temp.as_uid(accel);
   select count(*) into n from public.my_social_identities() where actor_kind = 'organization';

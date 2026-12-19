@@ -1050,7 +1050,10 @@
       "verify_body": "The blue mark shows next to the startup's name everywhere. Only verify startups you've checked.",
       "verified": "Verified",
       "unverify": "Remove verification",
-      "verify": "Verify"
+      "verify": "Verify",
+      "review_title": "Posts waiting for review ({count})",
+      "review_hint": "The first post from an unverified startup or from talent waits here. Once you show it, their next posts go straight out.",
+      "review_empty": "Nothing waiting."
     }
   },
   "org": {
@@ -2110,7 +2113,7 @@
     "team_name": "Tashbek team",
     "member_name": "Tashbek member",
     "team_headline": "News from Tashbek",
-    "hidden_notice": "This post is hidden. Only you and the Tashbek team can see it.",
+    "hidden_notice": "Only you and the Tashbek team can see this post until the team reviews it.",
     "edited": "edited",
     "open_role": "Open role",
     "see_role": "See role",
@@ -2336,7 +2339,11 @@
       "sectors": "Sectors (up to 3)",
       "posting": "Posting...",
       "post": "Post",
-      "posted": "Posted"
+      "posted": "Posted",
+      "sectors_own": "Your sectors' communities (up to 3)",
+      "sectors_none": "Add your sectors to your profile to post in communities.",
+      "held": "Your post is in. It will show once the Tashbek team has reviewed it. This only happens with your first post.",
+      "review_first": "Your first post is reviewed by the Tashbek team before it shows."
     },
     "errors": {
       "too_many": "You've posted a lot today. Try again tomorrow.",
@@ -2362,7 +2369,9 @@
       "cant_message": "You can't message this account right now.",
       "image_type": "Images must be JPG, PNG or WebP.",
       "image_size": "The image is over 2 MB.",
-      "image_upload": "The image didn't upload. Try again."
+      "image_upload": "The image didn't upload. Try again.",
+      "kind_scope": "Your account can't post this kind of post.",
+      "sector_scope": "You can only post in your own sectors' communities."
     }
   }
 }

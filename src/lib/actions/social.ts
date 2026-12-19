@@ -6,7 +6,7 @@ import { z } from "zod";
 import { serverClient } from "../supabase/server";
 import { allow } from "../rate-limit";
 import { asLocale } from "../i18n";
-import { COMPANY_ONLY_KINDS, POST_KINDS, REACTIONS, REPORT_REASONS, isUuid, type FollowKind, type PostKind, type Reaction } from "../social";
+import { COMPANY_ONLY_KINDS, POST_KINDS, POST_KINDS_BY_ACTOR, REACTIONS, REPORT_REASONS, isUuid, type FollowKind, type PostKind, type Reaction } from "../social";
 
 // The social layer: posting as one of your identities, reacting, comments, polls, follows,
 // reports and direct messages. The database (migration 0019) is the real guard: it checks who may
@@ -25,6 +25,8 @@ function errorKey(message: string | undefined): string {
   if (m.includes("too many")) return "social.errors.too_many";
   if (m.includes("cannot post as this identity") || m.includes("row-level security")) return "social.errors.identity";
   if (m.includes("only a startup")) return "social.errors.company_only";
+  if (m.includes("kind not allowed")) return "social.errors.kind_scope";
+  if (m.includes("community outside")) return "social.errors.sector_scope";
   if (m.includes("waiting for reply")) return "social.errors.waiting_reply";
   if (m.includes("declined")) return "social.errors.declined";
   if (m.includes("unknown sector")) return "social.errors.sectors";
@@ -64,7 +66,7 @@ const postSchema = z.object({
   visibility: z.enum(["public", "members"]),
 });
 
-export type PostState = { ok?: boolean; id?: string; message?: string; field?: string } | null;
+export type PostState = { ok?: boolean; id?: string; held?: boolean; message?: string; field?: string } | null;
 
 /** The identity a form picked: "company:<id>", "organization:<id>", "investor", "talent" or "team". */
 function parseIdentity(raw: FormDataEntryValue | null) {
@@ -101,6 +103,7 @@ export async function createPost(_: PostState, form: FormData): Promise<PostStat
   const d = parsed.data;
   const kind = d.kind as PostKind;
   if (COMPANY_ONLY_KINDS.includes(kind) && !["company", "team"].includes(identity.actor_kind)) return { message: "social.errors.company_only" };
+  if (!POST_KINDS_BY_ACTOR[identity.actor_kind].includes(kind)) return { message: "social.errors.kind_scope" };
   const poll = d.poll.filter(Boolean);
   if (poll.length === 1) return { message: "social.errors.poll_two", field: "poll" };
   let eventAt: string | null = null;
@@ -124,10 +127,11 @@ export async function createPost(_: PostState, form: FormData): Promise<PostStat
     event_place: kind === "event" ? d.event_place || null : null,
     poll_options: poll.length >= 2 ? poll : null,
     visibility: d.visibility,
-  }).select("id").single();
+  }).select("id,hidden_at").single();
   if (error || !data) return { message: errorKey(error?.message) };
   revalidatePath(`/${locale}/feed`);
-  return { ok: true, id: (data as { id: string }).id };
+  const row = data as { id: string; hidden_at: string | null };
+  return { ok: true, id: row.id, held: Boolean(row.hidden_at) };
 }
 
 export async function updatePost(_: PostState, form: FormData): Promise<PostState> {

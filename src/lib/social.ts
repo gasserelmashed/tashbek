@@ -8,6 +8,17 @@ export const POST_KINDS = ["update", "launch", "milestone", "hiring", "fundraisi
 export type PostKind = (typeof POST_KINDS)[number];
 /** Kinds only a startup (or the team) may post. */
 export const COMPANY_ONLY_KINDS: PostKind[] = ["launch", "milestone", "hiring", "fundraising"];
+/**
+ * What each kind of account may post (mirrors private.post_kinds_for in migration 0020; a test keeps
+ * the two equal). The database enforces it; the composer only offers these.
+ */
+export const POST_KINDS_BY_ACTOR: Record<"company" | "organization" | "investor" | "talent" | "team", readonly PostKind[]> = {
+  company: ["update", "launch", "milestone", "hiring", "fundraising", "win", "ask", "event", "insight"],
+  organization: ["update", "opportunity", "event", "win", "insight"],
+  investor: ["insight", "event", "ask", "win"],
+  talent: ["update", "insight", "ask", "win"],
+  team: ["update", "launch", "milestone", "hiring", "fundraising", "win", "ask", "event", "insight", "opportunity"],
+};
 export const REACTIONS = ["clap", "insight", "support", "collab"] as const;
 export type Reaction = (typeof REACTIONS)[number];
 export const REACTION_EMOJI: Record<Reaction, string> = { clap: "👏", insight: "💡", support: "🤝", collab: "🚀" };
@@ -63,7 +74,11 @@ export type FeedPost = {
 
 export type PostComment = { id: string; actor: Actor; body: string; created_at: string; is_mine: boolean; can_delete: boolean };
 
-export type Identity = { actor_kind: Exclude<ActorKind, "member">; company_id: string | null; organization_id: string | null; card: Actor };
+export type Identity = {
+  actor_kind: Exclude<ActorKind, "member">; company_id: string | null; organization_id: string | null; card: Actor;
+  /** Posting rules from my_posting_rules(): allowed kinds, allowed communities (null = any), first post reviewed. */
+  kinds?: PostKind[]; sectors?: string[] | null; review_first?: boolean;
+};
 
 export type Community = { slug: string; name_ar: string; name_en: string; members: number; posts_30d: number; companies: number; joined: boolean };
 
