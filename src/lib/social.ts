@@ -70,6 +70,8 @@ export type FeedPost = {
   is_mine: boolean;
   following: boolean;
   hidden: boolean;
+  /** Answers to the guided form (posts.details), when the post has them. */
+  details?: Record<string, string | string[]> | null;
 };
 
 export type PostComment = { id: string; actor: Actor; body: string; created_at: string; is_mine: boolean; can_delete: boolean };

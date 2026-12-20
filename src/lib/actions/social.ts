@@ -6,6 +6,7 @@ import { z } from "zod";
 import { serverClient } from "../supabase/server";
 import { allow } from "../rate-limit";
 import { asLocale } from "../i18n";
+import { cleanDetails } from "../post-templates";
 import { COMPANY_ONLY_KINDS, POST_KINDS, POST_KINDS_BY_ACTOR, REACTIONS, REPORT_REASONS, isUuid, type FollowKind, type PostKind, type Reaction } from "../social";
 
 // The social layer: posting as one of your identities, reacting, comments, polls, follows,
@@ -27,6 +28,7 @@ function errorKey(message: string | undefined): string {
   if (m.includes("only a startup")) return "social.errors.company_only";
   if (m.includes("kind not allowed")) return "social.errors.kind_scope";
   if (m.includes("community outside")) return "social.errors.sector_scope";
+  if (m.includes("bad details")) return "social.errors.invalid";
   if (m.includes("waiting for reply")) return "social.errors.waiting_reply";
   if (m.includes("declined")) return "social.errors.declined";
   if (m.includes("unknown sector")) return "social.errors.sectors";
@@ -104,6 +106,10 @@ export async function createPost(_: PostState, form: FormData): Promise<PostStat
   const kind = d.kind as PostKind;
   if (COMPANY_ONLY_KINDS.includes(kind) && !["company", "team"].includes(identity.actor_kind)) return { message: "social.errors.company_only" };
   if (!POST_KINDS_BY_ACTOR[identity.actor_kind].includes(kind)) return { message: "social.errors.kind_scope" };
+  let rawDetails: unknown = null;
+  try { rawDetails = JSON.parse(String(form.get("details") ?? "null")); } catch { rawDetails = null; }
+  const guided = cleanDetails(identity.actor_kind, kind, rawDetails);
+  if (guided.missing) return { message: "social.errors.details_required", field: guided.missing };
   const poll = d.poll.filter(Boolean);
   if (poll.length === 1) return { message: "social.errors.poll_two", field: "poll" };
   let eventAt: string | null = null;
@@ -113,7 +119,7 @@ export async function createPost(_: PostState, form: FormData): Promise<PostStat
   }
   if (kind === "opportunity" && !d.opportunity_id) return { message: "social.errors.pick_opportunity", field: "opportunity_id" };
 
-  const { data, error } = await supabase.from("posts").insert({
+  const values: Record<string, unknown> = {
     author_id: uid,
     ...identity,
     kind,
@@ -127,7 +133,15 @@ export async function createPost(_: PostState, form: FormData): Promise<PostStat
     event_place: kind === "event" ? d.event_place || null : null,
     poll_options: poll.length >= 2 ? poll : null,
     visibility: d.visibility,
-  }).select("id,hidden_at").single();
+    ...(guided.details ? { details: guided.details } : {}),
+  };
+  let { data, error } = await supabase.from("posts").insert(values).select("id,hidden_at").single();
+  // Before migration 0020 the details column doesn't exist yet: post without the guided answers.
+  if (error && guided.details && /details/.test(error.message) && /does not exist|schema cache/.test(error.message)) {
+    const plain = { ...values };
+    delete plain.details;
+    ({ data, error } = await supabase.from("posts").insert(plain).select("id,hidden_at").single());
+  }
   if (error || !data) return { message: errorKey(error?.message) };
   revalidatePath(`/${locale}/feed`);
   const row = data as { id: string; hidden_at: string | null };

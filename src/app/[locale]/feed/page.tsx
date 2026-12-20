@@ -12,6 +12,9 @@ import { Card, Container } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { Composer } from "@/components/social/composer";
 import { PostCard } from "@/components/social/post-card";
+import { OpportunityCard } from "@/components/opportunities/opportunity-card";
+import { mixFeed } from "@/lib/feed-mix";
+import { myOpportunityMatches } from "@/lib/viewer-matches";
 import { ClosingSoon, CommunitiesCard, WhoToFollow } from "@/components/social/sidebar";
 
 export async function generateMetadata() {
@@ -52,6 +55,10 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
     return s ? `${feedPath}?${s}` : feedPath;
   };
   const last = posts[posts.length - 1];
+  // Opportunities belong to the network: they show in the feed where they were published.
+  const items = mixFeed(posts, opps, { scope: effectiveScope, kind, q, before: validBefore, fullPage: posts.length === 20 });
+  const feedOpps = items.flatMap((i) => (i.type === "opportunity" ? [i.opp.id] : []));
+  const fits = viewer?.company && feedOpps.length ? await myOpportunityMatches(viewer.company.id, feedOpps) : null;
 
   return (
     <Container className="max-w-6xl">
@@ -124,7 +131,12 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
 
           {q ? <p className="text-sm text-muted" role="status">{t("social.results_for", { q })} · <Link href={link({ q: null, before: null })} className="font-semibold text-primary hover:underline">{t("social.clear_search")}</Link></p> : null}
 
-          {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} locale={locale} t={t} signedIn={Boolean(viewer)} sectors={sectors} />) : (
+          {items.length ? items.map((i) => {
+            if (i.type === "post") return <PostCard key={i.post.id} post={i.post} locale={locale} t={t} signedIn={Boolean(viewer)} sectors={sectors} />;
+            const m = fits?.get(i.opp.id);
+            const reason = m ? (locale === "en" ? m.ai_reason_en : m.ai_reason_ar) : null;
+            return <OpportunityCard key={`opp:${i.opp.id}`} o={i.opp} locale={locale} today={today} inFeed fit={m?.ai_score && reason ? { score: m.ai_score, reason } : null} />;
+          }) : (
             <Card className="space-y-2 px-6 py-10 text-center">
               <Newspaper className="mx-auto size-6 text-muted" strokeWidth={1.75} aria-hidden="true" />
               <p className="font-semibold">{effectiveScope === "following" ? t("social.empty_following_title") : t("social.empty_title")}</p>

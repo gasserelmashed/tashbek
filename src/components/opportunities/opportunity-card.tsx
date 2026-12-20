@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, MapPin } from "lucide-react";
+import { CalendarClock, MapPin, Target } from "lucide-react";
 import { Badge, Card, Stars } from "../ui/card";
 import { countryName, formatDate, getT, href, type Locale } from "@/lib/i18n";
 import { oppTitle } from "@/lib/data";
@@ -22,11 +22,17 @@ export function DeadlineText({ locale, deadline, today }: { locale: Locale; dead
   );
 }
 
-export function OpportunityCard({ o, locale, today, fit }: { o: Opportunity; locale: Locale; today: string; fit?: Fit }) {
+export function OpportunityCard({ o, locale, today, fit, inFeed = false }: { o: Opportunity; locale: Locale; today: string; fit?: Fit; inFeed?: boolean }) {
   const t = getT(locale);
   const place = o.location_type === "online" ? t("enums.location_type.online") : [o.location_city, countryName(locale, o.location_country)].filter(Boolean).join("، ");
   return (
     <Card className="flex h-full flex-col gap-3">
+      {inFeed ? (
+        <p className="-mt-1 flex items-center gap-2 text-xs text-muted">
+          <span className="grid size-6 place-items-center rounded-md bg-ink text-white" aria-hidden="true"><Target className="size-3.5" /></span>
+          <span className="font-semibold text-ink">{t("social.opportunity_in_feed")}</span>
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="primary">{t(`enums.opportunity_type.${o.type}`)}</Badge>
         {o.cost_to_apply === "free" ? <Badge tone="success">{t("opportunities.free_to_apply")}</Badge> : <Badge tone="warning">{t("opportunities.paid_to_apply")}</Badge>}

@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { BarChart3, CalendarDays, ImagePlus, Link2, Lock, Globe, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { KindIcon } from "./kind-icon";
+import { GuidedFields } from "./guided-fields";
+import { templateFor, type Details } from "@/lib/post-templates";
 import { browserClient } from "@/lib/supabase/browser";
 import { createPost, type PostState } from "@/lib/actions/social";
 import { POST_KINDS_BY_ACTOR, actorName, type Identity, type PostKind } from "@/lib/social";
@@ -58,13 +60,18 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
 
   const [kindRaw, setKind] = useState<PostKind>("update");
   const kind: PostKind = kinds.includes(kindRaw) ? kindRaw : kinds[0] ?? "update";
+  // Guided answers belong to one identity and one kind; switching either starts them fresh.
+  const detailsKey = `${identity}:${kind}`;
+  const [detailsState, setDetailsState] = useState<{ key: string; value: Details }>({ key: detailsKey, value: {} });
+  const details = detailsState.key === detailsKey ? detailsState.value : {};
+  const setDetails = (value: Details) => setDetailsState({ key: detailsKey, value });
 
   // Clear the form once a post goes through (state is new each time the action returns).
   const [handled, setHandled] = useState<PostState>(null);
   if (state !== handled) {
     setHandled(state);
     if (state?.ok) {
-      setBody(""); setPoll(null); setImage(null); setShowLink(false); setKind(kinds[0] ?? "update");
+      setBody(""); setPoll(null); setImage(null); setShowLink(false); setKind(kinds[0] ?? "update"); setDetailsState({ key: "", value: {} });
       setPicked(defaultSector ? [defaultSector] : []);
       if (compact && !state.held) setOpen(false);
     }
@@ -109,13 +116,17 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
   }
 
   const left = 3000 - body.length;
-  const placeholder = t(`composer.placeholder.${kind}`);
+  const template = templateFor(current.actor_kind, kind);
+  const ownKey = `templates.${current.actor_kind}.${kind}.placeholder`;
+  const placeholder = template && t.has(ownKey as never) ? t(ownKey as never) : t(`composer.placeholder.${kind}`);
+  const kindLabel = (k: PostKind) => (t.has(`kind_as.${current.actor_kind}.${k}` as never) ? t(`kind_as.${current.actor_kind}.${k}` as never) : t(`kind.${k}`));
   return (
     <form ref={formRef} action={action} className="space-y-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5" aria-label={t("composer.label")}>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="image_path" value={image?.path ?? ""} />
       <input type="hidden" name="visibility" value={visibility} />
+      <input type="hidden" name="details" value={JSON.stringify(details)} />
       {picked.map((s) => <input key={s} type="hidden" name="sectors" value={s} />)}
 
       <div className="flex items-center gap-3">
@@ -154,11 +165,14 @@ export function Composer({ locale, uid, identities, roles, opportunities, sector
             <label key={k} className={cn("inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-3 text-sm",
               kind === k ? "border-primary bg-primary-soft font-semibold text-primary-strong" : "border-line text-ink hover:bg-bg")}>
               <input type="radio" className="sr-only" checked={kind === k} onChange={() => setKind(k)} />
-              <KindIcon kind={k} />{t(`kind.${k}`)}
+              <KindIcon kind={k} />{kindLabel(k)}
             </label>
           ))}
         </div>
       </fieldset>
+
+      {template ? <GuidedFields actor={current.actor_kind} kind={kind} template={template} value={details} onChange={setDetails}
+        missing={state?.message === "social.errors.details_required" ? state.field : undefined} /> : null}
 
       <label className="block">
         <span className="sr-only">{t("composer.body")}</span>

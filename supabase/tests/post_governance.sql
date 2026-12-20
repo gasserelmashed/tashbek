@@ -125,6 +125,26 @@ begin
   update public.posts set body = '1,000 users this month' where id = p3;
   perform pg_temp.check((select body from public.posts where id = p3) = '1,000 users this month', 'a normal edit still works');
 
+  -- ------------------------------------------------ guided answers (posts.details)
+  insert into public.posts (author_id, actor_kind, company_id, kind, body, details)
+  values (founder, 'company', cid, 'fundraising', 'Raising a seed round', '{"round":"seed","looking_for":["lead","angels"]}') returning id into p2;
+  perform pg_temp.check((select details ->> 'round' from public.posts where id = p2) = 'seed', 'guided answers are stored with the post');
+  failed := false;
+  begin insert into public.posts (author_id, actor_kind, company_id, kind, body, details) values (founder, 'company', cid, 'update', 'x', '["not","an","object"]');
+  exception when others then failed := true; end;
+  perform pg_temp.check(failed, 'details must be an object');
+  failed := false;
+  begin insert into public.posts (author_id, actor_kind, company_id, kind, body, details) values (founder, 'company', cid, 'update', 'x', jsonb_build_object('topic', repeat('a', 200)));
+  exception when others then failed := true; end;
+  perform pg_temp.check(failed, 'a guided answer cannot be a long text');
+  failed := false;
+  begin insert into public.posts (author_id, actor_kind, company_id, kind, body, details) values (founder, 'company', cid, 'update', 'x', '{"topic":{"nested":true}}');
+  exception when others then failed := true; end;
+  perform pg_temp.check(failed, 'a guided answer cannot be a nested object');
+  perform pg_temp.as_anon();
+  perform pg_temp.check((select details ->> 'round' from public.posts where id = p2) = 'seed', 'readers can read the guided answers of a visible post');
+  perform pg_temp.as_uid(founder);
+
   -- ------------------------------------------------ verified startup: no review
   perform pg_temp.as_uid(founder_v);
   insert into public.posts (author_id, actor_kind, company_id, kind, body) values (founder_v, 'company', cid_v, 'fundraising', 'Raising our seed') returning id into p1;

@@ -5,6 +5,7 @@ import { sectorName } from "@/lib/data";
 import { SITE_URL } from "@/lib/supabase/env";
 import { cn } from "@/lib/cn";
 import { KindIcon } from "./kind-icon";
+import { templateFor } from "@/lib/post-templates";
 import { actorHref, actorName, followTarget, postImageUrl, splitBody, timeAgo, type FeedPost } from "@/lib/social";
 import type { Sector } from "@/lib/types";
 import { Avatar, VerifiedMark } from "./avatar";
@@ -12,7 +13,30 @@ import { FollowButton, PollBox, PostMenu, ReactionBar } from "./interactive";
 
 type T = ReturnType<typeof getT>;
 
-// Monochrome chips: the big moments (launch, fundraising, hiring, win) are solid ink, the rest outlined.
+/** The answers to the guided form, as label and value rows in the form's own order. */
+function GuidedAnswers({ post, t }: { post: FeedPost; t: T }) {
+  const tpl = post.details ? templateFor(post.actor_kind, post.kind) : null;
+  if (!tpl || !post.details) return null;
+  const tk = (key: string) => t(`social.fields.${key}` as never);
+  const rows = tpl.fields.flatMap((f) => {
+    const v = post.details?.[f.key];
+    if (v === undefined) return [];
+    const shown = f.type === "text" ? String(v) : (Array.isArray(v) ? v : [v]).map((o) => tk(`${f.key}.options.${o}`)).join("، ");
+    return [{ key: f.key, label: tk(`${f.key}.label`), value: shown }];
+  });
+  if (!rows.length) return null;
+  return (
+    <dl className="space-y-1 rounded-lg border border-line px-3 py-2 text-[0.8125rem]">
+      {rows.map((r) => (
+        <div key={r.key} className="flex gap-2">
+          <dt className="w-28 shrink-0 text-muted">{r.label}</dt>
+          <dd className="min-w-0 font-medium text-ink">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** The post's text, with links and #tags clickable and long text folded in the feed. */
 function Body({ locale, text, clamp, more }: { locale: Locale; text: string; clamp: boolean; more: string }) {
   const parts = splitBody(text);
@@ -83,9 +107,11 @@ export function PostCard({ post, locale, t, signedIn, sectors, detail = false, s
 
         {post.kind !== "update" ? (
           <p><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-            <KindIcon kind={post.kind} />{t(`social.kind.${post.kind}`)}
+            <KindIcon kind={post.kind} />{t.has(`social.kind_as.${post.actor_kind}.${post.kind}` as never) ? t(`social.kind_as.${post.actor_kind}.${post.kind}` as never) : t(`social.kind.${post.kind}`)}
           </span></p>
         ) : null}
+
+        <GuidedAnswers post={post} t={t} />
 
         <Body locale={locale} text={post.body} clamp={!detail} more={t("social.read_more")} />
 

@@ -21,7 +21,17 @@ export async function getFeed(q: FeedQuery): Promise<FeedPost[]> {
     p_limit: q.limit ?? 20, p_post: q.post ?? null,
   });
   if (error) return [];
-  return (data ?? []) as FeedPost[];
+  const posts = (data ?? []) as FeedPost[];
+  // The guided answers live in posts.details (0020). Read them for the posts the reader may see;
+  // before 0020 is in the database this read fails and posts show without them.
+  if (posts.length) {
+    const { data: rows, error: dErr } = await supabase.from("posts").select("id,details").in("id", posts.map((p) => p.id)).not("details", "is", null);
+    if (!dErr && rows) {
+      const byId = new Map((rows as { id: string; details: FeedPost["details"] }[]).map((r) => [r.id, r.details]));
+      for (const p of posts) p.details = byId.get(p.id) ?? null;
+    }
+  }
+  return posts;
 }
 
 export async function getIdentities(): Promise<Identity[]> {

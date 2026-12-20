@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UsersRound } from "lucide-react";
 import { getViewer } from "@/lib/auth/session";
-import { getPublicCompanies, getSectors } from "@/lib/data";
+import { getOpenOpportunities, getPublicCompanies, getSectors, todayCairo } from "@/lib/data";
+import { mixFeed } from "@/lib/feed-mix";
+import { OpportunityCard } from "@/components/opportunities/opportunity-card";
 import { href } from "@/lib/i18n";
 import { one, pageI18n, type SearchParams } from "@/lib/page";
 import { composerData, getCommunities, getFeed, getIdentities } from "@/lib/social-data";
@@ -31,10 +33,15 @@ export default async function CommunityPage({ params, searchParams }: Props) {
   const community = communities.find((c) => c.slug === slug);
   if (!sector || !community) notFound();
   const before = one(sp.before);
-  const [posts, identities] = await Promise.all([
-    getFeed({ sector: slug, before: before && !Number.isNaN(Date.parse(before)) ? before : null, limit: 20 }),
+  const validBefore = before && !Number.isNaN(Date.parse(before)) ? before : null;
+  const [posts, identities, opps, today] = await Promise.all([
+    getFeed({ sector: slug, before: validBefore, limit: 20 }),
     viewer ? getIdentities() : Promise.resolve([]),
+    getOpenOpportunities(), todayCairo(),
   ]);
+  // Open opportunities this sector can apply to show in the community's feed too.
+  const sectorOpps = opps.filter((o) => !o.eligible_sectors || o.eligible_sectors.includes(slug));
+  const items = mixFeed(posts, sectorOpps, { scope: "all", kind: null, q: null, before: validBefore, fullPage: posts.length === 20 });
   const composer = viewer && identities.length ? await composerData(locale, identities) : null;
   const name = locale === "ar" ? sector.name_ar : sector.name_en;
   const path = href(locale, `/communities/${encodeURIComponent(slug)}`);
@@ -60,7 +67,9 @@ export default async function CommunityPage({ params, searchParams }: Props) {
           {viewer && composer ? (
             <Composer locale={locale} uid={viewer.id} identities={identities} roles={composer.roles} opportunities={composer.opportunities} sectors={composer.sectors} defaultSector={slug} compact />
           ) : null}
-          {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} locale={locale} t={t} signedIn={Boolean(viewer)} sectors={sectors} />) : (
+          {items.length ? items.map((i) => i.type === "post"
+            ? <PostCard key={i.post.id} post={i.post} locale={locale} t={t} signedIn={Boolean(viewer)} sectors={sectors} />
+            : <OpportunityCard key={`opp:${i.opp.id}`} o={i.opp} locale={locale} today={today} inFeed />) : (
             <Card className="space-y-2 px-6 py-10 text-center">
               <UsersRound className="mx-auto size-6 text-muted" strokeWidth={1.75} aria-hidden="true" />
               <p className="font-semibold">{t("social.community_empty_title")}</p>

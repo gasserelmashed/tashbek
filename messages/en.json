@@ -2343,7 +2343,9 @@
       "sectors_own": "Your sectors' communities (up to 3)",
       "sectors_none": "Add your sectors to your profile to post in communities.",
       "held": "Your post is in. It will show once the Tashbek team has reviewed it. This only happens with your first post.",
-      "review_first": "Your first post is reviewed by the Tashbek team before it shows."
+      "review_first": "Your first post is reviewed by the Tashbek team before it shows.",
+      "cover": "Cover:",
+      "pick_up_to": "(up to {count})"
     },
     "errors": {
       "too_many": "You've posted a lot today. Try again tomorrow.",
@@ -2371,7 +2373,423 @@
       "image_size": "The image is over 2 MB.",
       "image_upload": "The image didn't upload. Try again.",
       "kind_scope": "Your account can't post this kind of post.",
-      "sector_scope": "You can only post in your own sectors' communities."
-    }
+      "sector_scope": "You can only post in your own sectors' communities.",
+      "details_required": "Pick an answer for the fields marked with a star."
+    },
+    "kind_as": {
+      "talent": {
+        "update": "Open to work"
+      },
+      "investor": {
+        "insight": "Investor view",
+        "ask": "Looking for"
+      },
+      "organization": {
+        "update": "Program news",
+        "win": "Alumni win"
+      }
+    },
+    "templates": {
+      "company": {
+        "update": {
+          "p1": "What changed",
+          "p2": "What it means for your customers",
+          "placeholder": "Share the news in two or three lines"
+        },
+        "launch": {
+          "p1": "The problem it solves",
+          "p2": "Who can try it now",
+          "p3": "How people reach you",
+          "placeholder": "Tell people what you launched"
+        },
+        "milestone": {
+          "p1": "What exactly you reached",
+          "p2": "What got you there",
+          "placeholder": "Share the milestone with numbers"
+        },
+        "hiring": {
+          "p1": "What this person does in the first 3 months",
+          "p2": "The skills that matter",
+          "p3": "How to apply",
+          "placeholder": "Describe the role and the person you want"
+        },
+        "fundraising": {
+          "p1": "What the money is for",
+          "p2": "The numbers an investor should know",
+          "p3": "How to reach you",
+          "placeholder": "Tell investors about this round"
+        },
+        "win": {
+          "p1": "What you won and where",
+          "p2": "What it opens up",
+          "placeholder": "Share the win"
+        },
+        "ask": {
+          "p1": "What exactly you need",
+          "p2": "Who could help",
+          "placeholder": "Write your ask clearly"
+        },
+        "event": {
+          "p1": "What the event is about",
+          "p2": "Who should come",
+          "placeholder": "Describe the event"
+        },
+        "insight": {
+          "p1": "The idea or lesson",
+          "p2": "How it happened for you",
+          "placeholder": "Share an idea or something you learned"
+        }
+      },
+      "organization": {
+        "update": {
+          "p1": "The news",
+          "p2": "Who it matters to",
+          "placeholder": "Write the program news"
+        },
+        "opportunity": {
+          "p1": "Why startups should apply",
+          "p2": "The key eligibility rule",
+          "placeholder": "Two lines on the opportunity"
+        },
+        "event": {
+          "p1": "What the event is about",
+          "p2": "Who should come",
+          "placeholder": "Describe the event"
+        },
+        "win": {
+          "p1": "What the startup achieved",
+          "p2": "How the program helped",
+          "placeholder": "Share the startup's win"
+        },
+        "insight": {
+          "p1": "The idea or lesson",
+          "p2": "Where you saw it in your startups",
+          "placeholder": "Share an idea from working with startups"
+        }
+      },
+      "investor": {
+        "insight": {
+          "p1": "Your view or thesis",
+          "p2": "What you look for in startups",
+          "p3": "What makes you pass",
+          "placeholder": "Write your investor view"
+        },
+        "ask": {
+          "p1": "What exactly you are looking for",
+          "p2": "How startups should reach you",
+          "placeholder": "Write what you are looking for"
+        },
+        "event": {
+          "p1": "What the event is about",
+          "p2": "Who should come",
+          "placeholder": "Describe the event"
+        },
+        "win": {
+          "p1": "What happened",
+          "p2": "Why it matters for the market",
+          "placeholder": "Share the news"
+        }
+      },
+      "talent": {
+        "update": {
+          "p1": "What you do well",
+          "p2": "The kind of startup you want to join",
+          "p3": "Your best work",
+          "placeholder": "Introduce yourself in two lines"
+        },
+        "insight": {
+          "p1": "The idea or lesson",
+          "p2": "How you learned it",
+          "placeholder": "Share an idea or lesson"
+        },
+        "ask": {
+          "p1": "What exactly you need",
+          "p2": "Who could help",
+          "placeholder": "Write your ask"
+        },
+        "win": {
+          "p1": "What you did",
+          "p2": "What you learned from it",
+          "placeholder": "Share what you did"
+        }
+      }
+    },
+    "fields": {
+      "update_topic": {
+        "label": "About",
+        "options": {
+          "product": "Product",
+          "team": "Team",
+          "customers": "Customers",
+          "partnership": "Partnership",
+          "other": "Something else"
+        }
+      },
+      "launched": {
+        "label": "What launched",
+        "placeholder": "Product or feature name"
+      },
+      "audience": {
+        "label": "For",
+        "options": {
+          "businesses": "Businesses",
+          "consumers": "Consumers",
+          "government": "Government",
+          "everyone": "Everyone"
+        }
+      },
+      "markets": {
+        "label": "Available in",
+        "options": {
+          "EG": "Egypt",
+          "SA": "Saudi Arabia",
+          "AE": "UAE",
+          "other_mena": "Rest of MENA",
+          "global": "Global"
+        }
+      },
+      "metric": {
+        "label": "Milestone type",
+        "options": {
+          "users": "Users",
+          "revenue": "Revenue",
+          "customers": "Customers",
+          "partnership": "Partnership",
+          "product": "Product",
+          "team": "Team"
+        }
+      },
+      "value": {
+        "label": "The number",
+        "placeholder": "e.g. 10,000 users"
+      },
+      "work_type": {
+        "label": "Type",
+        "options": {
+          "full_time": "Full-time",
+          "part_time": "Part-time",
+          "freelance": "Freelance",
+          "cofounder": "Co-founder",
+          "internship": "Internship"
+        }
+      },
+      "place": {
+        "label": "Where",
+        "options": {
+          "remote": "Remote",
+          "onsite": "On-site",
+          "hybrid": "Hybrid"
+        }
+      },
+      "pay": {
+        "label": "Pay",
+        "options": {
+          "salary": "Salary",
+          "equity": "Equity",
+          "revenue_share": "Revenue share"
+        }
+      },
+      "round": {
+        "label": "Round",
+        "options": {
+          "pre_seed": "Pre-seed",
+          "seed": "Seed",
+          "series_a": "Series A",
+          "bridge": "Bridge",
+          "grant": "Grant"
+        }
+      },
+      "instrument": {
+        "label": "Instrument",
+        "options": {
+          "equity": "Equity",
+          "safe": "SAFE",
+          "convertible": "Convertible note",
+          "debt": "Debt",
+          "not_sure": "Still deciding"
+        }
+      },
+      "looking_for": {
+        "label": "Looking for",
+        "options": {
+          "lead": "A lead investor",
+          "angels": "Angels",
+          "vc": "VCs",
+          "strategic": "Strategic investors"
+        }
+      },
+      "size": {
+        "label": "Round size (shown to everyone)",
+        "options": {
+          "under_100k": "Under $100k",
+          "100k_500k": "$100k to $500k",
+          "500k_2m": "$500k to $2M",
+          "over_2m": "Over $2M"
+        }
+      },
+      "win_type": {
+        "label": "Win",
+        "options": {
+          "competition": "Competition",
+          "accelerator": "Accepted into an accelerator",
+          "grant": "Grant",
+          "award": "Award",
+          "customer": "Big customer",
+          "alumni_raised": "Alumnus raised",
+          "alumni_award": "Alumnus won an award",
+          "alumni_launch": "Alumnus launched",
+          "program_award": "Award for the program",
+          "new_investment": "New investment",
+          "exit": "Exit",
+          "fund_close": "Fund closed",
+          "shipped_project": "Shipped a project",
+          "certification": "Certification",
+          "joined_startup": "Joined a startup"
+        }
+      },
+      "program": {
+        "label": "Competition or program",
+        "placeholder": "e.g. the 2026 challenge"
+      },
+      "need": {
+        "label": "Need",
+        "options": {
+          "intro_investor": "Intro to an investor",
+          "intro_customer": "Intro to a customer",
+          "hiring_advice": "Hiring advice",
+          "tech_advice": "Tech advice",
+          "legal_finance": "Legal or finance",
+          "marketing": "Marketing",
+          "feedback": "Product feedback",
+          "find_team": "Find a team",
+          "portfolio_feedback": "Feedback on my work",
+          "career_advice": "Career advice",
+          "learning": "Learn something"
+        }
+      },
+      "by_when": {
+        "label": "By when",
+        "options": {
+          "this_week": "This week",
+          "this_month": "This month",
+          "no_rush": "No rush"
+        }
+      },
+      "format": {
+        "label": "Format",
+        "options": {
+          "in_person": "In person",
+          "online": "Online",
+          "hybrid": "Both"
+        }
+      },
+      "event_type": {
+        "label": "Event type",
+        "options": {
+          "demo_day": "Demo day",
+          "workshop": "Workshop",
+          "meetup": "Meetup",
+          "webinar": "Webinar",
+          "launch_event": "Launch event",
+          "office_hours": "Office hours",
+          "pitch_night": "Pitch night"
+        }
+      },
+      "topic": {
+        "label": "Topic",
+        "options": {
+          "fundraising": "Fundraising",
+          "product": "Product",
+          "growth": "Growth",
+          "hiring": "Hiring",
+          "legal": "Legal",
+          "market": "Market"
+        }
+      },
+      "program_news": {
+        "label": "News",
+        "options": {
+          "applications_open": "Applications open",
+          "cohort_announced": "Cohort announced",
+          "graduation": "Cohort graduated",
+          "partnership": "Partnership",
+          "other": "Something else"
+        }
+      },
+      "stages": {
+        "label": "Stages",
+        "options": {
+          "idea": "Idea",
+          "pre_seed": "Pre-seed",
+          "seed": "Seed",
+          "series_a": "Series A"
+        }
+      },
+      "startup": {
+        "label": "Startup",
+        "placeholder": "The alumni startup"
+      },
+      "insight_type": {
+        "label": "Kind of view",
+        "options": {
+          "thesis": "Investment thesis",
+          "market_view": "Market view",
+          "advice": "Advice for founders",
+          "lesson": "A lesson"
+        }
+      },
+      "seeking": {
+        "label": "Looking for",
+        "options": {
+          "deal_flow": "Startups to invest in",
+          "co_investors": "Co-investors",
+          "founders": "Founders in a sector",
+          "advice": "Advice or expertise"
+        }
+      },
+      "ticket": {
+        "label": "Ticket size",
+        "options": {
+          "under_25k": "Under $25k",
+          "25k_100k": "$25k to $100k",
+          "100k_500k": "$100k to $500k",
+          "over_500k": "Over $500k"
+        }
+      },
+      "company": {
+        "label": "Company",
+        "placeholder": "If you want to name it"
+      },
+      "availability": {
+        "label": "Available for",
+        "options": {
+          "full_time": "Full-time",
+          "part_time": "Part-time",
+          "few_hours": "A few hours a week",
+          "advisor": "Advisor"
+        }
+      },
+      "compensation": {
+        "label": "Works for me",
+        "options": {
+          "equity": "Equity",
+          "revenue_share": "Revenue share",
+          "paid": "Paid"
+        }
+      },
+      "start": {
+        "label": "Can start",
+        "options": {
+          "now": "Now",
+          "within_month": "Within a month",
+          "later": "Later"
+        }
+      },
+      "what": {
+        "label": "What you did",
+        "placeholder": "Project or certificate name"
+      }
+    },
+    "opportunity_in_feed": "Opportunity on Tashbek"
   }
 }
