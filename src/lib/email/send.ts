@@ -10,7 +10,7 @@ import { trackServer } from "../analytics-server";
 // The single send path for every non-auth email. The global cap (3 per founder per 7 days, or
 // the founder's lower setting) is enforced here, atomically in the database, not in each job.
 
-export type Template = "welcome" | "weekly_digest" | "urgent" | "company_match" | "deadline_reminder";
+export type Template = "welcome" | "weekly_digest" | "urgent" | "company_match" | "deadline_reminder" | "weekly_intros";
 
 export type SendResult = { status: "sent" | "capped" | "skipped" | "failed"; logId?: string; error?: string };
 

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
 
-const KINDS = ["company_match", "deadline_reminder", "opportunity_match", "social_post", "social_follow", "social_collab", "social_comment", "social_message_request"] as const;
+const KINDS = ["company_match", "deadline_reminder", "opportunity_match", "social_post", "social_follow", "social_collab", "social_comment", "social_message_request", "intro_new", "intro_match", "intro_message"] as const;
 type KnownKind = (typeof KINDS)[number];
 const KNOWN_KINDS = new Set<string>(KINDS);
 export async function generateMetadata() {

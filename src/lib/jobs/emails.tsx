@@ -2,7 +2,10 @@ import "server-only";
 import { adminClient } from "../supabase/admin";
 import { cairoToday, daysBetween } from "../matching/filters";
 import { sendEmail } from "../email/send";
-import { DeadlineReminderEmail, DigestEmail, WelcomeEmail, type DigestItem } from "../email/templates";
+import { DeadlineReminderEmail, DigestEmail, IntrosEmail, WelcomeEmail, type DigestItem } from "../email/templates";
+import { getSectors, sectorName } from "../data";
+import { reasonLines, type IntroReason } from "../intros";
+import type { Actor } from "../social";
 import { formatDate, getT, type Locale } from "../i18n";
 import { SITE_URL } from "../supabase/env";
 import type { Company, Match, Opportunity } from "../types";
@@ -126,4 +129,37 @@ export async function sendDeadlineReminders() {
     if (r.status === "sent") sent++;
   }
   return { sent };
+}
+
+/**
+ * Weekly Tashbek, Sunday after the round: one email per person with intros still waiting for their
+ * answer. Respects the intro email switch, unsubscribes and the weekly email cap.
+ */
+export async function sendIntroEmails(week: string) {
+  const db = adminClient();
+  const { data, error } = await db.rpc("worker_intro_digest", { p_week: week });
+  if (error) throw new Error(`intro digest: ${error.message}`);
+  const sectors = await getSectors();
+  const stats = { sent: 0, capped: 0, other: 0 };
+  type Row = { user_id: string; email: string; locale: Locale; intros: { other: Actor; reasons: IntroReason[] }[] };
+  for (const row of (data ?? []) as Row[]) {
+    const locale: Locale = row.locale === "en" ? "en" : "ar";
+    const t = getT(locale);
+    const tr = t as unknown as (key: string, values?: Record<string, string | number>) => string;
+    const items = row.intros.slice(0, 3).map((i) => ({
+      name: i.other?.name || t("social.member_name"),
+      kind: t(`social.actor_kind.${(i.other?.kind ?? "member") as "company"}`),
+      reasons: reasonLines(i.reasons, { t: tr, locale, sectorName: (slug) => sectorName(sectors, slug, locale) }, 3),
+    }));
+    if (!items.length) continue;
+    const result = await sendEmail({
+      userId: row.user_id, to: row.email, template: "weekly_intros",
+      subject: t("email.intros.subject", { count: items.length, name: items[0].name }),
+      build: (links) => <IntrosEmail locale={locale} items={items} {...links} />,
+    });
+    if (result.status === "sent") stats.sent++;
+    else if (result.status === "capped") stats.capped++;
+    else stats.other++;
+  }
+  return stats;
 }

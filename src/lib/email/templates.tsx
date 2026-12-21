@@ -133,3 +133,25 @@ export function DeadlineReminderEmail(props: Base & { item: DigestItem }) {
     </Layout>
   );
 }
+
+export type IntroEmailItem = { name: string; kind: string; reasons: string[] };
+
+/** Weekly Tashbek: this week's intros, Sunday morning. Answers happen on the site, privately. */
+export function IntrosEmail(props: Base & { items: IntroEmailItem[] }) {
+  const t = getT(props.locale);
+  return (
+    <Layout {...props} preview={t("email.intros.preview", { count: props.items.length })}>
+      <Text style={h1}>{t("email.intros.heading", { count: props.items.length })}</Text>
+      <Text style={p}>{t("email.intros.body")}</Text>
+      {props.items.map((i) => (
+        <Section key={i.name} style={card}>
+          <Text style={muted}>{i.kind}</Text>
+          <Text style={{ ...p, fontWeight: 700, margin: "0 0 6px" }}>{i.name}</Text>
+          {i.reasons.map((r) => <Text key={r} style={{ ...p, margin: "0 0 2px" }}>• {r}</Text>)}
+        </Section>
+      ))}
+      <Text style={{ ...p, color: "#525252" }}>{t("email.intros.private")}</Text>
+      <Button href={`${SITE_URL}/${props.locale}/intros`} style={button}>{t("email.intros.cta")}</Button>
+    </Layout>
+  );
+}

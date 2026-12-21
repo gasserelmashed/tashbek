@@ -16,6 +16,8 @@ import { OpportunityCard } from "@/components/opportunities/opportunity-card";
 import { mixFeed } from "@/lib/feed-mix";
 import { myOpportunityMatches } from "@/lib/viewer-matches";
 import { ClosingSoon, CommunitiesCard, WhoToFollow } from "@/components/social/sidebar";
+import { IntroBanner } from "@/components/intros/intro-banner";
+import { getIntroBanner } from "@/lib/intro-identities";
 
 export async function generateMetadata() {
   const { t } = await pageI18n();
@@ -38,11 +40,12 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
   const before = one(sp.before);
   const validBefore = before && !Number.isNaN(Date.parse(before)) ? before : null;
 
-  const [posts, sectors, opps, today, communities, identities, suggestions] = await Promise.all([
+  const [posts, sectors, opps, today, communities, identities, suggestions, introBanner] = await Promise.all([
     getFeed({ scope: effectiveScope, kind, q, before: validBefore, limit: 20 }),
     getSectors(), getOpenOpportunities(), todayCairo(), getCommunities(),
     viewer ? getIdentities() : Promise.resolve([]),
     viewer ? getSuggestions(5) : Promise.resolve([]),
+    viewer ? getIntroBanner(viewer) : Promise.resolve(null),
   ]);
   const composer = viewer && identities.length ? await composerData(locale, identities) : null;
   const feedPath = href(locale, "/feed");
@@ -104,6 +107,7 @@ export default async function FeedPage({ searchParams }: { searchParams: SearchP
         </aside>
 
         <section className="app-bleed min-w-0 space-y-2" aria-label={t("social.posts")}>
+          {introBanner && !validBefore && !q ? <IntroBanner locale={locale} t={t} pending={introBanner.pending} enabled={introBanner.enabled} /> : null}
           {viewer && composer ? (
             <Composer locale={locale} uid={viewer.id} identities={identities} roles={composer.roles} opportunities={composer.opportunities} sectors={composer.sectors} compact />
           ) : viewer ? (

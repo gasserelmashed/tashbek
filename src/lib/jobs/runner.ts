@@ -3,7 +3,7 @@ import { adminClient } from "../supabase/admin";
 import { cairoToday } from "../matching/filters";
 import { deferSeconds, setAiDeadline, setAiPacer } from "../matching/ai";
 import { FatalRunError, matchCompany, matchCompanyPairs, matchOpportunity, releaseCompanyMatches } from "./matching";
-import { sendDeadlineReminders, sendWeeklyDigest, sendWelcome } from "./emails";
+import { sendDeadlineReminders, sendIntroEmails, sendWeeklyDigest, sendWelcome } from "./emails";
 import { sendTestEmail } from "../email/send";
 import { pushNotification } from "./push";
 
@@ -35,6 +35,8 @@ async function dispatch(job: JobRow): Promise<Record<string, unknown>> {
       return sendWeeklyDigest();
     case "deadline_reminders":
       return sendDeadlineReminders();
+    case "intro_emails":
+      return sendIntroEmails(String(p.week));
     case "nightly":
       return nightly();
     case "test_email":

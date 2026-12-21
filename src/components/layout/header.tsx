@@ -36,12 +36,13 @@ export async function Header({ locale }: { locale: Locale }) {
   const viewer = await getViewer();
   const links: { href: string; label: string }[] = [
     { href: "/feed", label: t("nav.feed") },
+    { href: "/intros", label: t("nav.intros") },
     { href: "/opportunities", label: t("nav.opportunities") },
     { href: "/companies", label: t("nav.companies") },
   ];
   if (viewer?.company) {
     links.unshift({ href: "/dashboard", label: t("nav.dashboard") });
-    links.splice(3, 0, { href: "/matches", label: t("nav.matches") }, { href: "/saved", label: t("nav.saved") });
+    links.splice(4, 0, { href: "/matches", label: t("nav.matches") }, { href: "/saved", label: t("nav.saved") });
   }
   if (viewer?.organizations.length) links.push({ href: "/org", label: t("nav.accelerator") });
   links.push({ href: "/roles", label: t("nav.roles") });
