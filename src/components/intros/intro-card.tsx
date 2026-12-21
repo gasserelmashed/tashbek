@@ -28,7 +28,7 @@ export function IntroCard({ intro, locale, t, sectorName }: {
   const reasons = reasonLines(intro.reasons, { t: tr, locale, sectorName });
   const program = programSlug(intro.reasons);
   const open = introOpen(intro);
-  const suggestion = t("intros.opener", { name, reason: reasons[0] ?? t("intros.opener_default_reason") });
+  const suggestion = t("intros.opener");
 
   return (
     <article className="space-y-3 border-b border-line bg-surface px-4 py-4" aria-labelledby={`intro-${intro.id}`}>

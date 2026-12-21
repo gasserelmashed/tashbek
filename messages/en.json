@@ -836,7 +836,7 @@
       "footer": "Tashbek only connects the two sides; the deal and contract are between you."
     },
     "intros": {
-      "subject": "Weekly Tashbek: {name}{count, plural, one {} other { and # more}}",
+      "subject": "Weekly Tashbek: {name}{more, plural, =0 {} other { and # more}}",
       "preview": "{count, plural, one {You have a new intro this week} other {You have # new intros this week}}",
       "heading": "{count, plural, one {This week's intro} other {This week's intros}}",
       "body": "Picked for you on Tashbek, with the reason. If you both say yes, your conversation opens.",
@@ -2917,8 +2917,7 @@
     "first_message": "First message",
     "send_first_message": "Send and open the conversation",
     "sending": "Sending...",
-    "opener": "Hi! Tashbek introduced us ({reason}). Could we talk for 15 minutes this week?",
-    "opener_default_reason": "we seem to have a lot in common",
+    "opener": "Hi! Tashbek introduced us this week and I'd love to talk. Could we do a 15-minute call this week? In short, here's what we do: ",
     "feedback_q": "Did you meet?",
     "feedback": {
       "met": "We met",

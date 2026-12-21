@@ -35,7 +35,7 @@ export function IntroSettingsForm({ identities, current, firstTime }: {
       {state && "error" in state ? <Alert tone="danger">{t(state.error.replace(/^intros\./, "") as never)}</Alert> : null}
       {state && "ok" in state && !firstTime ? <Alert tone="success">{t("saved")}</Alert> : null}
 
-      {identities.length > 1 ? (
+      {identities.length > 1 || identities.some((i) => i.disabledReason) ? (
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold">{t("as_label")}</legend>
           <div className="space-y-1.5">

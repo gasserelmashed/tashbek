@@ -154,7 +154,7 @@ export async function sendIntroEmails(week: string) {
     if (!items.length) continue;
     const result = await sendEmail({
       userId: row.user_id, to: row.email, template: "weekly_intros",
-      subject: t("email.intros.subject", { count: items.length, name: items[0].name }),
+      subject: t("email.intros.subject", { more: row.intros.length - 1, name: items[0].name }),
       build: (links) => <IntrosEmail locale={locale} items={items} {...links} />,
     });
     if (result.status === "sent") stats.sent++;
